@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Repair Service - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <!-- Sidebar -->
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item">
+          <a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="find-service.html" class="fc-sidebar-link active"><i class="bi bi-search"></i> Find Repair Service</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a>
+        </li>
+        <li class="fc-sidebar-label">Bookings & Repairs</li>
+        <li class="fc-sidebar-item">
+          <a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a>
+        </li>
+        <li class="fc-sidebar-label">Support</li>
+        <li class="fc-sidebar-item">
+          <a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> Complaints</a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="profile.html" class="fc-sidebar-link"><i class="bi bi-person-gear"></i> Profile</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Find Repair Service</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right d-flex align-items-center gap-2">
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+          <a href="map-view.html" class="fc-btn fc-btn-outline fc-btn-sm"><i class="bi bi-geo-alt"></i> Map View</a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Find Electronics Repair Service</h1>
+            <p class="fc-page-subtitle">Select your appliance, describe the problem, and run smart AI problem classification.</p>
+          </div>
+          <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold">
+            <i class="bi bi-shield-check"></i> ₹0 Booking Fee Guaranteed
+          </span>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="fc-card p-4 p-md-5">
+              <!-- Step 1: Select Category -->
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">1</span>
+                Select Device Category
+              </h5>
+
+              <div class="row g-3 mb-4" id="categoryPicker">
+                <!-- Injected via JS -->
+              </div>
+
+              <!-- Step 2: Device Details -->
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">2</span>
+                Device Specifications & Brand
+              </h5>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="deviceBrand">Brand / Manufacturer <span class="text-danger">*</span></label>
+                    <select class="form-select fc-select" id="deviceBrand">
+                      <option value="Samsung" selected>Samsung</option>
+                      <option value="LG">LG</option>
+                      <option value="Whirlpool">Whirlpool</option>
+                      <option value="Bosch">Bosch</option>
+                      <option value="IFB">IFB</option>
+                      <option value="Godrej">Godrej</option>
+                      <option value="Daikin">Daikin</option>
+                      <option value="Sony">Sony</option>
+                      <option value="Dell">Dell</option>
+                      <option value="HP">HP</option>
+                      <option value="Apple">Apple</option>
+                      <option value="Other">Other Brand</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="deviceType">Device Type / Model <span class="text-danger">*</span></label>
+                    <select class="form-select fc-select" id="deviceType">
+                      <option value="Front Load Fully Automatic" selected>Front Load Fully Automatic</option>
+                      <option value="Top Load Fully Automatic">Top Load Fully Automatic</option>
+                      <option value="Semi-Automatic Twin Tub">Semi-Automatic Twin Tub</option>
+                      <option value="Inverter Direct Drive">Inverter Direct Drive Model</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 3: Problem Description & Media Upload -->
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">3</span>
+                Describe What Is Happening
+              </h5>
+
+              <div class="fc-form-group mb-3">
+                <label class="fc-label" for="problemDesc">Problem Description <span class="text-danger">*</span></label>
+                <textarea class="form-control fc-textarea" id="problemDesc" rows="3" placeholder="Describe symptoms in plain English, e.g.: Washing machine is ON but water is not coming inside.">Washing machine is ON but water is not coming inside.</textarea>
+                <div class="d-flex justify-content-between mt-2">
+                  <span class="text-muted small">Try sample queries:</span>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Washing machine is ON but water is not coming inside.')">Water Inlet Issue</button>
+                    <span class="text-muted">•</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Water stays inside drum after wash cycle and does not drain.')">Drain Blockage</button>
+                    <span class="text-muted">•</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Loud violent banging sound and shaking during spin cycle.')">Spin Vibration</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Media Upload Dropzone -->
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-dropzone p-3" onclick="document.getElementById('imgUpload').click()">
+                    <input type="file" id="imgUpload" accept="image/*" style="display:none;" onchange="previewUpload(this, 'imgPreview')">
+                    <i class="bi bi-camera-fill fc-dropzone-icon fs-3"></i>
+                    <div class="fw-bold small">Upload Appliance Photo / Video</div>
+                    <div class="text-muted" style="font-size:0.75rem;">Show model label or error screen (Mock Preview)</div>
+                    <div id="imgPreview" class="badge bg-primary-subtle text-primary mt-1 d-none"></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-dropzone p-3" onclick="document.getElementById('docUpload').click()">
+                    <input type="file" id="docUpload" accept=".pdf,.doc,.docx" style="display:none;" onchange="previewUpload(this, 'docPreview')">
+                    <i class="bi bi-file-earmark-text-fill fc-dropzone-icon fs-3 text-secondary"></i>
+                    <div class="fw-bold small">Upload Warranty Bill / Invoice</div>
+                    <div class="text-muted" style="font-size:0.75rem;">PDF or bill photo (Optional)</div>
+                    <div id="docPreview" class="badge bg-secondary-subtle text-secondary mt-1 d-none"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit & Diagnostic Trigger -->
+              <div class="d-flex flex-wrap gap-3 pt-3 border-top">
+                <button type="button" class="fc-btn fc-btn-primary flex-grow-1 py-3" onclick="triggerDiagnosis()">
+                  <i class="bi bi-cpu-fill"></i> Run Smart AI Problem Classification &rarr;
+                </button>
+                <button type="button" class="fc-btn fc-btn-outline py-3" onclick="skipToTechnicians()">
+                  Skip to Technicians List
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: How Classification Works & Guarantees -->
+          <div class="col-lg-4">
+            <div class="fc-card mb-4 bg-primary text-white p-4">
+              <h5 class="fw-bold mb-2"><i class="bi bi-shield-check me-2"></i>₹0 Booking Guarantee</h5>
+              <p class="small text-white-50 mb-3">
+                At FixConnect, booking an engineer visit is 100% free of charge. You only pay the ₹199 inspection fee or the approved repair cost directly to the technician.
+              </p>
+              <div class="d-flex align-items-center gap-2 small">
+                <i class="bi bi-check2-circle text-warning fs-5"></i>
+                <span>No cancellation penalty prior to technician dispatch</span>
+              </div>
+            </div>
+
+            <div class="fc-card p-4">
+              <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill me-2 text-warning"></i>Why Use AI Problem Classification?</h6>
+              <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-0">
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                  <div><strong>Basic DIY Checks:</strong> Often an inlet valve filter simply needs a quick water rinse. Avoid unnecessary visits!</div>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                  <div><strong>Accurate Parts Sourcing:</strong> By identifying the symptom early, the visiting pro brings the exact replacement parts.</div>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                  <div><strong>Realistic Cost Expectations:</strong> Know what the typical parts & labor costs will be before committing.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let selectedCategory = 'Washing Machine';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // URL query parameter parsing
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('cat');
+      if (catParam) selectedCategory = catParam;
+
+      renderCategoryPicker();
+    });
+
+    function renderCategoryPicker() {
+      const container = document.getElementById('categoryPicker');
+      if (!container || !window.FC_MOCK_DATA) return;
+
+      container.innerHTML = window.FC_MOCK_DATA.deviceCategories.map(cat => `
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="fc-category-card p-3 ${cat.name === selectedCategory ? 'selected' : ''}" onclick="pickCategory('${cat.name}')">
+            <div class="fc-category-icon" style="width: 44px; height: 44px; font-size: 1.25rem; margin-bottom: 0.5rem;">
+              <i class="bi ${cat.icon}"></i>
+            </div>
+            <div class="fc-category-name" style="font-size: 0.85rem;">${cat.name}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function pickCategory(name) {
+      selectedCategory = name;
+      renderCategoryPicker();
+      FCUtils.showToast(`Selected category: ${name}`, 'info');
+    }
+
+    function setQuery(text) {
+      document.getElementById('problemDesc').value = text;
+    }
+
+    function previewUpload(input, badgeId) {
+      if (input.files && input.files[0]) {
+        const badge = document.getElementById(badgeId);
+        badge.textContent = input.files[0].name;
+        badge.classList.remove('d-none');
+        FCUtils.showToast(`Attached: ${input.files[0].name}`, 'success');
+      }
+    }
+
+    function triggerDiagnosis() {
+      const query = document.getElementById('problemDesc').value.trim();
+      const brand = document.getElementById('deviceBrand').value;
+      const type = document.getElementById('deviceType').value;
+
+      // Save query parameters to sessionStorage for the next page
+      sessionStorage.setItem('FC_DIAGNOSIS_QUERY', query);
+      sessionStorage.setItem('FC_DIAGNOSIS_CAT', selectedCategory);
+      sessionStorage.setItem('FC_DIAGNOSIS_BRAND', brand);
+      sessionStorage.setItem('FC_DIAGNOSIS_TYPE', type);
+
+      window.location.href = `ai-diagnosis.html?cat=${encodeURIComponent(selectedCategory)}&query=${encodeURIComponent(query)}`;
+    }
+
+    function skipToTechnicians() {
+      window.location.href = `technician-recommendations.html?cat=${encodeURIComponent(selectedCategory)}`;
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>

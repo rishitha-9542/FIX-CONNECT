@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complaints & Disputes - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Support</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link active"><i class="bi bi-exclamation-octagon"></i> Complaints / Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="failure-handling.html" class="fc-sidebar-link"><i class="bi bi-shield-slash"></i> Failure & No-Show</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Complaints & Grievance Desk</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right d-flex align-items-center gap-2">
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+          <button class="fc-btn fc-btn-danger fc-btn-sm" onclick="FCUtils.openModal('fileComplaintModal')">
+            <i class="bi bi-plus-lg"></i> Submit Complaint
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Complaints & Dispute Resolution</h1>
+            <p class="fc-page-subtitle">Every grievance is reviewed by FixConnect Operations with strict SLA tracking.</p>
+          </div>
+          <button class="fc-btn fc-btn-danger fc-btn-sm" onclick="FCUtils.openModal('fileComplaintModal')">
+            <i class="bi bi-flag-fill me-1"></i> File New Dispute
+          </button>
+        </div>
+
+        <!-- Complaint List & Details View (Requirement 18) -->
+        <div class="row g-4" id="complaintsListContainer">
+          <!-- Injected via JavaScript from appState -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Submit Complaint Modal (Requirement 18) -->
+  <div class="fc-modal-backdrop" id="fileComplaintModal">
+    <div class="fc-modal-container p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Submit Customer Complaint</h4>
+        <button type="button" class="btn-close" onclick="FCUtils.closeModal('fileComplaintModal')"></button>
+      </div>
+
+      <p class="text-muted small mb-4">
+        Our customer grievance officer will investigate your issue against the technician's audit logs within 2 business hours.
+      </p>
+
+      <form id="newComplaintForm" onsubmit="handleNewComplaint(event)">
+        <!-- Booking Association -->
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="compBooking">Related Booking ID <span class="text-danger">*</span></label>
+          <select class="form-select fc-select" id="compBooking" required>
+            <option value="" disabled selected>-- Select your booking --</option>
+          </select>
+        </div>
+
+        <!-- Required Categories (Requirement 18) -->
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="compCategory">Complaint Category <span class="text-danger">*</span></label>
+          <select class="form-select fc-select" id="compCategory" required>
+            <option value="Technician No-Show">Technician No-Show</option>
+            <option value="Wrong Estimate">Wrong Estimate</option>
+            <option value="Poor Repair">Poor Repair</option>
+            <option value="False Completion">False Completion</option>
+            <option value="Overcharging">Overcharging</option>
+            <option value="Unprofessional Behavior">Unprofessional Behavior</option>
+            <option value="Same Problem Returned">Same Problem Returned</option>
+            <option value="Other">Other Reason</option>
+          </select>
+        </div>
+
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="compSubject">Brief Subject <span class="text-danger">*</span></label>
+          <input type="text" class="form-control fc-input" id="compSubject" placeholder="e.g. Technician arrived late without notice" required>
+        </div>
+
+        <div class="fc-form-group mb-4">
+          <label class="fc-label" for="compDesc">Detailed Description & Evidence <span class="text-danger">*</span></label>
+          <textarea class="form-control fc-textarea" id="compDesc" rows="3" placeholder="Provide full details of the occurrence..." required></textarea>
+        </div>
+
+        <button type="submit" class="fc-btn fc-btn-danger w-100 py-3">
+          <i class="bi bi-send-fill"></i> Submit Dispute to Operations
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderComplaints();
+    });
+
+    function renderComplaints() {
+      const complaints = window.appState ? window.appState.getComplaints() : window.FC_MOCK_DATA.complaints;
+      const container = document.getElementById('complaintsListContainer');
+      if (!container || !complaints) return;
+
+      container.innerHTML = complaints.map(c => `
+        <div class="col-12">
+          <div class="fc-card p-4 p-md-5 mb-3 shadow-sm border-start border-4 ${c.status === 'Resolved' ? 'border-success' : 'border-warning'}">
+            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom flex-wrap gap-2">
+              <div>
+                <span class="badge ${c.status === 'Resolved' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} fw-bold mb-1">
+                  STATUS: ${c.status.toUpperCase()}
+                </span>
+                <h5 class="fw-bold text-dark mb-0">${c.subject}</h5>
+                <span class="text-muted small">Complaint ID: <strong class="font-monospace">${c.id}</strong> • Booking: <strong>${c.bookingId}</strong></span>
+              </div>
+              <div class="text-md-end text-muted small">
+                <div>Filed On: <strong>${c.filedDate}</strong></div>
+                <div>Category: <span class="badge bg-light text-dark border">${c.category}</span></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="text-muted small fw-bold text-uppercase">Complaint Description</label>
+              <p class="text-secondary small mt-1 mb-0">${c.description}</p>
+            </div>
+
+            <!-- Admin Response Section (Requirement 18) -->
+            <div class="p-3 rounded bg-light border mb-2">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-shield-check text-primary"></i>
+                <strong class="text-dark small">Admin Operations Response:</strong>
+              </div>
+              <p class="small text-secondary mb-0">
+                ${c.adminResponse || 'Your complaint is currently under review by our senior grievance manager. SLA deadline: 4 hours.'}
+              </p>
+            </div>
+
+            ${c.resolution ? `
+              <div class="p-2 px-3 bg-success-subtle border border-success-subtle rounded small text-success fw-semibold mt-2">
+                <i class="bi bi-check-circle-fill me-1"></i> Resolution: ${c.resolution}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleNewComplaint(e) {
+      e.preventDefault();
+      const bookingId = document.getElementById('compBooking').value;
+      const category = document.getElementById('compCategory').value;
+      const subject = document.getElementById('compSubject').value;
+      const desc = document.getElementById('compDesc').value;
+
+      if (window.appState) {
+        window.appState.addComplaint({
+          bookingId: bookingId,
+          technicianName: 'Ravi Kumar',
+          category: category,
+          subject: subject,
+          description: desc,
+          status: 'Under Investigation',
+          adminResponse: 'Your complaint has been logged. The technician has been asked to provide GPS proof and statement within 2 hours.'
+        });
+      }
+
+      FCUtils.closeModal('fileComplaintModal');
+      FCUtils.showToast('Complaint filed successfully! Case ID generated.', 'success');
+      renderComplaints();
+    }
+
+    async function loadBookingsIntoDropdown() {
+      try {
+        const select = document.getElementById('compBooking');
+        if (!select) return;
+        if (window.FixConnectApi && FixConnectApi.customer) {
+          const res = await FixConnectApi.customer.getDashboard();
+          const bookings = res.data?.recent_bookings || [];
+          if (bookings.length > 0) {
+            select.innerHTML = '<option value="" disabled selected>-- Select your booking --</option>' +
+              bookings.map(b => `<option value="${b.id}">${b.id} (${b.technician_name || 'Pro'} - ${b.device_type || 'Device'})</option>`).join('');
+          } else {
+            select.innerHTML = '<option value="GEN-QUERY" selected>General Account / Support Query</option>';
+          }
+        }
+      } catch (e) {
+        console.warn('Booking dropdown error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBookingsIntoDropdown);
+  </script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Transparent Labor Rate Cards (Vijayawada)</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .rate-card-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .rate-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+        .rate-tab-btn { padding: 10px 20px; border: none; background: #f8fafc; color: #475569; font-weight: 600; border-radius: 8px 8px 0 0; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        .rate-tab-btn.active { background: #2563eb; color: #ffffff; }
+        .rate-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .rate-items-panel { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; }
+        .quote-panel { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; height: fit-content; position: sticky; top: 20px; }
+        .quote-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.95rem; }
+        .quote-row.total { border-top: 2px solid #0f172a; border-bottom: none; font-weight: 700; font-size: 1.2rem; color: #0f172a; margin-top: 8px; padding-top: 12px; }
+        .guarantee-badge { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; }
+        @media (max-width: 768px) { .rate-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navigation Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-primary px-3 py-2">📍 Vijayawada (SAC 998717)</span>
+                <a href="/customer/dashboard.html" class="btn btn-outline-secondary btn-sm" data-i18n="back_to_dashboard">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="rate-card-container">
+        <!-- Hero Header -->
+        <div class="mb-4">
+            <h1 class="h3 fw-bold text-dark" data-i18n="rate_card_title">Standard Labor Pricing & Rate Cards</h1>
+            <p class="text-muted" data-i18n="rate_card_subtitle">
+                Zero hidden charges. Statutory GST SAC 998717 compliant repair rates for Vijayawada residents.
+            </p>
+        </div>
+
+        <!-- 30-Day Guarantee Banner -->
+        <div class="guarantee-badge d-flex align-items-center gap-3">
+            <div class="fs-2">🛡️</div>
+            <div>
+                <strong data-i18n="warranty_guarantee_title">30-Day FixConnect Free Revisit Guarantee</strong>
+                <div class="small" data-i18n="warranty_guarantee_desc">
+                    If the same issue reoccurs within 30 days of service, labor charges and diagnostic fees are strictly ₹0.00!
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="rate-tabs">
+            <button class="rate-tab-btn active" data-category="AIR_CONDITIONER" data-i18n="appliance_ac">Air Conditioner</button>
+            <button class="rate-tab-btn" data-category="REFRIGERATOR" data-i18n="appliance_refrigerator">Refrigerator</button>
+            <button class="rate-tab-btn" data-category="WASHING_MACHINE" data-i18n="appliance_washing_machine">Washing Machine</button>
+            <button class="rate-tab-btn" data-category="RO_PURIFIER" data-i18n="appliance_ro">RO Water Purifier</button>
+            <button class="rate-tab-btn" data-category="MICROWAVE" data-i18n="appliance_microwave">Microwave Oven</button>
+            <button class="rate-tab-btn" data-category="TELEVISION" data-i18n="appliance_television">Smart LED TV</button>
+        </div>
+
+        <!-- Rate Card Grid -->
+        <div class="rate-grid">
+            <!-- Left: List of Standard Labor Tasks -->
+            <div class="rate-items-panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0" data-i18n="standard_labor_services">Standard Labor Services</h2>
+                    <input type="text" id="rateCardSearch" class="form-control form-control-sm w-50" placeholder="Search service (e.g. coil, filter, motor)...">
+                </div>
+                <div id="rateCardItemsContainer">
+                    <!-- Populated dynamically by rate-card-explorer.js -->
+                </div>
+            </div>
+
+            <!-- Right: Itemized Instant Quotation Calculator -->
+            <div class="quote-panel shadow-sm">
+                <h2 class="h5 fw-bold mb-3" data-i18n="instant_quotation">Instant Quotation</h2>
+                
+                <div class="form-check form-switch mb-3 p-2 bg-light rounded">
+                    <input class="form-check-input ms-0 me-2" type="checkbox" id="chkRateCardWarranty">
+                    <label class="form-check-label fw-bold text-success" for="chkRateCardWarranty" data-i18n="apply_warranty_revisit">
+                        Apply 30-Day Guarantee (Revisit)
+                    </label>
+                </div>
+
+                <div id="quoteWarrantyBadge" class="alert alert-success py-2 px-3 small mb-3" style="display: none;">
+                    ✓ 30-Day Guarantee Active: 100% Free Labor & Diagnostic Revisit!
+                </div>
+
+                <div class="quote-row">
+                    <span class="text-muted" data-i18n="base_labor_charges">Standard Labor:</span>
+                    <span id="quoteLaborTotal" class="fw-semibold">₹0.00</span>
+                </div>
+                <div class="quote-row">
+                    <span class="text-muted" data-i18n="diagnostic_visit_fee">Diagnostic Visit Fee:</span>
+                    <span class="text-success fw-semibold">₹0.00 (Waived)</span>
+                </div>
+                <div class="quote-row">
+                    <span class="text-muted">CGST (9%):</span>
+                    <span id="quoteCgst" class="text-muted">₹0.00</span>
+                </div>
+                <div class="quote-row">
+                    <span class="text-muted">SGST (9%):</span>
+                    <span id="quoteSgst" class="text-muted">₹0.00</span>
+                </div>
+                <div class="quote-row total">
+                    <span data-i18n="total_payable">Total Amount:</span>
+                    <span id="quoteGrandTotal" class="text-primary">₹0.00</span>
+                </div>
+
+                <div class="mt-4 d-grid gap-2">
+                    <button id="btnPrintQuotation" class="btn btn-outline-secondary" data-i18n="print_quotation">
+                        🖨️ Print / Save Quote
+                    </button>
+                    <a href="/customer/book-service.html" class="btn btn-primary" data-i18n="proceed_to_booking">
+                        Book Technician Visit
+                    </a>
+                </div>
+                
+                <div class="mt-3 text-center text-muted small">
+                    SAC Code: 998717 | State Code: 37 (Andhra Pradesh)
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Client Scripts -->
+    <script src="/js/i18n.js"></script>
+    <script src="/js/rate-card-explorer.js"></script>
+</body>
+</html>

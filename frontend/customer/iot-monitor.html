@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - IoT Appliance Telemetry & Preemptive Health Monitor</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .iot-monitor-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .oscilloscope-card { background: #0f172a; border-radius: 12px; padding: 1.5rem; color: #f8fafc; border: 1px solid #1e293b; }
+        .canvas-wrapper { width: 100%; height: 260px; background: #090d16; border-radius: 8px; overflow: hidden; position: relative; }
+        canvas { width: 100%; height: 100%; display: block; }
+        .metric-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 1.5rem; }
+        .telemetry-card { background: #ffffff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 1.25rem; text-align: center; }
+        .telemetry-val { font-size: 2rem; font-weight: 700; margin: 8px 0; color: #0f172a; }
+        .telemetry-lbl { font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; margin-right: 12px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Smart IoT</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● Live Telemetry Active</span>
+                <a href="/customer/dashboard.html" class="btn btn-outline-secondary btn-sm" data-i18n="back_to_dashboard">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="iot-monitor-container">
+        <!-- Title & Intro -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold text-dark" data-i18n="iot_monitor_title">Smart Appliance Oscilloscope & Health Telemetry</h1>
+                <p class="text-muted mb-0" data-i18n="iot_monitor_subtitle">
+                    Real-time electrical waveforms, power factor phase monitoring, and preemptive compressor seizure alerts.
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="btnInjectCapacitorFault" class="btn btn-warning btn-sm">⚡ Simulate Capacitor Wear</button>
+                <button id="btnResetTelemetryNormal" class="btn btn-outline-secondary btn-sm">↺ Reset to Normal</button>
+            </div>
+        </div>
+
+        <!-- Preemptive Alert Notification Banner (Hidden by default) -->
+        <div id="iotAnomalyBanner" style="display: none; margin-bottom: 1.5rem;"></div>
+
+        <!-- Oscilloscope Waveform Visualizer -->
+        <div class="oscilloscope-card shadow">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                <div>
+                    <span class="fw-bold fs-5 text-white">Live Phase Waveform Oscilloscope</span>
+                    <span class="text-muted small ms-2">(Split AC 1.5 Ton - Daikin Inverter)</span>
+                </div>
+                <div>
+                    <span class="badge-legend"><span class="legend-dot" style="background:#06b6d4;"></span> Voltage Wave (V)</span>
+                    <span class="badge-legend"><span class="legend-dot" style="background:#f59e0b;"></span> Current Wave (I)</span>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="iotOscilloscopeCanvas" width="1100" height="260"></canvas>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-3 small text-muted">
+                <span>Sampling Rate: 2.5 kHz RMS</span>
+                <span>Smart Plug Gateway ID: VJA-APPL-IOT-8841</span>
+                <span>Grid Frequency: 50.02 Hz</span>
+            </div>
+        </div>
+
+        <!-- Real-Time Metrics Grid -->
+        <div class="metric-cards-grid">
+            <div class="telemetry-card shadow-sm">
+                <div class="telemetry-lbl" data-i18n="mains_voltage">Mains Voltage (RMS)</div>
+                <div id="iotVoltageVal" class="telemetry-val text-primary">228.4 V</div>
+                <span class="badge bg-success-subtle text-success">Within Safe Range (195-253V)</span>
+            </div>
+
+            <div class="telemetry-card shadow-sm">
+                <div class="telemetry-lbl" data-i18n="load_current">Running Current (RMS)</div>
+                <div id="iotCurrentVal" class="telemetry-val text-info">6.4 A</div>
+                <span class="badge bg-success-subtle text-success">Rated Load Normal</span>
+            </div>
+
+            <div class="telemetry-card shadow-sm">
+                <div class="telemetry-lbl" data-i18n="power_factor">Power Factor (cos φ)</div>
+                <div id="iotPfVal" class="telemetry-val text-success">0.91</div>
+                <span class="badge bg-success-subtle text-success">Capacitor Healthy</span>
+            </div>
+
+            <div class="telemetry-card shadow-sm">
+                <div class="telemetry-lbl" data-i18n="health_index">Appliance Health Index</div>
+                <div id="iotHealthScoreVal" class="telemetry-val text-success">92%</div>
+                <span class="badge bg-success-subtle text-success">Optimal Condition</span>
+            </div>
+        </div>
+
+        <!-- Predictive Analytics Card -->
+        <div class="card border-0 shadow-sm mt-4 p-4">
+            <h2 class="h5 fw-bold mb-3" data-i18n="weibull_reliability_header">Weibull Reliability & Krishna River Hard Water Wear</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="text-muted small">
+                        FixConnect's localized reliability model incorporates the Krishna river water hardness coefficient
+                        (TDS &gt; 750 PPM) to predict RO membrane scaling and condenser coil galvanic corrosion across Vijayawada wards.
+                    </p>
+                    <ul class="small text-muted ps-3">
+                        <li>Estimated Remaining Useful Life (RUL): <strong>14.2 months</strong></li>
+                        <li>Next Recommended Preventive Deep Clean: <strong>October 15, 2026</strong></li>
+                        <li>Corrosion Protection Factor: <strong>94% (Hydrophilic Blue Fin Coated)</strong></li>
+                    </ul>
+                </div>
+                <div class="col-md-6 d-flex flex-column justify-content-center align-items-start bg-light p-3 rounded">
+                    <span class="fw-bold text-dark mb-1" data-i18n="schedule_preventive_service">Preemptive Service Program</span>
+                    <span class="text-muted small mb-3">Prevent unexpected breakdown during peak Vijayawada summer heat waves.</span>
+                    <a href="/customer/book-service.html?appliance=AIR_CONDITIONER" class="btn btn-primary btn-sm">
+                        Schedule Preventive Service (₹499)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Client Scripts -->
+    <script src="/js/i18n.js"></script>
+    <script src="/js/iot-telemetry-monitor.js"></script>
+</body>
+</html>

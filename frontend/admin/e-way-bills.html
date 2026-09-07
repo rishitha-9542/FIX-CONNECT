@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Statutory GST E-Way Bill Generation Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .eway-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .eway-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.75rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Tax Compliance</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-primary px-3 py-2">NIC E-Way Bill System (AP-37)</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="eway-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">E-Way Bill Generator & Consignment Dispatch</h1>
+                <p class="text-muted mb-0">Generate statutory Part-A and Part-B GST E-Way Bills for spare parts shipments over ₹50,000 threshold.</p>
+            </div>
+            <button id="btnPrintEwayBill" class="btn btn-outline-primary">🖨️ Print E-Way Bill (EWB-01)</button>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="eway-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Consignment Details</h2>
+                    
+                    <div class="mb-2">
+                        <label class="form-label text-muted small fw-bold">Consignor (Dispatch Depot)</label>
+                        <input type="text" id="txtConsignorName" class="form-control" value="FixConnect Central Logistics, Auto Nagar">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-muted small fw-bold">Consignee (Destination Depot)</label>
+                        <input type="text" id="txtConsigneeName" class="form-control" value="FixConnect Governorpet Distribution Hub">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-muted small fw-bold">Transit Road Distance (km)</label>
+                        <input type="number" id="txtDistanceKm" class="form-control" value="28">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-muted small fw-bold">Total Taxable Value (₹)</label>
+                        <input type="number" id="txtTaxableAmount" class="form-control" value="62500">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Transport Vehicle Number</label>
+                        <input type="text" id="txtVehicleNumber" class="form-control" value="AP 16 TE 4821 (Tata Ace)">
+                    </div>
+
+                    <button id="btnGenerateEwayBill" class="btn btn-primary w-100 fw-bold">
+                        ⚡ Generate E-Way Bill
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div id="ewayBillPreviewCard">
+                    <!-- Populated dynamically by e-way-bill-generator.js -->
+                    <div class="card p-4 border shadow-sm text-center text-muted py-5">
+                        Click "Generate E-Way Bill" to generate statutory GST EWB-01 payload.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/e-way-bill-generator.js"></script>
+</body>
+</html>

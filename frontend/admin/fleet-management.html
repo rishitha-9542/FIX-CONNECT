@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Live Fleet Telematics & Fuel TA/DA Command Center</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .fleet-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .fleet-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .radar-box { background: #0f172a; border-radius: 12px; height: 320px; position: relative; overflow: hidden; }
+        canvas { width: 100%; height: 100%; display: block; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Fleet Radar</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● 14 Vehicles Tracked (VMC Wards)</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="fleet-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Field Fleet Mobility & Travel Allowance Ledger</h1>
+                <p class="text-muted mb-0">Track technician routes, automated two-wheeler fuel allowances (₹3.50/km), and railway gate congestion.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <div class="bg-white p-2 px-3 border rounded shadow-sm">
+                    <span class="small text-muted d-block">Today's Total Odometer</span>
+                    <strong id="fleetTotalKm" class="text-primary fs-5">89.5 km</strong>
+                </div>
+                <div class="bg-white p-2 px-3 border rounded shadow-sm">
+                    <span class="small text-muted d-block">Fuel Allowance Disbursed</span>
+                    <strong id="fleetTotalFuelInr" class="text-success fs-5">₹313.25</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Canvas Radar Map -->
+        <div class="fleet-card p-0 shadow-sm overflow-hidden mb-4">
+            <div class="p-3 bg-dark text-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Vijayawada Field Mobility Radar (Krishna River Corridor)</span>
+                <span class="badge bg-primary">GPS Polling: Every 5s</span>
+            </div>
+            <div class="radar-box">
+                <canvas id="fleetRadarCanvas" width="1160" height="320"></canvas>
+            </div>
+        </div>
+
+        <!-- Fleet Table -->
+        <div class="fleet-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Live Technician Vehicle Positions & Fuel Settlement</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Technician Name</th>
+                            <th>Vehicle Registration</th>
+                            <th>Current Ward</th>
+                            <th>Speed</th>
+                            <th>Distance (Today)</th>
+                            <th>Fuel Payout (₹3.50/km)</th>
+                            <th>Dispatch Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fleetTableBody">
+                        <!-- Populated dynamically by fleet-tracking.js -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/fleet-tracking.js"></script>
+</body>
+</html>

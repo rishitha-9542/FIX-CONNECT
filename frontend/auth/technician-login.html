@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Login - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+  <!-- Header -->
+  <header class="py-3 bg-white border-bottom">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="../../index.html" class="fc-brand-logo">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <i class="bi bi-wrench"></i>
+        </div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+      </a>
+      <span class="badge bg-warning-subtle text-warning-emphasis fw-bold px-3 py-2">
+        <i class="bi bi-tools me-1"></i> Technician Portal
+      </span>
+    </div>
+  </header>
+
+  <!-- Login Main -->
+  <main class="flex-grow-1 d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+          <div class="fc-card shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+              <div class="rounded-circle bg-warning-subtle text-warning mx-auto d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                <i class="bi bi-wrench-adjustable"></i>
+              </div>
+              <h3 class="fw-bold mb-1">Technician Sign In</h3>
+              <p class="text-muted small">Manage your booking requests, customer visits, estimates & payouts.</p>
+            </div>
+
+            <form id="techLoginForm" onsubmit="handleTechLogin(event)">
+              <div class="fc-form-group mb-3">
+                <label class="fc-label" for="techEmail">Pro ID or Registered Phone</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person-badge"></i></span>
+                  <input type="text" class="form-control fc-input border-start-0 ps-0" id="techEmail" value="ravi.kumar@fixconnect.pro" required>
+                </div>
+              </div>
+
+              <div class="fc-form-group mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="fc-label mb-0" for="techPassword">Password</label>
+                  <a href="forgot-password.html" class="small text-primary fw-semibold">Forgot?</a>
+                </div>
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                  <input type="password" class="form-control fc-input border-start-0 ps-0" id="techPassword" value="techpass123" required>
+                </div>
+              </div>
+
+              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-3" style="background-color: #f59e0b; border-color: #f59e0b;">
+                <i class="bi bi-box-arrow-in-right"></i> Open Technician Dashboard
+              </button>
+
+              <div class="dropdown">
+                <button class="fc-btn fc-btn-outline w-100 py-2 small dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-people text-warning me-1"></i> Quick Fill Registered Technicians
+                </button>
+                <ul class="dropdown-menu w-100 shadow border-0 p-2">
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('ravi.kumar@fixconnect.pro', 'techpass123', 'Ravi Kumar')"><i class="bi bi-person-fill text-warning me-2"></i><strong>Ravi Kumar</strong> (Washing Machine Pro)</a></li>
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('suresh.babu@fixconnect.pro', 'techpass123', 'Suresh Babu')"><i class="bi bi-person-fill text-primary me-2"></i><strong>Suresh Babu</strong> (AC & Refrigerator)</a></li>
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('imran.khan@fixconnect.pro', 'techpass123', 'Imran Khan')"><i class="bi bi-person-fill text-info me-2"></i><strong>Imran Khan</strong> (TV & Audio Specialist)</a></li>
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('lakshmi.devi@fixconnect.pro', 'techpass123', 'Lakshmi Devi')"><i class="bi bi-person-fill text-success me-2"></i><strong>Lakshmi Devi</strong> (Kitchen Appliances)</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('sairam123@gmail.com', 'techpass123', 'sai')"><i class="bi bi-person text-secondary me-2"></i>sai (Registered Pro)</a></li>
+                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('chaitu123@gmail.com', 'techpass123', 'chaitu')"><i class="bi bi-person text-secondary me-2"></i>chaitu (Registered Pro)</a></li>
+                </ul>
+              </div>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+              <span class="text-muted small">Want to partner with FixConnect?</span>
+              <a href="technician-register.html" class="fw-bold text-warning-emphasis ms-1 small">Register as Pro</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-3 text-center text-muted small bg-white border-top">
+    FixConnect Technician Network • High Reliability Payouts • Vijayawada
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    function fillTechAccount(email, pwd, name) {
+      document.getElementById('techEmail').value = email;
+      document.getElementById('techPassword').value = pwd;
+      FCUtils.showToast(`Technician credentials loaded for ${name}`, 'info');
+    }
+
+    function fillDemoTech() {
+      fillTechAccount('ravi.kumar@fixconnect.pro', 'techpass123', 'Ravi Kumar');
+    }
+
+    async function handleTechLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('techEmail').value.trim();
+      const password = document.getElementById('techPassword').value;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      if (!email || !password) {
+        FCUtils.showToast('Please enter your technician credentials.', 'warning');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing In...';
+      }
+
+      try {
+        const res = await FixConnectApi.auth.login(email, password, 'TECHNICIAN');
+        const techName = res.data?.profile?.name || res.data?.user?.name || 'Technician';
+        FCUtils.showToast(`Welcome back, ${techName}!`, 'success');
+        setTimeout(() => {
+          window.location.href = '../technician/dashboard.html';
+        }, 500);
+      } catch (err) {
+        FCUtils.showToast(err.message || 'Authentication failed. Please verify credentials.', 'danger');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Pro Dashboard';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

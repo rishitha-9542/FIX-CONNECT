@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nearby Technicians Map - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/mock-map.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link active"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Repairs</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Map & Location Radar</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <a href="technician-recommendations.html" class="fc-btn fc-btn-outline fc-btn-sm">
+            <i class="bi bi-list-ul"></i> List View
+          </a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Interactive Map & Nearby Technicians</h1>
+            <p class="fc-page-subtitle">
+              Visualizing active electronics technicians across <strong>Vijayawada</strong>. Zero Google Maps API keys used.
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary p-2 px-3 fw-bold">
+              <i class="bi bi-pin-map-fill text-danger me-1"></i> Customer Location: Benz Circle, Vijayawada
+            </span>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left Map Column (Interactive Canvas/SVG Map) -->
+          <div class="col-lg-8">
+            <div class="fc-card p-2 shadow-sm">
+              <div id="fullMockMap" style="height: 560px;"></div>
+            </div>
+            
+            <div class="d-flex align-items-center justify-content-between mt-3 text-muted small px-1">
+              <div>
+                <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                Click any technician marker on the map to view instant profile and 1-click booking.
+              </div>
+              <div>
+                <strong>Haversine Formula Simulation:</strong> Lat 16.5062° N, Lon 80.6480° E
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Nearby Technicians Distance List -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0"><i class="bi bi-radar text-primary me-2"></i>Nearby Technicians</h6>
+                <span class="badge bg-success-subtle text-success">6 Found</span>
+              </div>
+
+              <!-- Required Example Technicians Display -->
+              <div class="d-flex flex-column gap-3" id="mapTechListSync">
+                <!-- Injected via JS -->
+              </div>
+
+              <div class="mt-4 pt-3 border-top text-center">
+                <div class="p-3 bg-light rounded text-start small mb-3">
+                  <strong class="d-block mb-1 text-dark"><i class="bi bi-shield-check text-success me-1"></i>₹0 Booking Guarantee</strong>
+                  Booking an engineer is free. Doorstep inspection is fixed at ₹199 across Vijayawada.
+                </div>
+                <a href="technician-recommendations.html" class="fc-btn fc-btn-primary w-100 fc-btn-sm">
+                  Compare Full Recommendations &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/mockMap.js"></script>
+  <script>
+    let mockMapInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const techs = window.appState ? window.appState.getTechnicians() : window.FC_MOCK_DATA.technicians;
+
+      // 1. Initialize Full Mock Map
+      mockMapInstance = new FixConnectMockMap('fullMockMap', {
+        technicians: techs,
+        onMarkerClick: (tech) => {
+          highlightSidebarTech(tech.id);
+        }
+      });
+
+      // 2. Render Sidebar Tech List
+      const container = document.getElementById('mapTechListSync');
+      if (container && techs) {
+        container.innerHTML = techs.map(t => `
+          <div class="p-3 rounded border fc-card-hover" id="sidebar-card-${t.id}" style="cursor: pointer; background:#ffffff;" onclick="focusTech('${t.id}')">
+            <div class="d-flex align-items-center gap-3">
+              <img src="${t.avatar}" class="rounded-circle" style="width: 44px; height: 44px; object-fit: cover; border: 2px solid #2563eb;" />
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center justify-content-between">
+                  <h6 class="mb-0 fw-bold text-dark text-truncate">${t.name}</h6>
+                  <span class="text-warning fw-bold small">★ ${t.rating}</span>
+                </div>
+                <div class="text-muted small text-truncate">${t.specialty}</div>
+                <div class="d-flex align-items-center justify-content-between mt-1" style="font-size:0.75rem;">
+                  <span class="text-primary fw-bold"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${t.distance} km away</span>
+                  <span class="badge ${t.availability === 'Available' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">${t.availability}</span>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2 pt-2 border-top">
+              <a href="technician-profile.html?id=${t.id}" class="fc-btn fc-btn-outline fc-btn-sm flex-grow-1" style="font-size:0.75rem; padding:0.25rem 0.5rem;">
+                Profile
+              </a>
+              <a href="book-technician.html?techId=${t.id}" class="fc-btn fc-btn-primary fc-btn-sm flex-grow-1" style="font-size:0.75rem; padding:0.25rem 0.5rem;">
+                Book (₹0)
+              </a>
+            </div>
+          </div>
+        `).join('');
+      }
+    });
+
+    function focusTech(techId) {
+      const tech = window.FC_MOCK_DATA.technicians.find(t => t.id === techId);
+      if (tech && mockMapInstance) {
+        mockMapInstance.selectTechnician(tech);
+        highlightSidebarTech(techId);
+      }
+    }
+
+    function highlightSidebarTech(techId) {
+      document.querySelectorAll('#mapTechListSync > div').forEach(el => {
+        el.style.borderColor = '#e2e8f0';
+        el.style.backgroundColor = '#ffffff';
+      });
+      const target = document.getElementById('sidebar-card-' + techId);
+      if (target) {
+        target.style.borderColor = '#2563eb';
+        target.style.backgroundColor = '#eff6ff';
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

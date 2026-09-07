@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Technician - Skill Matrix & Mandatory QA Signoff</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .matrix-container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .matrix-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .tier-card { border-left: 5px solid #2563eb; background: #f8fafc; padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/technician/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect TechPortal</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-primary px-3 py-2">Level 3: Senior Field Lead</span>
+                <a href="/technician/dashboard.html" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="matrix-container">
+        <!-- Title & Career Tier -->
+        <div class="matrix-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h1 class="h4 fw-bold text-dark mb-1">Technician Skill Progression & Career Matrix</h1>
+                    <span id="lblTechCurrentTier" class="text-primary fw-semibold">Level 3: Senior Field Lead</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <span id="lblTechTotalJobs" class="badge bg-light text-dark p-2 border">428 Jobs Completed</span>
+                    <span id="lblTechFtfr" class="badge bg-success p-2">96.8% FTFR</span>
+                </div>
+            </div>
+            
+            <div class="tier-card">
+                <h2 class="h6 fw-bold text-dark mb-1">Promotion Target: Level 4 Master Diagnostics Engineer</h2>
+                <p class="small text-muted mb-2">Requirements: 500 completed jobs with minimum 97.0% First-Time-Fix-Rate and zero repeated defect complaints.</p>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 85%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mt-1">
+                    <span>Current: 428 / 500 Jobs</span>
+                    <span>72 jobs remaining to Level 4</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="qaSubmissionAlert" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Mandatory 5-Point Post-Repair QA Signoff Form -->
+        <div class="matrix-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Mandatory 5-Point Post-Repair QA Checklist</h2>
+            <p class="text-muted small mb-3">You must physically verify and attest all 5 engineering parameters before completing any booking.</p>
+
+            <form id="frmPostRepairQaChecklist">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="qa1" checked>
+                    <label class="form-check-label fw-semibold" for="qa1">
+                        1. Refrigerant Operating Pressure & Leak Check Verified
+                    </label>
+                    <div class="small text-muted ms-4">Suction pressure within manufacturer tolerance (115-135 PSI for R32) and all brass flare nuts torqued.</div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="qa2" checked>
+                    <label class="form-check-label fw-semibold" for="qa2">
+                        2. Temperature Differential Delta T (ΔT) Achieved
+                    </label>
+                    <div class="small text-muted ms-4">Return air vs supply air temperature difference measured at &gt;= 9.0°C with calibrated digital thermometer.</div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="qa3" checked>
+                    <label class="form-check-label fw-semibold" for="qa3">
+                        3. Condensate Drain Tray & Gravity Flow Line Flushed
+                    </label>
+                    <div class="small text-muted ms-4">Verified condensate water exits freely through external drain line without dripping inside customer premises.</div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="qa4" checked>
+                    <label class="form-check-label fw-semibold" for="qa4">
+                        4. Electrical Current & Earthing Safety Resistance Test
+                    </label>
+                    <div class="small text-muted ms-4">Chassis ground bonding resistance measured at &lt; 0.5 ohm and compressor running current within nameplate amp rating.</div>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="qa5" checked>
+                    <label class="form-check-label fw-semibold" for="qa5">
+                        5. Work Area Sanitization & Customer Demonstration
+                    </label>
+                    <div class="small text-muted ms-4">Appliance plastic housings wiped clean, work tools repacked, and cooling performance demonstrated to customer.</div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-bold">
+                        Submit QA Attestation & Release Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/technician-skill-matrix.js"></script>
+</body>
+</html>

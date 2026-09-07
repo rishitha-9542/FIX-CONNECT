@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Multi-Party Escrow Payment Vault Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .escrow-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .escrow-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.75rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Escrow Vault</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● Escrow Custody Active</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="escrow-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Multi-Party Escrow Custody & Payout Release</h1>
+                <p class="text-muted mb-0">Protects customer payments until 4-digit OTP handshake, deducting 1% TDS 194C and 15% platform commission.</p>
+            </div>
+            <span id="escrowVaultStatusBadge" class="badge bg-warning text-dark fs-6 px-3 py-2">FUNDS LOCKED IN VAULT</span>
+        </div>
+
+        <div id="escrowActionAlert" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Case Study Escrow Details -->
+        <div class="escrow-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Booking #BK-2001 Escrow Ledger</h2>
+                    <span class="text-muted small">Customer: K. Lakshmi Narayana | Technician: K. Venkat Rao (RAC Specialist)</span>
+                </div>
+                <div class="text-end">
+                    <span class="fs-4 fw-bold text-primary">₹1,155.22</span>
+                    <span class="d-block small text-muted">Gross Custody Amount</span>
+                </div>
+            </div>
+
+            <!-- Financial Breakdown Table -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="bg-light p-3 rounded">
+                        <span class="text-muted small d-block">Taxable Base</span>
+                        <strong class="fs-5 text-dark">₹979.00</strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light p-3 rounded">
+                        <span class="text-muted small d-block">GST 18% (9% CGST + 9% SGST)</span>
+                        <strong class="fs-5 text-dark">₹176.22</strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light p-3 rounded">
+                        <span class="text-muted small d-block">FixConnect Platform Fee (15%)</span>
+                        <strong class="fs-5 text-primary">₹146.85</strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="bg-light p-3 rounded">
+                        <span class="text-muted small d-block">Technician Net Payout (TDS Deducted)</span>
+                        <strong class="fs-5 text-success">₹823.83</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Handshake Controls -->
+            <div class="border-top pt-3">
+                <h3 class="h6 fw-bold mb-2">Customer OTP Handshake Verification</h3>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" id="txtCustomerHandshakeOtp" class="form-control" placeholder="Enter 4-digit Customer OTP" value="4921">
+                    </div>
+                    <div class="col-md-4">
+                        <button id="btnReleaseEscrowOtp" class="btn btn-success w-100 fw-bold">
+                            ✓ Verify OTP & Release Payout
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="btnRaiseDisputeHold" class="btn btn-outline-danger w-100">
+                            ⚠️ Place Dispute Hold
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/escrow-vault-viewer.js"></script>
+</body>
+</html>

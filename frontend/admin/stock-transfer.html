@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Inter-Warehouse Stock Transfer Manifest Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .transfer-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .transfer-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Logistics</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-primary px-3 py-2">Multi-Node Stock Balance</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="transfer-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Multi-Warehouse Inventory Stock Transfer</h1>
+                <p class="text-muted mb-0">Rebalance spare parts inventory between Auto Nagar Central Hub, Governorpet, and One Town depots.</p>
+            </div>
+        </div>
+
+        <div id="manifestCreatedAlert" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Transfer Manifest Creator Form -->
+        <div class="transfer-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">1. Dispatch Manifest Configuration</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Source Warehouse (Dispatching)</label>
+                    <select id="selSourceWarehouse" class="form-select">
+                        <option value="WH_AUTONAGAR">Auto Nagar Central Logistics Hub</option>
+                        <option value="WH_GOVERNORPET">Governorpet Transit Distribution Point</option>
+                        <option value="WH_ONETOWN">One Town West Distribution Depot</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Destination Warehouse (Receiving)</label>
+                    <select id="selTargetWarehouse" class="form-select">
+                        <option value="WH_GOVERNORPET">Governorpet Transit Distribution Point</option>
+                        <option value="WH_AUTONAGAR">Auto Nagar Central Logistics Hub</option>
+                        <option value="WH_ONETOWN">One Town West Distribution Depot</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Item Selector -->
+            <h2 class="h6 fw-bold mb-2">2. Add Spare Parts to Manifest</h2>
+            <div class="row g-2 align-items-center mb-3">
+                <div class="col-md-7">
+                    <select id="selTransferPart" class="form-select">
+                        <option value="SKU-CAP-45-5">Epcos AC Run Capacitor 45/5 uF (440V)</option>
+                        <option value="SKU-GAS-R32">Refrigerant R32 Low-GWP Eco Canister (3 kg)</option>
+                        <option value="SKU-WM-PUMP">Front Load Drain Pump Impeller Assembly</option>
+                        <option value="SKU-RO-MEM-75">DOW Filmtec 75 GPD RO Polyamide Membrane</option>
+                        <option value="SKU-REF-DEF-HEAT">Frost-Free Refrigerator Quartz Defrost Heater</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" id="txtTransferQty" class="form-control" placeholder="Quantity" value="5" min="1">
+                </div>
+                <div class="col-md-2">
+                    <button id="btnAddTransferItem" class="btn btn-outline-primary w-100">+ Add Item</button>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>SKU Code</th>
+                            <th>Part Description</th>
+                            <th>Transfer Quantity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transferItemsTableBody">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">No items added to this manifest yet. Select above and click Add.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-end">
+                <button id="btnSubmitTransferManifest" class="btn btn-primary px-4 py-2 fw-bold">
+                    🚀 Dispatch Transfer Manifest
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/inventory-stock-transfer.js"></script>
+</body>
+</html>

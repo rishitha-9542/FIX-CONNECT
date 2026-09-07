@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <!-- =======================================================================
+         Customer Sidebar
+         ======================================================================= -->
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon">
+          <i class="bi bi-tools"></i>
+        </div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item">
+          <a href="dashboard.html" class="fc-sidebar-link active">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="find-service.html" class="fc-sidebar-link">
+            <i class="bi bi-search"></i> Find Repair Service
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="map-view.html" class="fc-sidebar-link">
+            <i class="bi bi-geo-alt"></i> Nearby Map View
+          </a>
+        </li>
+
+        <li class="fc-sidebar-label">Bookings & Repairs</li>
+        <li class="fc-sidebar-item">
+          <a href="track-booking.html?id=BK-8021" class="fc-sidebar-link">
+            <i class="bi bi-compass"></i> Booking Tracking
+            <span class="fc-sidebar-badge bg-primary">Live</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="inspections.html" class="fc-sidebar-link">
+            <i class="bi bi-clipboard-check"></i> Inspections
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="estimates.html" class="fc-sidebar-link">
+            <i class="bi bi-receipt"></i> Estimates
+            <span class="fc-sidebar-badge bg-warning text-dark">1 New</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="payments.html" class="fc-sidebar-link">
+            <i class="bi bi-credit-card"></i> Payments
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="repair-history.html" class="fc-sidebar-link">
+            <i class="bi bi-clock-history"></i> Repair History & Warranty
+          </a>
+        </li>
+
+        <li class="fc-sidebar-label">Feedback & Help</li>
+        <li class="fc-sidebar-item">
+          <a href="reviews.html" class="fc-sidebar-link">
+            <i class="bi bi-star"></i> Reviews & Ratings
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="complaints.html" class="fc-sidebar-link">
+            <i class="bi bi-exclamation-octagon"></i> Complaints / Disputes
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="failure-handling.html" class="fc-sidebar-link">
+            <i class="bi bi-shield-slash"></i> Failure & No-Show Help
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="notifications.html" class="fc-sidebar-link">
+            <i class="bi bi-bell"></i> Notifications
+            <span class="fc-sidebar-badge bg-danger" id="sidebarNotifBadge">1</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="profile.html" class="fc-sidebar-link">
+            <i class="bi bi-person-gear"></i> Profile & Addresses
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="#" onclick="handleLogout(event)" class="fc-sidebar-link text-danger">
+            <i class="bi bi-box-arrow-left text-danger"></i> Logout
+          </a>
+        </li>
+      </ul>
+
+      <div class="fc-sidebar-footer">
+        <div class="fc-user-card">
+          <div class="fc-user-avatar" id="sideUserAvatar">CU</div>
+          <div class="fc-user-meta">
+            <div class="fc-user-name" id="sideUserName">Loading...</div>
+            <div class="fc-user-subtext" id="sideUserArea">Vijayawada Metro</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         Main Content Container
+         ======================================================================= -->
+    <div class="fc-main-content">
+      <!-- Topbar -->
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation">
+            <i class="bi bi-list"></i>
+          </button>
+          <ul class="fc-breadcrumb">
+            <li><a href="../../index.html" class="text-muted">Home</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Customer Dashboard</li>
+          </ul>
+        </div>
+
+        <div class="fc-topbar-right">
+          <!-- App Language Switcher Button -->
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+
+          <a href="find-service.html" class="fc-btn fc-btn-primary fc-btn-sm d-none d-sm-inline-flex">
+            <i class="bi bi-plus-lg"></i> Book New Repair
+          </a>
+
+          <a href="notifications.html" class="fc-icon-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="fc-icon-badge">1</span>
+          </a>
+
+          <a href="profile.html" class="fc-icon-btn" title="Profile Settings">
+            <i class="bi bi-person-circle"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Body -->
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Welcome back, <span id="welcomeCustName">...</span> 👋</h1>
+            <p class="fc-page-subtitle">Track your ongoing electronics repairs, review technician estimates, and manage warranties.</p>
+          </div>
+          <div>
+            <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold border border-success-subtle">
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i> Coverage: Vijayawada Metro (520010)
+            </span>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             Zero Booking Fee Alert Banner
+             =================================================================== -->
+        <div class="alert alert-info border-primary-subtle d-flex align-items-center justify-content-between p-3 rounded-3 mb-4 shadow-sm">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-size: 1.25rem;">
+              <i class="bi bi-tag-fill"></i>
+            </div>
+            <div>
+              <strong class="text-dark">FixConnect Business Rule:</strong>
+              <span class="text-secondary ms-1">Booking Fee is always <strong>₹0</strong>. Standard doorstep inspection is fixed at ₹199 upon arrival.</span>
+            </div>
+          </div>
+          <a href="find-service.html" class="fc-btn fc-btn-primary fc-btn-sm flex-shrink-0 d-none d-md-inline-flex">Book for ₹0</a>
+        </div>
+
+        <!-- ===================================================================
+             Dashboard KPI Metrics Grid (Requirement 3)
+             =================================================================== -->
+        <div class="fc-kpi-grid">
+          <!-- 1. Active Booking -->
+          <div class="fc-kpi-card" id="kpiCardActiveBooking" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-blue">
+              <i class="bi bi-gear-wide-connected"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Active Booking</div>
+              <div class="fc-kpi-value" id="kpiActiveBooking">0</div>
+              <div class="fc-kpi-sub text-primary fw-bold" id="kpiActiveBookingSub">No active bookings</div>
+            </div>
+          </div>
+
+          <!-- 2. Upcoming Visit -->
+          <div class="fc-kpi-card" id="kpiCardUpcomingVisit" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-teal">
+              <i class="bi bi-calendar-event"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Upcoming Visit</div>
+              <div class="fc-kpi-value" id="kpiUpcomingVisit">0</div>
+              <div class="fc-kpi-sub text-muted" id="kpiUpcomingVisitSub">None scheduled</div>
+            </div>
+          </div>
+
+          <!-- 3. Pending Estimate -->
+          <div class="fc-kpi-card" onclick="window.location.href='estimates.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-amber">
+              <i class="bi bi-receipt-cutoff"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Pending Estimate</div>
+              <div class="fc-kpi-value text-warning-emphasis" id="kpiPendingEstimates">0</div>
+              <div class="fc-kpi-sub text-muted" id="kpiPendingEstimatesSub">All estimates reviewed</div>
+            </div>
+          </div>
+
+          <!-- 4. Completed Repairs -->
+          <div class="fc-kpi-card" onclick="window.location.href='repair-history.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-emerald">
+              <i class="bi bi-patch-check"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Completed Repairs</div>
+              <div class="fc-kpi-value" id="kpiCompletedRepairs">0</div>
+              <div class="fc-kpi-sub text-muted" id="kpiCompletedRepairsSub">0 repairs completed</div>
+            </div>
+          </div>
+
+          <!-- 5. Pending Payments -->
+          <div class="fc-kpi-card" onclick="window.location.href='payments.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-rose">
+              <i class="bi bi-credit-card-2-front"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Pending Payments</div>
+              <div class="fc-kpi-value" id="kpiPendingPayments">₹0</div>
+              <div class="fc-kpi-sub text-muted" id="kpiPendingPaymentsSub">All settled</div>
+            </div>
+          </div>
+
+          <!-- 6. Open Complaints -->
+          <div class="fc-kpi-card" onclick="window.location.href='complaints.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-amber">
+              <i class="bi bi-chat-left-dots"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Open Complaints</div>
+              <div class="fc-kpi-value" id="kpiOpenComplaints">0</div>
+              <div class="fc-kpi-sub text-muted" id="kpiOpenComplaintsSub">No open complaints</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             Active Booking Action Banner (Interactive Focus)
+             =================================================================== -->
+        <div id="activeBookingBannerContainer" class="fc-card mb-4 border-2 border-primary" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
+          <div class="p-4 text-center text-muted">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+            <span>Loading repair status...</span>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             Recent Bookings Table & Quick Device Service
+             =================================================================== -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="fc-card h-100 p-0 overflow-hidden">
+              <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-white">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-card-checklist me-2 text-primary"></i>Recent Bookings</h6>
+                <a href="find-service.html" class="small fw-bold text-primary">+ New Booking</a>
+              </div>
+
+              <div class="table-responsive">
+                <table class="fc-table">
+                  <thead>
+                    <tr>
+                      <th>Booking ID</th>
+                      <th>Device & Issue</th>
+                      <th>Technician</th>
+                      <th>Scheduled</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customerBookingsTable">
+                    <!-- Populated dynamically via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <!-- Notifications Teaser Card -->
+            <div class="fc-card h-100 p-3">
+              <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-bell me-2 text-danger"></i>Latest Updates</h6>
+                <a href="notifications.html" class="small fw-bold text-primary">View All</a>
+              </div>
+              <div class="d-flex flex-column gap-3" id="dashNotificationsList">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Device Categories Links -->
+        <div class="fc-card p-4">
+          <h6 class="fw-bold mb-3"><i class="bi bi-grid-fill me-2 text-secondary"></i>Need Another Appliance Repaired?</h6>
+          <div class="row g-3" id="quickCategoriesRow">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    async function handleLogout(e) {
+      if (e) e.preventDefault();
+      try {
+        await FixConnectApi.auth.logout();
+      } catch (err) {
+        console.warn('Logout notice:', err);
+      }
+      window.location.href = '../auth/customer-login.html';
+    }
+
+    async function initDashboard() {
+      // 1. Auth Guard - Check active customer session
+      let authInfo = null;
+      try {
+        authInfo = await FixConnectApi.auth.requireAuth('CUSTOMER');
+      } catch (e) {
+        return;
+      }
+      if (!authInfo) return;
+
+      // 2. Fetch real customer dashboard data from backend
+      try {
+        const response = await FixConnectApi.customer.getDashboard();
+        const data = response.data || {};
+        const customer = data.customer || authInfo.profile || authInfo.user || {};
+
+        // 3. Dynamic Name & Profile Binding (CRITICAL: Must be real user name, not hardcoded)
+        const custName = customer.name || 'Customer';
+        const welcomeEl = document.getElementById('welcomeCustName');
+        if (welcomeEl) welcomeEl.textContent = custName;
+
+        const sideNameEl = document.getElementById('sideUserName');
+        if (sideNameEl) sideNameEl.textContent = custName;
+
+        const sideAreaEl = document.getElementById('sideUserArea');
+        if (sideAreaEl && (customer.area || customer.city)) {
+          sideAreaEl.textContent = `${customer.area || 'Vijayawada'}, ${customer.city || 'AP'}`;
+        }
+
+        const avatarEl = document.getElementById('sideUserAvatar');
+        if (avatarEl) {
+          const initials = custName.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'CU';
+          avatarEl.textContent = initials;
+        }
+
+        // 4. Update KPI Metrics from Backend
+        if (data.kpis) {
+          const kpiActive = document.getElementById('kpiActiveBooking');
+          if (kpiActive) kpiActive.textContent = data.kpis.active_bookings_count ?? 0;
+          const kpiCompleted = document.getElementById('kpiCompletedRepairs');
+          if (kpiCompleted) kpiCompleted.textContent = data.kpis.completed_repairs_count ?? 0;
+          const kpiEstimates = document.getElementById('kpiPendingEstimates');
+          if (kpiEstimates) kpiEstimates.textContent = data.kpis.pending_estimates_count ?? 0;
+          const kpiComplaints = document.getElementById('kpiOpenComplaints');
+          if (kpiComplaints) kpiComplaints.textContent = data.kpis.open_complaints_count ?? 0;
+        }
+
+        if (data.active_booking) {
+          const ab = data.active_booking;
+          const sub = document.getElementById('kpiActiveBookingSub');
+          if (sub) sub.textContent = `${ab.id} (${ab.device_type || 'Device'}) →`;
+          const card = document.getElementById('kpiCardActiveBooking');
+          if (card) card.onclick = () => window.location.href = `track-booking.html?id=${ab.id}`;
+
+          const upcomingVal = document.getElementById('kpiUpcomingVisit');
+          if (upcomingVal) upcomingVal.textContent = ab.booking_date || 'Today';
+          const upcomingSub = document.getElementById('kpiUpcomingVisitSub');
+          if (upcomingSub) upcomingSub.textContent = ab.technician_name ? `${ab.technician_name} (Active)` : 'Technician Assigned';
+          const upcomingCard = document.getElementById('kpiCardUpcomingVisit');
+          if (upcomingCard) upcomingCard.onclick = () => window.location.href = `track-booking.html?id=${ab.id}`;
+        } else {
+          const sub = document.getElementById('kpiActiveBookingSub');
+          if (sub) sub.textContent = 'No active bookings';
+          const card = document.getElementById('kpiCardActiveBooking');
+          if (card) card.onclick = () => window.location.href = 'find-service.html';
+
+          const upcomingVal = document.getElementById('kpiUpcomingVisit');
+          if (upcomingVal) upcomingVal.textContent = '0';
+          const upcomingSub = document.getElementById('kpiUpcomingVisitSub');
+          if (upcomingSub) upcomingSub.textContent = 'None scheduled';
+          const upcomingCard = document.getElementById('kpiCardUpcomingVisit');
+          if (upcomingCard) upcomingCard.onclick = () => window.location.href = 'find-service.html';
+        }
+
+        // 5. Render Active Booking Banner (Strict multi-user isolation)
+        const bannerContainer = document.getElementById('activeBookingBannerContainer');
+        if (bannerContainer) {
+          if (data.active_booking) {
+            const ab = data.active_booking;
+            bannerContainer.innerHTML = `
+              <div class="row align-items-center gy-3">
+                <div class="col-lg-8">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary text-white">LIVE ACTION</span>
+                    <span class="text-muted small">Booking ID: <strong>${ab.id}</strong></span>
+                    <span class="badge bg-purple-subtle text-primary border border-primary-subtle">${ab.status.replace(/_/g, ' ')}</span>
+                  </div>
+                  <h5 class="fw-bold text-dark mb-1">
+                    ${ab.technician_name ? `Technician ${ab.technician_name} assigned` : 'Technician assignment in progress'}
+                  </h5>
+                  <p class="text-secondary small mb-0">
+                    Device: <strong>${ab.device_type || 'Appliance'}</strong> • Issue: <em>${ab.symptom || 'Doorstep Inspection'}</em><br>
+                    Scheduled Slot: ${ab.booking_date || ''} (${ab.time_slot || ''}) • Visit Fee: ₹0
+                  </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                  <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="track-booking.html?id=${ab.id}" class="fc-btn fc-btn-primary fc-btn-sm">
+                      <i class="bi bi-compass"></i> Track Real-Time
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            bannerContainer.innerHTML = `
+              <div class="row align-items-center gy-3">
+                <div class="col-lg-8">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Ready to Assist</span>
+                    <span class="text-muted small">Vijayawada Metro Coverage</span>
+                  </div>
+                  <h5 class="fw-bold text-dark mb-1">No ongoing repairs at this moment</h5>
+                  <p class="text-secondary small mb-0">Book a certified local technician for any home appliance. Zero booking fee guarantee.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                  <a href="find-service.html" class="fc-btn fc-btn-primary fc-btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Book Technician (₹0 Fee)
+                  </a>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        // 6. Render Recent Bookings Table
+        const tbody = document.getElementById('customerBookingsTable');
+        if (tbody) {
+          const bookingsList = data.recent_bookings || [];
+          if (bookingsList.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  <i class="bi bi-inbox fs-3 d-block mb-2 text-secondary"></i>
+                  No bookings found in your account yet.<br>
+                  <a href="find-service.html" class="fc-btn fc-btn-primary fc-btn-sm mt-2">Book Your First Service (₹0 Fee)</a>
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = bookingsList.slice(0, 5).map(b => `
+              <tr>
+                <td>
+                  <a href="track-booking.html?id=${b.id}" class="fw-bold font-monospace text-primary">${b.id}</a>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark">${b.device_type || 'Appliance'}</div>
+                  <div class="text-muted small text-truncate" style="max-width: 180px;">${b.symptom || 'Inspection'}</div>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:28px; height:28px; font-size: 0.75rem; font-weight: bold;">
+                      ${(b.technician_name || 'T')[0]}
+                    </div>
+                    <span class="small fw-semibold">${b.technician_name || 'Assigned Pro'}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="small">${b.booking_date || 'Today'}</div>
+                  <div class="text-muted small">${b.time_slot || ''}</div>
+                </td>
+                <td>
+                  ${FCUtils.getStatusBadge(b.status)}
+                </td>
+                <td class="text-end">
+                  <a href="track-booking.html?id=${b.id}" class="fc-btn fc-btn-outline fc-btn-sm">
+                    Track
+                  </a>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // Apply translations to dynamically inserted text
+        if (window.i18n && window.i18n.applyTranslations) {
+          window.i18n.applyTranslations();
+        }
+
+      } catch (err) {
+        console.warn('Dashboard load fallback:', err);
+      }
+
+      // 7. Render Notifications
+      const notifs = window.appState ? window.appState.getNotifications() : window.FC_MOCK_DATA.notifications;
+      const notifContainer = document.getElementById('dashNotificationsList');
+      if (notifContainer && notifs) {
+        notifContainer.innerHTML = notifs.slice(0, 3).map(n => `
+          <div class="p-2 rounded bg-light border">
+            <div class="d-flex align-items-center justify-content-between">
+              <strong class="small text-dark">${n.title}</strong>
+              <span class="text-muted" style="font-size:0.7rem;">${n.time}</span>
+            </div>
+            <div class="small text-secondary mt-1 text-truncate">${n.message}</div>
+            <a href="${n.link}" class="small text-primary fw-bold mt-1 d-inline-block">Open &rarr;</a>
+          </div>
+        `).join('');
+      }
+
+      // 8. Render Quick Category Buttons
+      const cats = window.FC_MOCK_DATA ? window.FC_MOCK_DATA.deviceCategories : [];
+      const catRow = document.getElementById('quickCategoriesRow');
+      if (catRow && cats) {
+        catRow.innerHTML = cats.slice(0, 6).map(c => `
+          <div class="col-6 col-md-4 col-lg-2">
+            <a href="find-service.html?cat=${encodeURIComponent(c.name)}" class="fc-btn fc-btn-outline w-100 py-2 d-flex flex-column align-items-center gap-1 text-center" style="font-size:0.8rem;">
+              <i class="bi ${c.icon} fs-4 text-primary"></i>
+              <span class="fw-bold text-dark">${c.name}</span>
+            </a>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>

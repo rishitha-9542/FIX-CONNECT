@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Sign In - FixConnect Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body class="bg-dark d-flex flex-column min-vh-100" style="background-color: #0f172a !important;">
+
+  <!-- Header -->
+  <header class="py-3 border-bottom border-secondary" style="background-color: #1e293b;">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="../../index.html" class="fc-brand-logo text-white">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #0d9488, #0f766e);">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <span>FixConnect <span class="text-info">Ops</span></span>
+      </a>
+      <span class="badge bg-secondary-subtle text-light fw-bold px-3 py-2 border border-secondary">
+        <i class="bi bi-cpu me-1"></i> Control Center
+      </span>
+    </div>
+  </header>
+
+  <!-- Admin Login Card -->
+  <main class="flex-grow-1 d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+          <div class="fc-card shadow-lg p-4 p-md-5 border-secondary" style="background-color: #1e293b; color: #f8fafc;">
+            <div class="text-center mb-4">
+              <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 58px; height: 58px; font-size: 1.6rem; background: rgba(13, 148, 136, 0.2); color: #2dd4bf;">
+                <i class="bi bi-fingerprint"></i>
+              </div>
+              <h3 class="fw-bold mb-1 text-white">Operations Sign In</h3>
+              <p class="text-secondary small">Authorized personnel only. Monitor reliability, technicians, and disputes.</p>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+              <div class="fc-form-group mb-3">
+                <label class="fc-label text-light" for="adminEmail">Admin Security ID / Email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-shield-check"></i></span>
+                  <input type="email" class="form-control fc-input bg-dark text-white border-secondary" id="adminEmail" value="admin@fixconnect.com" required>
+                </div>
+              </div>
+
+              <div class="fc-form-group mb-3">
+                <label class="fc-label text-light" for="adminKey">Master Access Key</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-key-fill"></i></span>
+                  <input type="password" class="form-control fc-input bg-dark text-white border-secondary" id="adminKey" value="adminsecret2026" required>
+                </div>
+              </div>
+
+              <div class="fc-form-group mb-4">
+                <label class="fc-label text-light" for="adminDept">Department Console</label>
+                <select class="form-select fc-select bg-dark text-white border-secondary" id="adminDept">
+                  <option value="operations" selected>Full Platform Operations</option>
+                  <option value="disputes">Grievance & Reliability Enforcement</option>
+                  <option value="audit">Financial & Payout Ledger</option>
+                </select>
+              </div>
+
+              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-3">
+                <i class="bi bi-unlock-fill"></i> Authenticate & Enter Console
+              </button>
+
+              <button type="button" class="fc-btn fc-btn-outline text-light border-secondary w-100 py-2 small" onclick="fillDemoAdmin()">
+                <i class="bi bi-magic text-info"></i> Fill Demo Admin Credentials
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-3 text-center text-secondary small border-top border-secondary" style="background-color: #0f172a;">
+    FixConnect Governance Console • 256-Bit Simulated Session Security
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    function fillDemoAdmin() {
+      document.getElementById('adminEmail').value = 'admin@fixconnect.com';
+      document.getElementById('adminKey').value = 'password123';
+      FCUtils.showToast('Super Administrator credentials loaded', 'info');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminKey').value;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      if (!email || !password) {
+        FCUtils.showToast('Please enter administrator credentials', 'warning');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying Credentials...';
+      }
+
+      try {
+        const res = await FixConnectApi.auth.login(email, password, 'ADMIN');
+        FCUtils.showToast('Admin session verified. Entering console...', 'success');
+        setTimeout(() => {
+          window.location.href = '../admin/dashboard.html';
+        }, 500);
+      } catch (err) {
+        FCUtils.showToast(err.message || 'Authentication failed. Please verify credentials.', 'danger');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="bi bi-unlock-fill"></i> Authenticate & Enter Console';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

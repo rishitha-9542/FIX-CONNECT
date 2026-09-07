@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Technician - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link active"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li><a href="technician-recommendations.html" class="text-muted">Technicians</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Book Technician</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Schedule Doorstep Technician Visit</h1>
+            <p class="fc-page-subtitle">Zero booking fee. Pay only after inspection or repair completion.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold fs-7">
+              <i class="bi bi-check-circle-fill me-1"></i> ₹0 Booking Fee Confirmed
+            </span>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Booking Form Column -->
+          <div class="col-lg-8">
+            <div class="fc-card p-4 p-md-5">
+              <form id="bookingOrderForm" onsubmit="handleConfirmBooking(event)">
+                <!-- 1. Selected Technician Summary -->
+                <div class="p-3 rounded bg-light border mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" id="bTechAvatar" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #2563eb;">
+                    <div>
+                      <div class="text-muted small text-uppercase fw-bold">Selected Technician</div>
+                      <h5 class="fw-bold mb-0 text-dark" id="bTechName">Ravi Kumar</h5>
+                      <span class="small text-secondary" id="bTechSpecialty">Washing Machine Specialist • 4.8 ★</span>
+                    </div>
+                  </div>
+                  <a href="technician-recommendations.html" class="fc-btn fc-btn-outline fc-btn-sm">Change Pro</a>
+                </div>
+
+                <!-- 2. Device & Problem (Pre-filled from session or defaults) -->
+                <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                  <i class="bi bi-laptop me-1"></i> Device & Problem Information
+                </h6>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bCategory">Device Category</label>
+                      <select class="form-select fc-select" id="bCategory">
+                        <option value="Washing Machine" selected>Washing Machine</option>
+                        <option value="Refrigerator">Refrigerator</option>
+                        <option value="Air Conditioner">Air Conditioner</option>
+                        <option value="Television">Television</option>
+                        <option value="Microwave">Microwave</option>
+                        <option value="Laptop">Laptop & PC</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bDeviceModel">Model / Make</label>
+                      <input type="text" class="form-control fc-input" id="bDeviceModel" value="Samsung Front Load 7.5kg Inverter">
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bProblem">Reported Problem Description</label>
+                      <textarea class="form-control fc-textarea" id="bProblem" rows="2">Washing machine is ON but water is not coming inside.</textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Schedule Date & Time Slot -->
+                <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                  <i class="bi bi-calendar-event me-1"></i> Preferred Visit Date & Time
+                </h6>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bDate">Visit Date</label>
+                      <input type="date" class="form-control fc-input" id="bDate" required>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bTimeSlot">Arrival Time Window</label>
+                      <select class="form-select fc-select" id="bTimeSlot" required>
+                        <option value="10:00 AM - 12:00 PM">Morning (10:00 AM - 12:00 PM)</option>
+                        <option value="02:00 PM - 04:00 PM" selected>Afternoon (02:00 PM - 04:00 PM)</option>
+                        <option value="04:30 PM - 06:30 PM">Evening (04:30 PM - 06:30 PM)</option>
+                        <option value="07:00 PM - 08:30 PM">Late Evening (07:00 PM - 08:30 PM)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. Address & Contact Location -->
+                <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                  <i class="bi bi-geo-alt-fill me-1"></i> Service Address & Location (Vijayawada)
+                </h6>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-12">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bAddress">Door / Flat / Street Address</label>
+                      <input type="text" class="form-control fc-input" id="bAddress" value="Flat 402, Sri Krishna Heights, Benz Circle, Vijayawada" required>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bArea">Area / Landmark</label>
+                      <input type="text" class="form-control fc-input" id="bArea" value="Benz Circle, Near Sweet Magic" required>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="fc-form-group">
+                      <label class="fc-label" for="bPhone">Contact Phone Number</label>
+                      <input type="tel" class="form-control fc-input" id="bPhone" value="+91 98480 22334" required>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. CRITICAL REQUIREMENT: Display clearly "Booking Fee: ₹0" -->
+                <div class="fc-zero-fee-banner my-4">
+                  <div class="fc-zero-fee-icon">
+                    <i class="bi bi-check-lg"></i>
+                  </div>
+                  <div>
+                    <h5 class="text-white mb-1 fw-bold">Booking Fee: ₹0</h5>
+                    <p class="mb-0 text-white-50 small">
+                      No payment is taken now. You do NOT need to enter card or UPI details. The technician will diagnose your appliance and give a clear quote.
+                    </p>
+                  </div>
+                </div>
+
+                <button type="submit" class="fc-btn fc-btn-primary w-100 py-3 fs-6 fw-bold">
+                  <i class="bi bi-calendar-check-fill me-1"></i> Confirm Booking (₹0 Upfront)
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Booking Summary & Guarantees -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3">Booking Summary</h5>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Booking Charge:</span>
+                <strong class="text-success fs-6">₹0 (FREE)</strong>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Doorstep Inspection Fee:</span>
+                <span class="fw-bold text-dark">₹199</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Service Warranty:</span>
+                <span class="badge bg-success-subtle text-success">30 Days Included</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 small">
+                <span class="text-muted">Cancellation Penalty:</span>
+                <span class="fw-bold text-success">₹0 Prior to Dispatch</span>
+              </div>
+
+              <div class="p-3 bg-light rounded mt-3 text-muted small">
+                <strong class="text-dark d-block mb-1"><i class="bi bi-info-circle text-primary me-1"></i>How Pricing Works:</strong>
+                If you approve the technician's repair estimate, the ₹199 inspection fee is adjusted or included in the final bill. If you choose "Repair Later", you only pay the ₹199 inspection fee.
+              </div>
+            </div>
+
+            <!-- Technician Reliability Badge -->
+            <div class="fc-card p-4">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width:48px; height:48px; font-size:1.4rem;">
+                  <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">Verified Pro Guarantee</h6>
+                  <div class="text-muted small">Background verified & on-time monitored</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Booking Success Modal -->
+  <div class="fc-modal-backdrop" id="bookingConfirmedModal">
+    <div class="fc-modal-container p-4 p-md-5 text-center">
+      <div class="rounded-circle bg-success-subtle text-success mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 76px; height: 76px; font-size: 2.25rem;">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+      <h3 class="fw-bold mb-1">Booking Confirmed!</h3>
+      <p class="text-muted small mb-2">Booking Reference: <strong class="text-primary font-monospace" id="confirmedBookingId">BK-8022</strong></p>
+      
+      <div class="alert alert-success py-2 small my-3">
+        <strong>Booking Fee Charged: ₹0</strong> • Doorstep visit scheduled successfully.
+      </div>
+
+      <p class="text-secondary small mb-4">
+        Technician <strong id="confirmedTechName">Ravi Kumar</strong> has received your request and will reach your address in Vijayawada during your selected slot.
+      </p>
+
+      <div class="d-flex flex-column gap-2">
+        <a href="#" id="btnGoTrack" class="fc-btn fc-btn-primary w-100 py-2">
+          <i class="bi bi-compass me-1"></i> Track Booking in Real Time
+        </a>
+        <a href="dashboard.html" class="fc-btn fc-btn-outline w-100 py-2">
+          Go to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let selectedTech = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set default date to today
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('bDate').value = todayStr;
+      document.getElementById('bDate').min = todayStr;
+
+      // URL techId parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const techId = urlParams.get('techId') || 'tech-1';
+
+      selectedTech = (window.appState ? window.appState.getTechnician(techId) : null) ||
+                     (window.FC_MOCK_DATA.technicians.find(t => t.id === techId)) ||
+                     window.FC_MOCK_DATA.technicians[0];
+
+      // Update UI with tech details
+      document.getElementById('bTechName').textContent = selectedTech.name;
+      document.getElementById('bTechAvatar').src = selectedTech.avatar;
+      document.getElementById('bTechSpecialty').textContent = `${selectedTech.title} • ★ ${selectedTech.rating}`;
+
+      // Check for category in session
+      const savedCat = sessionStorage.getItem('FC_DIAGNOSIS_CAT');
+      if (savedCat) document.getElementById('bCategory').value = savedCat;
+
+      const savedQuery = sessionStorage.getItem('FC_DIAGNOSIS_QUERY');
+      if (savedQuery) document.getElementById('bProblem').value = savedQuery;
+    });
+
+    function handleConfirmBooking(e) {
+      e.preventDefault();
+
+      const bookingData = {
+        technicianId: selectedTech.id,
+        technicianName: selectedTech.name,
+        technicianAvatar: selectedTech.avatar,
+        category: document.getElementById('bCategory').value,
+        deviceModel: document.getElementById('bDeviceModel').value,
+        problem: document.getElementById('bProblem').value,
+        date: document.getElementById('bDate').value,
+        timeSlot: document.getElementById('bTimeSlot').value,
+        address: document.getElementById('bAddress').value
+      };
+
+      let newBooking = null;
+      if (window.appState) {
+        newBooking = window.appState.createBooking(bookingData);
+      } else {
+        newBooking = { id: 'BK-8022' };
+      }
+
+      document.getElementById('confirmedBookingId').textContent = newBooking.id;
+      document.getElementById('confirmedTechName').textContent = selectedTech.name;
+      document.getElementById('btnGoTrack').href = `track-booking.html?id=${newBooking.id}`;
+
+      FCUtils.openModal('bookingConfirmedModal');
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

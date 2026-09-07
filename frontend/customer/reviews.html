@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reviews & Ratings - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Feedback</li>
+        <li class="fc-sidebar-item"><a href="reviews.html" class="fc-sidebar-link active"><i class="bi bi-star"></i> Reviews & Ratings</a></li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> Complaints</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Reviews & Ratings</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Rate & Review Technician</h1>
+            <p class="fc-page-subtitle">Your genuine feedback directly determines technician reliability scores across the network.</p>
+          </div>
+          <span class="badge bg-warning text-dark p-2 px-3 fw-bold">
+            <i class="bi bi-award-fill me-1"></i> Transparent Community Ratings
+          </span>
+        </div>
+
+        <div class="row g-4">
+          <!-- Submit Review Form Column -->
+          <div class="col-lg-7">
+            <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
+              <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" style="width: 54px; height: 54px; object-fit: cover; border: 2px solid #2563eb;">
+                <div>
+                  <div class="text-muted small text-uppercase fw-bold">Rate Technician</div>
+                  <h5 class="fw-bold mb-0 text-dark">Ravi Kumar</h5>
+                  <span class="text-secondary small">Washing Machine Repair (BK-8021)</span>
+                </div>
+              </div>
+
+              <form id="reviewForm" onsubmit="handleSubmitReview(event)">
+                <!-- 1. Overall 5-Star Rating (Requirement 20) -->
+                <div class="mb-4 text-center p-3 bg-light rounded">
+                  <label class="fc-label mb-2">Overall Experience Rating</label>
+                  <div class="fc-stars fc-stars-interactive fs-2 text-warning" id="starContainer">
+                    <i class="bi bi-star-fill" onclick="setStar(1)"></i>
+                    <i class="bi bi-star-fill" onclick="setStar(2)"></i>
+                    <i class="bi bi-star-fill" onclick="setStar(3)"></i>
+                    <i class="bi bi-star-fill" onclick="setStar(4)"></i>
+                    <i class="bi bi-star-fill" onclick="setStar(5)"></i>
+                  </div>
+                  <span class="small fw-bold text-dark mt-1 d-block" id="starLabel">5.0 - Excellent Service</span>
+                </div>
+
+                <!-- 2. Detailed Multi-Factor Criteria (Requirement 20) -->
+                <h6 class="fw-bold mb-3 small text-uppercase text-muted">Detailed Ratings</h6>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>Service Quality & Diagnosis Accuracy:</span>
+                    <strong class="text-primary" id="sqVal">5 / 5</strong>
+                  </div>
+                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('sqVal').textContent = this.value + ' / 5'">
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>Professional Behavior & Communication:</span>
+                    <strong class="text-primary" id="bhVal">5 / 5</strong>
+                  </div>
+                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('bhVal').textContent = this.value + ' / 5'">
+                </div>
+
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>Timeliness & Arrival Punctuality:</span>
+                    <strong class="text-primary" id="tmVal">5 / 5</strong>
+                  </div>
+                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('tmVal').textContent = this.value + ' / 5'">
+                </div>
+
+                <!-- 3. Comment Box -->
+                <div class="fc-form-group mb-4">
+                  <label class="fc-label" for="revComment">Written Review & Feedback <span class="text-danger">*</span></label>
+                  <textarea class="form-control fc-textarea" id="revComment" rows="3" required placeholder="Describe how the technician handled the repair, punctuality, honesty in pricing, etc.">Ravi arrived quickly, diagnosed the clogged inlet solenoid valve in 10 minutes, and explained the cost transparently.</textarea>
+                </div>
+
+                <button type="submit" class="fc-btn fc-btn-primary w-100 py-3 fs-6">
+                  <i class="bi bi-send-fill"></i> Submit Verified Review
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Reviews History Column -->
+          <div class="col-lg-5">
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-chat-heart-fill text-danger me-2"></i>Your Past Reviews</h5>
+              
+              <div class="d-flex flex-column gap-3" id="pastReviewsList">
+                <div class="p-3 bg-light rounded border">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="text-dark small">Suresh Babu (Refrigerator)</strong>
+                    <div class="fc-stars text-warning small">
+                      <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                  </div>
+                  <p class="small text-secondary mb-1">"Fixed the low cooling and defrost drain issue in 45 minutes. Explained how to prevent frost buildup."</p>
+                  <span class="text-muted" style="font-size:0.75rem;">12 Aug 2026 • Verified Job BK-7992</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reliability Impact Notice -->
+            <div class="fc-card p-4 bg-light border-0">
+              <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary me-2"></i>How Ratings Work</h6>
+              <p class="small text-secondary mb-0">
+                FixConnect calculates real-time Reliability Scores. Highly rated technicians earn top priority in local search results.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let currentRating = 5;
+
+    function setStar(n) {
+      currentRating = n;
+      const stars = document.querySelectorAll('#starContainer i');
+      stars.forEach((s, idx) => {
+        if (idx < n) {
+          s.className = 'bi bi-star-fill';
+        } else {
+          s.className = 'bi bi-star';
+        }
+      });
+
+      const labels = ['', '1.0 - Poor Experience', '2.0 - Below Average', '3.0 - Average Service', '4.0 - Good Experience', '5.0 - Excellent Service'];
+      document.getElementById('starLabel').textContent = labels[n];
+    }
+
+    function handleSubmitReview(e) {
+      e.preventDefault();
+      const comment = document.getElementById('revComment').value;
+      FCUtils.showToast('Thank you! Review submitted and reliability score updated.', 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1000);
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

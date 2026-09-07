@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Rooftop Solar PV & Net-Metering Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .solar-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .solar-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .power-flow-gauge { font-size: 1.6rem; font-weight: bold; font-family: monospace; }
+        .mppt-pill { background: #ecfdf5; color: #065f46; padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ APERC Solar Net-Metering Gateway</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● Solar Telemetry Stream: LIVE</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="solar-container">
+        <!-- Header title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Rooftop Solar PV Inverter & APERC Net-Metering Telemetry</h1>
+                <p class="text-muted mb-0">Dual-string MPPT tracking, battery storage depth-of-discharge, and APCPDCL bidirectional power flow settlement.</p>
+            </div>
+            <button id="btnExportSettlement" class="btn btn-primary btn-sm">Export APERC Settlement (CSV)</button>
+        </div>
+
+        <div id="solarAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="solar-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Total Instantaneous Generation</span>
+                    <strong class="fs-5 text-success" id="totGenWatts">5,850 W</strong>
+                    <span class="d-block small text-muted mt-1">Dual String DC Input</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="solar-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">APERC Solar Feed-in Tariff</span>
+                    <strong class="fs-5 text-primary">₹2.25 / kWh</strong>
+                    <span class="badge bg-info mt-2">APERC Reg 03/2024</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="solar-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Grid Interaction Status</span>
+                    <strong class="fs-5 text-primary" id="gridModeText">EXPORTING</strong>
+                    <span class="badge bg-success mt-2">+3,650 W Surplus</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="solar-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Battery Storage Reserve</span>
+                    <strong class="fs-5 text-dark" id="batterySocText">94.0% (51.2V)</strong>
+                    <span class="badge bg-success mt-2">LifePO4 Healthy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Power Flow Radar & Canvas -->
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="solar-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Solar String Inverter Live Telemetry</h2>
+                        <span class="mppt-pill">MPPT Efficiency: 98.6%</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded border">
+                                <span class="small text-muted d-block">String 1 (South Roof)</span>
+                                <strong class="fs-5 text-dark">380.5 V | 8.2 A</strong>
+                                <span class="small text-success d-block mt-1">Power: 3,120 W</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded border">
+                                <span class="small text-muted d-block">String 2 (West Roof)</span>
+                                <strong class="fs-5 text-dark">375.0 V | 7.9 A</strong>
+                                <span class="small text-success d-block mt-1">Power: 2,962 W</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Real-time Power Chart Canvas -->
+                    <canvas id="solarCanvas" width="580" height="200" style="width: 100%; border-radius: 8px; background: #0f172a;"></canvas>
+                </div>
+            </div>
+
+            <!-- APERC Net-Metering Settlement Simulator -->
+            <div class="col-md-5">
+                <div class="solar-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Net-Metering Billing Simulator</h2>
+                    <form id="netMeterForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Grid Imported Energy (kWh / Month)</label>
+                            <input type="number" id="inputImportKwh" class="form-control" value="250" min="0" max="2000" step="10">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Solar Exported Surplus (kWh / Month)</label>
+                            <input type="number" id="inputExportKwh" class="form-control" value="380" min="0" max="2000" step="10">
+                        </div>
+                        <button type="button" id="btnComputeNetBill" class="btn btn-primary w-100">Calculate APERC Net Bill</button>
+                    </form>
+
+                    <div id="settlementBox" class="mt-4 p-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Net Energy Offset:</span>
+                            <strong id="resNetUnits" class="text-success">-130.0 kWh (Surplus)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">APERC Solar Credit:</span>
+                            <strong id="resCreditAmount" class="text-success">₹292.50</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Payable Electricity Bill:</span>
+                            <strong id="resFinalBill" class="text-primary">₹50.00</strong>
+                        </div>
+                        <p class="small text-muted mb-0 border-top pt-2" id="resSolarAdvisory">
+                            Solar surplus generation credited to customer account at statutory APERC tariff.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/solar-inverter-monitor.js"></script>
+</body>
+</html>

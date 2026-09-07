@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Technician Statutory KYC & Compliance Vault</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .compliance-container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .kyc-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .score-banner { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #ffffff; border-radius: 12px; padding: 1.75rem; margin-bottom: 2rem; }
+        .check-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/technician/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect TechPortal</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">🛡️ Platinum Certified</span>
+                <a href="/technician/dashboard.html" class="btn btn-outline-secondary btn-sm" data-i18n="back_to_dashboard">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="compliance-container">
+        <!-- Score Banner -->
+        <div class="score-banner shadow d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-warning text-dark mb-2 fw-bold">Statutory Compliance Tier</span>
+                <h1 class="h3 fw-bold mb-1">Platinum Verified Partner</h1>
+                <p class="mb-0 text-white-50">Authorized for high-voltage diagnostics and residential customer visits in Vijayawada.</p>
+            </div>
+            <div class="text-end">
+                <div class="fs-1 fw-bold">95 / 100</div>
+                <div class="small text-white-50">Compliance Readiness Index</div>
+            </div>
+        </div>
+
+        <div id="kycSubmissionAlert" style="display: none;" class="alert mb-4"></div>
+
+        <form id="frmTechnicianKYC">
+            <!-- 1. Aadhaar UIDAI Verification -->
+            <div class="kyc-card shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">1. UIDAI Aadhaar Verification (Verhoeff Standard)</h2>
+                    <span id="aadhaarStatusBadge" class="badge bg-success">✓ Verified Active</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">12-Digit Aadhaar Number</label>
+                        <input type="password" id="txtAadhaarNumber" class="form-control" placeholder="Enter 12 digits" value="982344120912">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">UIDAI Compliant Masked Display</label>
+                        <div id="lblMaskedAadhaar" class="form-control bg-light fw-bold text-primary">XXXX-XXXX-0912</div>
+                    </div>
+                </div>
+                <div class="text-muted small mt-2">
+                    🔒 First 8 digits masked in accordance with UIDAI compliance rules. Only the last 4 digits are stored.
+                </div>
+            </div>
+
+            <!-- 2. Andhra Pradesh Police Clearance Certificate -->
+            <div class="kyc-card shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">2. AP Police Verification Clearance</h2>
+                    <span class="badge bg-success">Clear Record</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Police Clearance ID</label>
+                        <input type="text" class="form-control" value="AP-POL-VJA-2025-0912" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Issuing Police Station</label>
+                        <input type="text" class="form-control" value="Suryaraopet L&O PS, Vijayawada" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Certificate Issue Date</label>
+                        <input type="date" id="txtPoliceCertDate" class="form-control" value="2026-01-15">
+                    </div>
+                </div>
+                <div class="mt-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">Annual re-verification required every 365 days.</span>
+                    <span id="lblPoliceDaysRemaining" class="fw-bold text-success">131 days remaining (Valid)</span>
+                </div>
+            </div>
+
+            <!-- 3. ITI Trade Certification -->
+            <div class="kyc-card shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">3. NCVT / SCVT Trade Qualification</h2>
+                    <span class="badge bg-primary">NCVT Certified</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Trade Qualification</label>
+                        <select class="form-select">
+                            <option selected>Refrigeration and Air Conditioning (RAC)</option>
+                            <option>Electrician (NCVT)</option>
+                            <option>Wireman (NCVT)</option>
+                            <option>Electronics Mechanic (NCVT)</option>
+                            <option>Plumber (RO Purifier)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">National Trade Certificate (NTC) No.</label>
+                        <input type="text" class="form-control" value="NCVT/AP/2018/88921">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">ITI Institute Location</label>
+                        <input type="text" class="form-control" value="Govt ITI College, Benz Circle, Vijayawada">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Personal Protective Equipment (PPE) Checklist -->
+            <div class="kyc-card shadow-sm">
+                <h2 class="h5 fw-bold mb-3">4. Mandatory Field Safety Equipment (PPE)</h2>
+                <div class="check-item">
+                    <input class="form-check-input mt-0" type="checkbox" checked id="chkPpeGloves">
+                    <label class="form-check-label small" for="chkPpeGloves">1000V Insulated Electrical Gloves (IS 4770 certified)</label>
+                </div>
+                <div class="check-item">
+                    <input class="form-check-input mt-0" type="checkbox" checked id="chkPpeShoes">
+                    <label class="form-check-label small" for="chkPpeShoes">Dielectric Safety Boots with composite toe cap</label>
+                </div>
+                <div class="check-item">
+                    <input class="form-check-input mt-0" type="checkbox" checked id="chkPpeGlasses">
+                    <label class="form-check-label small" for="chkPpeGlasses">Polycarbonate UV/Brazing Safety Goggles</label>
+                </div>
+                <div class="check-item">
+                    <input class="form-check-input mt-0" type="checkbox" checked id="chkPpeMultimeter">
+                    <label class="form-check-label small" for="chkPpeMultimeter">CAT III 600V True RMS Digital Multimeter with calibrated leads</label>
+                </div>
+            </div>
+
+            <div class="text-end mb-5">
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-bold">Save & Verify Compliance</button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Client Scripts -->
+    <script src="/js/i18n.js"></script>
+    <script src="/js/technician-compliance-vault.js"></script>
+</body>
+</html>

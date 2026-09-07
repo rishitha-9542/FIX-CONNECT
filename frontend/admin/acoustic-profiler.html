@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Acoustic Noise Spectrum & Audio FFT Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .acoustic-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .acoustic-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .dba-display { font-size: 1.8rem; font-weight: bold; font-family: monospace; }
+        .spectrum-bar { background: #0284c7; height: 100%; border-radius: 4px 4px 0 0; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ ISO 3744 Acoustic Noise Engine</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● IEC 61672-1 dBA Filter Active</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="acoustic-container">
+        <!-- Header title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Appliance Acoustic Frequency & Decibel Diagnostic Cockpit</h1>
+                <p class="text-muted mb-0">Microphone audio FFT spectral peak decomposition, 50Hz magnetostrictive hum detection, and dry bearing squeal diagnostics.</p>
+            </div>
+            <button id="btnListenLiveMic" class="btn btn-primary btn-sm">Capture Acoustic Sample</button>
+        </div>
+
+        <div id="acousticAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="acoustic-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Overall Sound Pressure Level</span>
+                    <strong class="fs-5 text-dark" id="overallDbaText">44.5 dBA</strong>
+                    <span class="badge bg-success mt-2">Whisper / Quiet</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="acoustic-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Dominant Frequency Peak</span>
+                    <strong class="fs-5 text-primary" id="peakFreqText">120 Hz</strong>
+                    <span class="d-block small text-muted mt-1">Motor Stator Harmonic</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="acoustic-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Acoustic Fault Diagnosis</span>
+                    <strong class="fs-5 text-success" id="faultDiagnosisText">NORMAL SOUND</strong>
+                    <span class="d-block small text-muted mt-1">Operating Within Limits</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="acoustic-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Repair Recommendation</span>
+                    <strong class="fs-5 text-dark" id="repairRecText">No Action Required</strong>
+                    <span class="badge bg-info mt-2">Periodic Check</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live FFT Frequency Spectrum Bars Canvas -->
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="acoustic-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Octave Band FFT Spectral Distribution (Hz vs dBA)</h2>
+                        <span class="small text-muted">A-Weighted Frequency Response</span>
+                    </div>
+                    <canvas id="spectrumCanvas" width="580" height="220" style="width: 100%; border-radius: 8px; background: #0f172a;"></canvas>
+                    <div class="d-flex justify-content-between mt-2 small text-muted">
+                        <span>31 Hz</span>
+                        <span>63 Hz</span>
+                        <span>125 Hz</span>
+                        <span>250 Hz</span>
+                        <span>500 Hz</span>
+                        <span>1 kHz</span>
+                        <span>2 kHz</span>
+                        <span>4 kHz</span>
+                        <span>8 kHz</span>
+                        <span>16 kHz</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anomaly Audio Injector & Case Simulator -->
+            <div class="col-md-5">
+                <div class="acoustic-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Acoustic Anomaly Fault Injector</h2>
+                    <p class="small text-muted mb-3">Simulate audio acoustic signatures captured by technician smartphone microphone:</p>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-secondary text-start" onclick="simulateAcousticProfile('NORMAL')">
+                            <strong>1. Normal Refrigeration Cycle</strong> (38 dBA - Quiet)
+                        </button>
+                        <button class="btn btn-outline-warning text-start" onclick="simulateAcousticProfile('HUM')">
+                            <strong>2. 50Hz/100Hz Motor Humming</strong> (58 dBA - Loose Stator)
+                        </button>
+                        <button class="btn btn-outline-danger text-start" onclick="simulateAcousticProfile('WHISTLE')">
+                            <strong>3. Dry Ball Bearing Whistle</strong> (68 dBA - Squeal at 3.5kHz)
+                        </button>
+                        <button class="btn btn-outline-danger text-start" onclick="simulateAcousticProfile('THUMP')">
+                            <strong>4. Drum Unbalance Thumping</strong> (74 dBA - Spin Cycle Knock)
+                        </button>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded border" id="acousticGuidanceBox">
+                        <h3 class="h6 fw-bold mb-1" id="guidanceTitle">Normal Operating Conditions</h3>
+                        <p class="small text-muted mb-0" id="guidanceDesc">
+                            Appliance sound levels comply with ISO 3744 residential quiet requirements.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/acoustic-noise-visualizer.js"></script>
+</body>
+</html>

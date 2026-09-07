@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My AI Diagnosis History - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer" data-i18n="nav.customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label" data-i18n="common.menu">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> <span data-i18n="nav.find_service">Find Repair Service</span></a></li>
+        <li class="fc-sidebar-item"><a href="ai-history.html" class="fc-sidebar-link active"><i class="bi bi-clock-history"></i> <span data-i18n="ai.history_title">AI Diagnosis History</span></a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> <span data-i18n="nav.nearby_map">Nearby Map View</span></a></li>
+        <li class="fc-sidebar-label" data-i18n="nav.bookings_repairs">Bookings & Repairs</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-1001" class="fc-sidebar-link"><i class="bi bi-compass"></i> <span data-i18n="nav.track_repair">Booking Tracking</span></a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> <span data-i18n="nav.inspections">Inspections</span></a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> <span data-i18n="nav.estimates">Estimates</span></a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> <span data-i18n="nav.payments">Payments</span></a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> <span data-i18n="nav.repair_history">Warranty & History</span></a></li>
+        <li class="fc-sidebar-label" data-i18n="nav.support">Support</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> <span data-i18n="nav.complaints">Complaints</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active" data-i18n="ai.history_title">AI Diagnosis History</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right d-flex align-items-center gap-3">
+          <div id="header-lang-placeholder"></div>
+          <a href="find-service.html" class="btn btn-sm btn-primary d-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i> <span data-i18n="nav.ai_diagnosis">New AI Diagnosis</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+          <div>
+            <h4 class="fw-bold mb-1" data-i18n="ai.history_title">My AI Diagnosis Inquiries</h4>
+            <p class="text-muted small mb-0">Past appliance symptom classifications, confidence scores, and recommendations.</p>
+          </div>
+        </div>
+
+        <div class="fc-card p-0 overflow-hidden shadow-sm border bg-white mb-4">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="py-3 px-4">Date & Time</th>
+                  <th class="py-3 px-3">Device Category</th>
+                  <th class="py-3 px-3">Diagnosed Problem</th>
+                  <th class="py-3 px-3">Reported Symptoms</th>
+                  <th class="py-3 px-3">Confidence</th>
+                  <th class="py-3 px-3">Severity</th>
+                  <th class="py-3 px-4 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="aiHistoryTableBody">
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
+                    <div>Loading diagnostic history...</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAiHistory();
+    });
+
+    async function loadAiHistory() {
+      const tbody = document.getElementById('aiHistoryTableBody');
+      let records = [];
+
+      try {
+        const res = await fetch('/api/ai/history');
+        if (res.ok) {
+          const json = await res.json();
+          records = json.data || [];
+        }
+      } catch (e) {
+        console.warn("Could not fetch remote AI history, using mock records:", e);
+      }
+
+      // Default demo entries if empty
+      if (!records || records.length === 0) {
+        records = [
+          {
+            id: 1,
+            created_at: new Date().toISOString(),
+            detected_device: 'Washing Machine',
+            detected_problem: 'Water Inlet Problem',
+            input_text: 'Washing machine is ON but water is not coming inside.',
+            confidence_score: 0.94,
+            severity: 'MEDIUM',
+            required_skills: ['Washing Machine Repair', 'Inlet Valve Diagnostics']
+          },
+          {
+            id: 2,
+            created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
+            detected_device: 'Refrigerator',
+            detected_problem: 'No Cooling / Warm Cabin',
+            input_text: 'ఫ్రిజ్ కూలింగ్ చేయడం లేదు పాలు విరిగిపోతున్నాయి',
+            confidence_score: 0.92,
+            severity: 'HIGH',
+            required_skills: ['Refrigerator & AC Technician', 'Compressor Gas Charging']
+          },
+          {
+            id: 3,
+            created_at: new Date(Date.now() - 86400000 * 7).toISOString(),
+            detected_device: 'Air Conditioner',
+            detected_problem: 'AC Not Cooling / Warm Air',
+            input_text: 'एसी चालू है लेकिन ठंडा नहीं कर रहा गर्म हवा दे रहा है',
+            confidence_score: 0.95,
+            severity: 'HIGH',
+            required_skills: ['Air Conditioner Master', 'Compressor Gas Charging']
+          }
+        ];
+      }
+
+      tbody.innerHTML = records.map(r => {
+        const dt = new Date(r.created_at || Date.now()).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        const confPercent = Math.round((r.confidence_score || 0.85) * 100);
+        const sevClass = r.severity === 'HIGH' || r.severity === 'CRITICAL' ? 'danger' : (r.severity === 'MEDIUM' ? 'warning' : 'success');
+
+        return `
+          <tr>
+            <td class="py-3 px-4 small text-muted">${dt}</td>
+            <td class="py-3 px-3"><span class="fw-bold text-dark">${r.detected_device}</span></td>
+            <td class="py-3 px-3 fw-semibold text-primary">${r.detected_problem}</td>
+            <td class="py-3 px-3 small text-muted fst-italic text-truncate" style="max-width: 220px;" title="${r.input_text}">"${r.input_text}"</td>
+            <td class="py-3 px-3">
+              <span class="badge ${confPercent >= 60 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} fw-bold">
+                ${confPercent}%
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="badge bg-${sevClass}-subtle text-${sevClass} fw-bold">${r.severity || 'MEDIUM'}</span>
+            </td>
+            <td class="py-3 px-4 text-end">
+              <a href="ai-diagnosis.html?cat=${encodeURIComponent(r.detected_device)}&query=${encodeURIComponent(r.input_text)}" class="btn btn-sm btn-outline-primary">
+                Reopen &rarr;
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

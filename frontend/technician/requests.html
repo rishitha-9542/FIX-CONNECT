@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Requests - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="bi bi-wrench"></i></div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="requests.html" class="fc-sidebar-link active"><i class="bi bi-inbox"></i> Booking Requests</a></li>
+        <li class="fc-sidebar-item"><a href="active-job.html" class="fc-sidebar-link"><i class="bi bi-gear-wide-connected"></i> Active Jobs & Visit Flow</a></li>
+        <li class="fc-sidebar-item"><a href="completed-jobs.html" class="fc-sidebar-link"><i class="bi bi-check2-all"></i> Completed Jobs</a></li>
+        <li class="fc-sidebar-label">Performance</li>
+        <li class="fc-sidebar-item"><a href="earnings.html" class="fc-sidebar-link"><i class="bi bi-cash-stack"></i> Earnings & Payouts</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> Reliability Score</a></li>
+        <li class="fc-sidebar-item"><a href="reviews.html" class="fc-sidebar-link"><i class="bi bi-star"></i> Reviews & Feedback</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Pro Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Booking Requests</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Doorstep Booking Requests</h1>
+            <p class="fc-page-subtitle">Accept or decline incoming customer repair requests in Vijayawada.</p>
+          </div>
+          <span class="badge bg-warning-subtle text-warning-emphasis p-2 px-3 fw-bold">
+            Response SLA: Accept within 30 minutes to protect score
+          </span>
+        </div>
+
+        <div class="row g-4" id="requestsContainer">
+          <!-- Request Card 1 (Requirement 12) -->
+          <div class="col-12" id="reqCard-BK-8030">
+            <div class="fc-card p-4 p-md-5 mb-3 shadow-sm border-start border-4 border-danger">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-3 border-bottom gap-2">
+                <div>
+                  <span class="badge bg-danger text-white fw-bold mb-1">NEW INCOMING REQUEST</span>
+                  <h4 class="fw-bold text-dark mb-0">Ramesh Varma</h4>
+                  <div class="text-muted small">Booking ID: <strong class="font-monospace">BK-8030</strong></div>
+                </div>
+                <div class="text-md-end">
+                  <span class="badge bg-primary-subtle text-primary p-2 px-3 fw-bold">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> 3.4 km from Governorpet Hub
+                  </span>
+                </div>
+              </div>
+
+              <!-- Required Fields: Customer name, Device, Problem, Location, Distance, Date, Time, Status -->
+              <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                  <div class="p-3 bg-light rounded">
+                    <span class="text-muted small d-block">Device Category & Model:</span>
+                    <strong class="text-dark">Washing Machine</strong>
+                    <div class="text-muted small">Whirlpool Royal 6.5kg</div>
+                  </div>
+                </div>
+
+                <div class="col-md-5">
+                  <div class="p-3 bg-light rounded">
+                    <span class="text-muted small d-block">Reported Problem:</span>
+                    <strong class="text-danger">Loud grinding sound and drum won't spin during drain cycle</strong>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="p-3 bg-light rounded">
+                    <span class="text-muted small d-block">Visit Scheduled For:</span>
+                    <strong class="text-dark">06 Sep 2026 (10:00 AM - 12:00 PM)</strong>
+                    <div class="text-muted small">Plot 45, High School Road, Patamata</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Buttons: Accept / Reject (Requirement 12) -->
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pt-3 border-top gap-3">
+                <div class="small text-muted">
+                  <i class="bi bi-info-circle text-primary me-1"></i>
+                  Guaranteed Doorstep Inspection Fee: <strong>₹199</strong> (Payable even if customer defers parts).
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="fc-btn fc-btn-outline-danger" onclick="openRejectModal('BK-8030', 'Ramesh Varma')">
+                    <i class="bi bi-x-circle"></i> Reject Request
+                  </button>
+                  <button type="button" class="fc-btn fc-btn-success" onclick="acceptRequest('BK-8030')">
+                    <i class="bi bi-check-circle-fill"></i> Accept Booking Request
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Rejection Reason Modal (Requirement 12) -->
+  <div class="fc-modal-backdrop" id="rejectReasonModal">
+    <div class="fc-modal-container p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-octagon-fill me-2"></i>Select Reason for Rejection</h5>
+        <button type="button" class="btn-close" onclick="FCUtils.closeModal('rejectReasonModal')"></button>
+      </div>
+
+      <p class="text-muted small mb-3">
+        Please state why you cannot accept booking <strong class="font-monospace" id="rejBookingRef">BK-8030</strong>. This helps FixConnect re-route the customer to another specialist in Patamata.
+      </p>
+
+      <form onsubmit="handleConfirmRejection(event)">
+        <div class="fc-form-group mb-3">
+          <label class="fc-label">Primary Reason <span class="text-danger">*</span></label>
+          <div class="d-flex flex-column gap-2">
+            <div class="form-check p-2 border rounded bg-light">
+              <input class="form-check-input ms-1" type="radio" name="rejReason" id="r1" value="Schedule Conflict / Fully Booked" checked>
+              <label class="form-check-label ms-2 small fw-bold" for="r1">Schedule Conflict / Fully Booked during this slot</label>
+            </div>
+            <div class="form-check p-2 border rounded bg-light">
+              <input class="form-check-input ms-1" type="radio" name="rejReason" id="r2" value="Out of Daily Travel Radius">
+              <label class="form-check-label ms-2 small fw-bold" for="r2">Location is beyond my current daily coverage</label>
+            </div>
+            <div class="form-check p-2 border rounded bg-light">
+              <input class="form-check-input ms-1" type="radio" name="rejReason" id="r3" value="Specialized Spare Parts Unavailable">
+              <label class="form-check-label ms-2 small fw-bold" for="r3">Specialized brand spares temporarily out of stock</label>
+            </div>
+            <div class="form-check p-2 border rounded bg-light">
+              <input class="form-check-input ms-1" type="radio" name="rejReason" id="r4" value="Personal Emergency">
+              <label class="form-check-label ms-2 small fw-bold" for="r4">Personal / Medical Emergency</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-form-group mb-4">
+          <label class="fc-label" for="rejNotes">Optional Note to Dispatcher</label>
+          <input type="text" class="form-control fc-input" id="rejNotes" placeholder="e.g. Currently finishing motor winding job in Benz Circle">
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="fc-btn fc-btn-outline flex-grow-1" onclick="FCUtils.closeModal('rejectReasonModal')">Cancel</button>
+          <button type="submit" class="fc-btn fc-btn-danger flex-grow-1">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let activeRejectId = null;
+
+    function openRejectModal(bookingId, custName) {
+      activeRejectId = bookingId;
+      document.getElementById('rejBookingRef').textContent = bookingId;
+      FCUtils.openModal('rejectReasonModal');
+    }
+
+    function handleConfirmRejection(e) {
+      e.preventDefault();
+      const reason = document.querySelector('input[name="rejReason"]:checked').value;
+      
+      const card = document.getElementById('reqCard-' + activeRejectId);
+      if (card) {
+        card.innerHTML = `
+          <div class="alert alert-secondary py-3 text-center mb-0">
+            <i class="bi bi-x-circle text-danger me-1"></i> Request <strong>${activeRejectId}</strong> rejected: <em>${reason}</em>. Re-routed to nearby pro.
+          </div>
+        `;
+      }
+
+      FCUtils.closeModal('rejectReasonModal');
+      FCUtils.showToast(`Request ${activeRejectId} declined. Customer notified.`, 'warning');
+    }
+
+    function acceptRequest(bookingId) {
+      if (window.appState) {
+        window.appState.updateBookingStatus(bookingId, 'accepted');
+      }
+
+      const card = document.getElementById('reqCard-' + bookingId);
+      if (card) {
+        card.innerHTML = `
+          <div class="alert alert-success py-3 text-center mb-0">
+            <i class="bi bi-check-circle-fill text-success me-1"></i> Request <strong>${bookingId}</strong> Accepted! Scheduled on your calendar.
+            <div class="mt-2">
+              <a href="active-job.html" class="fc-btn fc-btn-primary fc-btn-sm">Go to Active Jobs Flow &rarr;</a>
+            </div>
+          </div>
+        `;
+      }
+
+      FCUtils.showToast(`Booking ${bookingId} accepted!`, 'success');
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

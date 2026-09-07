@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Settings - FixConnect Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="bi bi-shield-lock-fill"></i></div>
+        <span>FixConnect <span class="text-secondary">Ops</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Platform Oversight</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="customers.html" class="fc-sidebar-link"><i class="bi bi-people"></i> Customers</a></li>
+        <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
+        <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Master Bookings</a></li>
+        <li class="fc-sidebar-label">Quality</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-triangle"></i> Complaints & Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-speedometer"></i> Reliability Monitoring</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a></li>
+        <li class="fc-sidebar-item"><a href="settings.html" class="fc-sidebar-link active"><i class="bi bi-sliders"></i> System Settings</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Console</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">System Settings</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Platform Business Rules & Settings</h1>
+            <p class="fc-page-subtitle">Configure core pricing constants, warranty parameters, and SLA thresholds for Vijayawada.</p>
+          </div>
+          <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" onclick="FCUtils.showToast('Platform configuration saved successfully!', 'success')">
+            <i class="bi bi-check2"></i> Save Configurations
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
+              <h5 class="fw-bold mb-3"><i class="bi bi-cash-coin text-primary me-2"></i>Core Pricing Constants</h5>
+              
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgBookingFee">Customer Booking Fee (₹)</label>
+                    <input type="number" class="form-control fc-input bg-light" id="cfgBookingFee" value="0" readonly>
+                    <div class="form-text text-success fw-bold">Mandatory rule: Always ₹0</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgInspFee">Doorstep Inspection Fee (₹)</label>
+                    <input type="number" class="form-control fc-input" id="cfgInspFee" value="199">
+                    <div class="form-text">Applied upon doorstep diagnosis or deferred repair</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgWarranty">Warranty Duration (Days)</label>
+                    <input type="number" class="form-control fc-input" id="cfgWarranty" value="30">
+                    <div class="form-text">Free revisit window for same recurring problem</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgSLA">Grievance SLA Deadline (Hours)</label>
+                    <input type="number" class="form-control fc-input" id="cfgSLA" value="2">
+                  </div>
+                </div>
+              </div>
+
+              <h5 class="fw-bold mb-3"><i class="bi bi-speedometer2 text-secondary me-2"></i>Reliability Scoring Thresholds</h5>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgNoShowPen">No-Show Penalty Points</label>
+                    <input type="number" class="form-control fc-input" id="cfgNoShowPen" value="10">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="cfgSuspThresh">Automatic Suspension Score</label>
+                    <input type="number" class="form-control fc-input" id="cfgSuspThresh" value="75">
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="fc-btn fc-btn-primary py-2" onclick="FCUtils.showToast('Platform settings successfully saved!', 'success')">
+                Save Platform Constants
+              </button>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>System Health</h5>
+              <div class="p-3 bg-light rounded small mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span>Frontend Architecture:</span> <strong>Autonomous Phase 1</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span>Active Database:</span> <strong>LocalStorage Store</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span>External API Keys:</span> <strong class="text-success">0 (Strictly Zero)</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span>Service Region:</span> <strong>Vijayawada Metro</strong>
+                </div>
+              </div>
+
+              <button type="button" class="fc-btn fc-btn-outline w-100 fc-btn-sm" onclick="FCUtils.resetDemoData()">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset All Mock Data to Default
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

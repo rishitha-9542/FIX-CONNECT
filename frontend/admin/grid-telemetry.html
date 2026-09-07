@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - APCPDCL Substation Grid Telemetry & Feeder Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .grid-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .grid-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .feeder-node { border-left: 4px solid #10b981; padding: 0.75rem 1rem; margin-bottom: 0.75rem; background: #f8fafc; border-radius: 0 8px 8px 0; }
+        .feeder-node.sag { border-left-color: #f59e0b; }
+        .feeder-node.surge { border-left-color: #ef4444; }
+        .feeder-node.outage { border-left-color: #64748b; background: #f1f5f9; }
+        .voltage-gauge { font-size: 1.5rem; font-weight: 700; font-family: monospace; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ APCPDCL Grid Telemetry Gateway</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● SCADA RTU Stream: Connected</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="grid-container">
+        <!-- Header title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Vijayawada 33/11kV Substation & Feeder Telemetry</h1>
+                <p class="text-muted mb-0">Live voltage quality monitoring, power sag/surge mitigation, and automated service dispatch protection.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="btnSimulateSurge" class="btn btn-warning btn-sm">Simulate Voltage Surge (275V)</button>
+                <button id="btnResetGrid" class="btn btn-outline-secondary btn-sm">Restore Grid Nominal (230V)</button>
+            </div>
+        </div>
+
+        <div id="gridAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="grid-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">APCPDCL Substations Monitored</span>
+                    <strong class="fs-5 text-dark">6 Primary Circles</strong>
+                    <span class="d-block small text-success mt-1">Gunadala, Autonagar, Benz Circle</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="grid-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Total 11kV Active Feeders</span>
+                    <strong class="fs-5 text-dark" id="totalFeedersCount">18 Feeders</strong>
+                    <span class="badge bg-success mt-2">100% Breakers Closed</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="grid-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">System Frequency</span>
+                    <strong class="fs-5 text-dark">50.02 Hz</strong>
+                    <span class="badge bg-success mt-2">Within IEGC Band</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="grid-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Grid Reliability Index</span>
+                    <strong class="fs-5 text-success" id="overallHealthScore">98.4%</strong>
+                    <span class="d-block small text-muted mt-1">VMC Municipal Circle</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Feeder Monitor Canvas & List -->
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="grid-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Active 11kV Feeder Live Telemetry Nodes</h2>
+                        <span class="text-muted small">Auto-refreshing 2.5s</span>
+                    </div>
+                    <div id="feedersListContainer">
+                        <!-- Populated by grid-telemetry-visualizer.js -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Waveform & Appliance Safeguard Action -->
+            <div class="col-md-5">
+                <div class="grid-card shadow-sm mb-4">
+                    <h2 class="h5 fw-bold mb-3">Substation AC Phase Waveform</h2>
+                    <canvas id="gridWaveformCanvas" width="440" height="200" style="width: 100%; border-radius: 8px; background: #0f172a;"></canvas>
+                    <div class="d-flex justify-content-between mt-2 small text-muted">
+                        <span>R-Phase: <strong id="voltageRPhase" class="text-success">231.2V</strong></span>
+                        <span>Y-Phase: <strong id="voltageYPhase" class="text-success">230.8V</strong></span>
+                        <span>B-Phase: <strong id="voltageBPhase" class="text-success">229.5V</strong></span>
+                    </div>
+                </div>
+
+                <div class="grid-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Appliance Protection Advisory</h2>
+                    <div id="applianceAdvisoryBox" class="p-3 bg-light rounded border">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge bg-success">NORMAL OPERATION</span>
+                            <span class="fw-bold small text-dark">Grid Health Optimal</span>
+                        </div>
+                        <p class="small text-muted mb-0">Single-phase voltage is within safe limits (215V - 245V). Inverter compressors, motor run capacitors, and SMPS power supplies operate without surge danger.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/grid-telemetry-visualizer.js"></script>
+</body>
+</html>

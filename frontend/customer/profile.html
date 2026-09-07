@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Profile & Addresses - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Account</li>
+        <li class="fc-sidebar-item"><a href="notifications.html" class="fc-sidebar-link"><i class="bi bi-bell"></i> Notifications</a></li>
+        <li class="fc-sidebar-item"><a href="profile.html" class="fc-sidebar-link active"><i class="bi bi-person-gear"></i> Profile & Settings</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Customer Profile</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Profile & Saved Addresses</h1>
+            <p class="fc-page-subtitle">Manage personal information, default doorstep address, and registered electronics.</p>
+          </div>
+          <button class="fc-btn fc-btn-primary fc-btn-sm" onclick="saveProfileChanges()">
+            <i class="bi bi-check2"></i> Save Changes
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="fc-card p-4 p-md-5 mb-4">
+              <div class="d-flex align-items-center gap-4 pb-4 mb-4 border-bottom">
+                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold fs-2" id="pAvatar" style="width: 80px; height: 80px; border: 3px solid #2563eb;">
+                  CU
+                </div>
+                <div>
+                  <h4 class="fw-bold mb-1 text-dark" id="pName">Loading Profile...</h4>
+                  <p class="text-muted small mb-0">Customer ID: <strong class="font-monospace" id="pCustId">...</strong> • Active Member</p>
+                  <span class="badge bg-success-subtle text-success mt-1"><i class="bi bi-check-circle-fill me-1"></i> Phone Verified</span>
+                </div>
+              </div>
+
+              <!-- Form Fields -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3 small">Account Details</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpName">Full Name</label>
+                    <input type="text" class="form-control fc-input" id="inpName" value="" placeholder="Your Full Name">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpEmail">Email Address</label>
+                    <input type="email" class="form-control fc-input" id="inpEmail" value="" placeholder="name@example.com" disabled>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpPhone">Phone Number</label>
+                    <input type="tel" class="form-control fc-input" id="inpPhone" value="" placeholder="+91 Mobile Number">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpCity">Primary City</label>
+                    <input type="text" class="form-control fc-input" id="inpCity" value="Vijayawada (Andhra Pradesh)" disabled>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Doorstep Address -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3 small">Default Doorstep Service Address</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpAddress">Flat / Street Address</label>
+                    <input type="text" class="form-control fc-input" id="inpAddress" value="" placeholder="House/Flat No, Apartment, Street">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpArea">Locality / Landmark</label>
+                    <input type="text" class="form-control fc-input" id="inpArea" value="" placeholder="e.g. Benz Circle, Patamata">
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="inpPincode">Postal Pincode</label>
+                    <input type="text" class="form-control fc-input" id="inpPincode" value="" placeholder="e.g. 520010">
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="fc-btn fc-btn-primary py-2" onclick="saveProfileChanges()">
+                Update Profile & Address
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Registered Appliances -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-tv text-primary me-2"></i>My Registered Devices</h5>
+              
+              <div class="d-flex flex-column gap-3 mb-3">
+                <div class="p-3 bg-light rounded border">
+                  <div class="d-flex justify-content-between">
+                    <strong class="text-dark small">Samsung Washing Machine</strong>
+                    <span class="badge bg-warning-subtle text-dark">Active Booking</span>
+                  </div>
+                  <div class="text-muted" style="font-size:0.75rem;">Front Load 7.5kg • Inverter Drive</div>
+                </div>
+
+                <div class="p-3 bg-light rounded border">
+                  <div class="d-flex justify-content-between">
+                    <strong class="text-dark small">LG Frost Free Refrigerator</strong>
+                    <span class="badge bg-success-subtle text-success">30-Day Warranty</span>
+                  </div>
+                  <div class="text-muted" style="font-size:0.75rem;">340L Double Door • Repaired 10/08/2026</div>
+                </div>
+              </div>
+
+              <a href="find-service.html" class="fc-btn fc-btn-outline w-100 fc-btn-sm">
+                + Register New Device
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    async function initProfile() {
+      try {
+        const auth = await FixConnectApi.auth.requireAuth('CUSTOMER');
+        if (!auth) return;
+        const res = await FixConnectApi.customer.getProfile();
+        const c = res.data || auth.profile || {};
+        const u = auth.user || {};
+
+        const name = c.name || u.email || 'Customer';
+        document.getElementById('pName').textContent = name;
+        document.getElementById('pCustId').textContent = 'CUST-' + (c.id || u.id || '101');
+        document.getElementById('inpName').value = name;
+        document.getElementById('inpEmail').value = u.email || '';
+        document.getElementById('inpPhone').value = u.phone || c.phone || '';
+        document.getElementById('inpAddress').value = c.address || '';
+        document.getElementById('inpArea').value = c.area || '';
+        document.getElementById('inpPincode').value = c.pincode || '520010';
+
+        const initials = name.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'CU';
+        document.getElementById('pAvatar').textContent = initials;
+      } catch (e) {
+        console.warn('Profile load fallback:', e);
+      }
+    }
+
+    async function saveProfileChanges() {
+      const name = document.getElementById('inpName').value.trim();
+      const address = document.getElementById('inpAddress').value.trim();
+      const area = document.getElementById('inpArea').value.trim();
+      const pincode = document.getElementById('inpPincode').value.trim();
+
+      if (!name) {
+        FCUtils.showToast('Name cannot be empty', 'danger');
+        return;
+      }
+
+      try {
+        await FixConnectApi.customer.updateProfile({ name, address, area, pincode });
+        document.getElementById('pName').textContent = name;
+        const initials = name.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'CU';
+        document.getElementById('pAvatar').textContent = initials;
+        FCUtils.showToast('Profile information saved successfully to database!', 'success');
+      } catch (err) {
+        FCUtils.showToast('Error saving profile: ' + (err.message || 'Server error'), 'danger');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initProfile);
+  </script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>

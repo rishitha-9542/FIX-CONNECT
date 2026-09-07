@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Technician Recommendations - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link active"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Disputes</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> Complaints</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li><a href="find-service.html" class="text-muted">Find Service</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Technician Recommendations</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <a href="map-view.html" class="fc-btn fc-btn-primary fc-btn-sm"><i class="bi bi-map"></i> View Map</a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <!-- Page Header -->
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Smart Technician Recommendations</h1>
+            <p class="fc-page-subtitle">Ranked by Haversine distance, customer ratings, on-time rate, and verified reliability scores.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success-subtle text-success p-2 fw-bold">
+              <i class="bi bi-geo-alt"></i> Vijayawada Central (Benz Circle)
+            </span>
+          </div>
+        </div>
+
+        <!-- Filter & Sorting Toolbar -->
+        <div class="fc-card p-3 mb-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+              <div class="input-group">
+                <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control fc-input" id="searchTechInput" placeholder="Search technician by name or skill..." oninput="filterAndSortTechnicians()">
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-2">
+                <label class="small text-muted fw-bold text-nowrap mb-0" for="sortSelect">Sort By:</label>
+                <select class="form-select fc-select" id="sortSelect" onchange="filterAndSortTechnicians()">
+                  <option value="best_match" selected>Best Match (Smart Score)</option>
+                  <option value="distance">Distance (Nearest First)</option>
+                  <option value="rating">Rating (Highest First)</option>
+                  <option value="experience">Experience (Senior First)</option>
+                  <option value="reliability">Reliability Score (Top Rated)</option>
+                  <option value="availability">Availability (Available Now)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+              <span class="text-muted small" id="techCountLabel">Showing 6 verified technicians</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Grid: Filters Sidebar + Technician Cards -->
+        <div class="row g-4">
+          <!-- Filter Sidebar -->
+          <div class="col-lg-3">
+            <div class="fc-card p-4">
+              <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0"><i class="bi bi-funnel-fill text-primary me-2"></i>Filters</h6>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="resetFilters()">Reset All</button>
+              </div>
+
+              <!-- Distance Filter -->
+              <div class="mb-4">
+                <label class="fc-label d-flex justify-content-between" for="maxDistRange">
+                  <span>Max Distance</span>
+                  <span id="distValLabel" class="text-primary fw-bold">10 km</span>
+                </label>
+                <input type="range" class="form-range" id="maxDistRange" min="2" max="15" value="10" step="1" oninput="updateDistLabel(this.value); filterAndSortTechnicians();">
+              </div>
+
+              <!-- Rating Filter -->
+              <div class="mb-4">
+                <label class="fc-label">Minimum Rating</label>
+                <div class="d-flex flex-column gap-1">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="ratingFilter" id="rAny" value="0" checked onchange="filterAndSortTechnicians()">
+                    <label class="form-check-label small" for="rAny">All Ratings</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="ratingFilter" id="r45" value="4.5" onchange="filterAndSortTechnicians()">
+                    <label class="form-check-label small" for="r45">4.5 ★ & Above</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="ratingFilter" id="r40" value="4.0" onchange="filterAndSortTechnicians()">
+                    <label class="form-check-label small" for="r40">4.0 ★ & Above</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Device Expertise Filter -->
+              <div class="mb-4">
+                <label class="fc-label">Device Specialty</label>
+                <select class="form-select fc-select" id="specialtyFilter" onchange="filterAndSortTechnicians()">
+                  <option value="all" selected>All Electronics</option>
+                  <option value="Washing Machine">Washing Machine</option>
+                  <option value="Refrigerator">Refrigerator</option>
+                  <option value="Television">Television</option>
+                  <option value="Laptop">Laptop & PC</option>
+                  <option value="Microwave">Microwave Oven</option>
+                  <option value="Mobile">Mobile & Tablet</option>
+                </select>
+              </div>
+
+              <!-- Service Area Filter -->
+              <div class="mb-4">
+                <label class="fc-label">Service Area (Vijayawada)</label>
+                <select class="form-select fc-select" id="areaFilter" onchange="filterAndSortTechnicians()">
+                  <option value="all" selected>All Vijayawada Areas</option>
+                  <option value="Benz Circle">Benz Circle</option>
+                  <option value="Governorpet">Governorpet</option>
+                  <option value="Auto Nagar">Auto Nagar</option>
+                  <option value="Labbipet">Labbipet</option>
+                  <option value="One Town">One Town</option>
+                  <option value="Satyanarayanapuram">Satyanarayanapuram</option>
+                </select>
+              </div>
+
+              <!-- Availability Filter -->
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="availOnly" onchange="filterAndSortTechnicians()">
+                <label class="form-check-label small fw-bold" for="availOnly">Show Available Now Only</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technicians List Column -->
+          <div class="col-lg-9">
+            <div class="d-flex flex-column gap-3" id="techListContainer">
+              <!-- Dynamically populated via JavaScript -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    let techniciansList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Preselect specialty & read skills from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const cat = urlParams.get('cat');
+      const skills = urlParams.get('skills');
+      const problem = urlParams.get('problem');
+
+      if (cat) {
+        const specSelect = document.getElementById('specialtyFilter');
+        if (specSelect) specSelect.value = cat;
+      }
+
+      // 2. Fetch recommendations from backend V2 API if available
+      try {
+        const queryParams = new URLSearchParams({
+          category: cat || '',
+          skills: skills || '',
+          problem: problem || '',
+          sort_by: 'best_match'
+        });
+        const res = await fetch(`/api/technicians/recommend?${queryParams.toString()}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data && json.data.length > 0) {
+            techniciansList = json.data.map(t => ({
+              id: t.id,
+              name: t.name,
+              title: t.specialty,
+              specialty: t.specialty,
+              experience: `${t.experience_years} Years`,
+              rating: t.rating,
+              reviewsCount: t.reviews_count,
+              completedJobs: t.completed_jobs,
+              reliabilityScore: t.reliability_score,
+              distance: t.distance_km,
+              location: t.base_area || 'Vijayawada',
+              serviceAreas: t.service_areas ? t.service_areas.map(sa => sa.area_name || sa) : ['Benz Circle', 'Governorpet'],
+              inspectionFee: t.inspection_fee || 199,
+              availability: t.availability === 'AVAILABLE' ? 'Available' : 'Busy',
+              isVerified: t.is_verified,
+              avatar: t.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+              recommendationReasons: t.recommendation_reasons || []
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn("Using local mock data for recommendations:", e);
+      }
+
+      // Fallback to local state if empty
+      if (!techniciansList || techniciansList.length === 0) {
+        techniciansList = window.appState ? window.appState.getTechnicians() : window.FC_MOCK_DATA.technicians;
+      }
+
+      filterAndSortTechnicians();
+    });
+
+
+    function updateDistLabel(val) {
+      document.getElementById('distValLabel').textContent = val + ' km';
+    }
+
+    function resetFilters() {
+      document.getElementById('searchTechInput').value = '';
+      document.getElementById('sortSelect').value = 'best_match';
+      document.getElementById('maxDistRange').value = 10;
+      updateDistLabel(10);
+      document.getElementById('rAny').checked = true;
+      document.getElementById('specialtyFilter').value = 'all';
+      document.getElementById('areaFilter').value = 'all';
+      document.getElementById('availOnly').checked = false;
+      filterAndSortTechnicians();
+    }
+
+    function filterAndSortTechnicians() {
+      const search = (document.getElementById('searchTechInput').value || '').toLowerCase();
+      const sort = document.getElementById('sortSelect').value;
+      const maxDist = parseFloat(document.getElementById('maxDistRange').value) || 15;
+      const minRating = parseFloat(document.querySelector('input[name="ratingFilter"]:checked').value) || 0;
+      const specialty = document.getElementById('specialtyFilter').value;
+      const area = document.getElementById('areaFilter').value;
+      const availOnly = document.getElementById('availOnly').checked;
+
+      // Filtering
+      let filtered = techniciansList.filter(t => {
+        // Search
+        if (search && !t.name.toLowerCase().includes(search) && !t.specialty.toLowerCase().includes(search)) return false;
+        // Distance
+        if (t.distance > maxDist) return false;
+        // Rating
+        if (t.rating < minRating) return false;
+        // Specialty
+        if (specialty !== 'all' && t.specialty !== specialty) return false;
+        // Area
+        if (area !== 'all' && !t.serviceAreas.includes(area)) return false;
+        // Availability
+        if (availOnly && !t.availability.toLowerCase().includes('available')) return false;
+
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sort === 'distance') return a.distance - b.distance;
+        if (sort === 'rating') return b.rating - a.rating;
+        if (sort === 'experience') return parseInt(b.experience) - parseInt(a.experience);
+        if (sort === 'reliability') return b.reliabilityScore - a.reliabilityScore;
+        if (sort === 'availability') return (a.availability === 'Available' ? -1 : 1);
+        // Default best match: weighted composite score
+        const scoreA = (a.rating * 20) + (a.reliabilityScore * 0.5) - (a.distance * 2);
+        const scoreB = (b.rating * 20) + (b.reliabilityScore * 0.5) - (b.distance * 2);
+        return scoreB - scoreA;
+      });
+
+      renderTechnicians(filtered);
+    }
+
+    function renderTechnicians(list) {
+      const container = document.getElementById('techListContainer');
+      const label = document.getElementById('techCountLabel');
+      if (label) label.textContent = `Showing ${list.length} verified technicians`;
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="fc-card text-center p-5">
+            <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold">No Technicians Match Your Current Filter</h5>
+            <p class="text-muted small">Try increasing the distance slider or selecting "All Electronics".</p>
+            <button class="fc-btn fc-btn-primary fc-btn-sm mt-2" onclick="resetFilters()">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(tech => `
+        <div class="fc-card fc-tech-card">
+          <div class="d-flex flex-column flex-md-row gap-4 align-items-md-center">
+            <div class="d-flex gap-3 align-items-center">
+              <img src="${tech.avatar}" alt="${tech.name}" class="fc-tech-avatar" />
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h5 class="fc-tech-name mb-0">${tech.name}</h5>
+                  ${tech.isVerified ? '<i class="bi bi-patch-check-fill text-primary" title="Identity & Skills Verified"></i>' : ''}
+                  <span class="badge ${tech.availability === 'Available' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} small">
+                    ${tech.availability}
+                  </span>
+                </div>
+                <div class="fc-tech-specialty">${tech.title} • <strong>${tech.experience}</strong> Exp</div>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                  <i class="bi bi-geo-alt-fill text-danger"></i>
+                  <span>${tech.location}</span>
+                  <span>•</span>
+                  <span class="fw-bold text-primary">${tech.distance} km away</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reliability & Performance Badges -->
+            <div class="ms-md-auto d-flex align-items-center gap-3">
+              <div class="text-center p-2 bg-light rounded border" style="min-width: 80px;">
+                <div class="text-warning fw-bold fs-6">★ ${tech.rating}</div>
+                <div class="text-muted" style="font-size:0.7rem;">${tech.reviewsCount} reviews</div>
+              </div>
+
+              <div class="text-center p-2 bg-light rounded border" style="min-width: 85px;">
+                <div class="fw-bold text-dark fs-6">${tech.completedJobs}</div>
+                <div class="text-muted" style="font-size:0.7rem;">Repairs Done</div>
+              </div>
+
+              <div class="text-center p-2 bg-primary-subtle rounded border border-primary-subtle" style="min-width: 90px;">
+                <div class="fw-bold text-primary fs-6">${tech.reliabilityScore}/100</div>
+                <div class="text-primary" style="font-size:0.7rem;">Reliability</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transparent Recommendation Reasons -->
+          ${tech.recommendationReasons && tech.recommendationReasons.length ? `
+            <div class="mt-3 p-2 px-3 rounded bg-light border border-primary-subtle small">
+              <span class="text-primary fw-bold small"><i class="bi bi-stars me-1"></i>Recommended because:</span>
+              <div class="d-flex flex-wrap gap-2 mt-1">
+                ${tech.recommendationReasons.map(r => `<span class="badge bg-white text-dark border shadow-0">${r}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Bottom Row: Service Areas & Action Buttons -->
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pt-3 border-top gap-3">
+
+            <div class="small text-muted">
+              <span class="fw-bold text-dark">Service Areas:</span> ${tech.serviceAreas.join(', ')} • 
+              <span class="fw-bold text-dark">Inspection Fee:</span> <strong class="text-primary">₹${tech.inspectionFee}</strong>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a href="technician-profile.html?id=${tech.id}" class="fc-btn fc-btn-outline fc-btn-sm">
+                View Profile
+              </a>
+              <a href="book-technician.html?techId=${tech.id}" class="fc-btn fc-btn-primary fc-btn-sm">
+                <i class="bi bi-calendar-check"></i> Book Technician (₹0 Fee)
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

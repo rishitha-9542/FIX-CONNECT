@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - HVAC Ductwork Airflow & Static Pressure Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .duct-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .duct-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .cfm-pill { font-family: monospace; font-size: 1.1rem; font-weight: bold; background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.6rem; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ HVAC Aerodynamics & Duct Balancer</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● ASHRAE 62.1 Fluid Model Active</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="duct-container">
+        <!-- Header title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Commercial HVAC Ductwork Sizing & CFM Static Pressure Balancer</h1>
+                <p class="text-muted mb-0">Darcy-Weisbach duct friction rate calculation, velocity noise limits (<900 FPM), and MERV filter pressure drop diagnostics.</p>
+            </div>
+            <button id="btnRecalcAirflow" class="btn btn-primary btn-sm">Re-Balance System CFM</button>
+        </div>
+
+        <div id="ductAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="duct-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Recommended Air Velocity</span>
+                    <strong class="fs-5 text-primary">700 - 900 FPM</strong>
+                    <span class="d-block small text-muted mt-1">Residential & Quiet Branch</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="duct-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Friction Loss Target</span>
+                    <strong class="fs-5 text-dark">0.08 in. w.g. / 100 ft</strong>
+                    <span class="badge bg-success mt-2">Equal Friction Standard</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="duct-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Sensible Heat Multiplier</span>
+                    <strong class="fs-5 text-dark">1.08 × CFM × ΔT</strong>
+                    <span class="d-block small text-muted mt-1">Standard Air Density</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="duct-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Max Allowable External Static</span>
+                    <strong class="fs-5 text-danger">0.50 - 0.70 in. w.g.</strong>
+                    <span class="d-block small text-muted mt-1">Blower Limit</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Calculator -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="duct-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Duct Sizing & Airflow Calculator</h2>
+                    <form id="ductCalcForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Design Airflow (CFM)</label>
+                            <input type="number" id="inputCfm" class="form-control" value="800" min="100" max="10000" step="50">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Duct Width (Inches)</label>
+                                <input type="number" id="inputDuctWidth" class="form-control" value="14" min="4" max="60">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Duct Height (Inches)</label>
+                                <input type="number" id="inputDuctHeight" class="form-control" value="10" min="4" max="60">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Duct Run Length (Feet)</label>
+                            <input type="number" id="inputDuctLength" class="form-control" value="35" min="5" max="200">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Filter Rating Grade</label>
+                            <select id="selectFilterGrade" class="form-select">
+                                <option value="MERV_8">MERV 8 (Standard Residential - 0.12 in. w.g.)</option>
+                                <option value="MERV_11">MERV 11 (High Efficiency Allergy - 0.18 in. w.g.)</option>
+                                <option value="MERV_13">MERV 13 (Hospital Commercial - 0.28 in. w.g.)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnCalculateDuct" class="btn btn-primary w-100">Calculate Friction & Static Pressure</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Calculation Output Card -->
+            <div class="col-md-6">
+                <div class="duct-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Aerodynamic & Thermodynamic Report</h2>
+                    <div class="p-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Air Velocity:</span>
+                            <strong id="resVelocityFpm" class="text-primary">823 FPM</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Velocity Pressure (VP):</span>
+                            <strong id="resVelocityPressure" class="text-dark">0.042 in. w.g.</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Friction Rate (per 100 ft):</span>
+                            <strong id="resFrictionRate" class="text-success">0.082 in. w.g.</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Total Duct Friction Loss:</span>
+                            <strong id="resTotalLoss" class="text-dark">0.029 in. w.g.</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Filter Pressure Drop:</span>
+                            <strong id="resFilterDrop" class="text-warning">0.144 in. w.g.</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Total External Static Pressure (ESP):</span>
+                            <strong id="resTotalEsp" class="text-danger">0.223 in. w.g.</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 border-top pt-2">
+                            <span class="text-muted small">Sensible Cooling Capacity:</span>
+                            <strong id="resSensibleTons" class="text-success">1.58 Tons (18,980 BTU/hr)</strong>
+                        </div>
+                        <div class="p-2 bg-white rounded border small text-success fw-bold" id="resAirAdvisory">
+                            Optimal airflow balance. Velocity and static pressure are within ASHRAE standards.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/ductwork-airflow-calculator.js"></script>
+</body>
+</html>

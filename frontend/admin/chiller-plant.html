@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Commercial Chiller Plant COP & IPLV Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .chiller-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .chiller-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .cop-pill { font-family: monospace; font-size: 1.3rem; font-weight: bold; background: #f0fdf4; color: #15803d; padding: 0.2rem 0.6rem; border-radius: 6px; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ AHRI 550/590 Chiller Plant Gateway</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● Plant SCADA Modbus TCP: LIVE</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="chiller-container">
+        <!-- Header title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Central HVAC Chiller Plant COP, IPLV & Cooling Tower Cockpit</h1>
+                <p class="text-muted mb-0">Live thermodynamic efficiency tracking, AHRI 550 Integrated Part Load Value, and low delta-T syndrome mitigation.</p>
+            </div>
+            <button id="btnOptimizePlant" class="btn btn-primary btn-sm">Run CHWR Optimization Staging</button>
+        </div>
+
+        <div id="chillerAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="chiller-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Overall Plant COP</span>
+                    <strong class="fs-5 text-success" id="overallCopText">6.12 COP</strong>
+                    <span class="badge bg-success mt-2">0.57 kW/Ton</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="chiller-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Instantaneous Cooling Load</span>
+                    <strong class="fs-5 text-dark" id="instantLoadText">450.0 Tons</strong>
+                    <span class="d-block small text-muted mt-1">1,200 GPM Chilled Water</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="chiller-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Cooling Tower Approach</span>
+                    <strong class="fs-5 text-primary" id="towerApproachText">3.0 °C</strong>
+                    <span class="d-block small text-muted mt-1">Ambient Wet-Bulb 27.0°C</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="chiller-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">CHWR Setpoint Target</span>
+                    <strong class="fs-5 text-dark" id="chwrTargetText">7.8 °C</strong>
+                    <span class="badge bg-info mt-2">Dynamic Seasonal Reset</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Plant Simulator -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="chiller-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Chiller Part-Load Simulator</h2>
+                    <form id="chillerCalcForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Select Commercial Facility</label>
+                            <select id="selectFacility" class="form-select">
+                                <option value="PVP">PVP Square Mall (1,250 Tons - Water-Cooled Centrifugal)</option>
+                                <option value="TREND">Trendset Mall & Multiplex (980 Tons - Centrifugal)</option>
+                                <option value="GGH">New GGH Hospital Trauma Center (1,800 Tons - Magnetic Bearing)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Chilled Water Flow (GPM)</label>
+                            <input type="number" id="inputFlowGpm" class="form-control" value="1200" min="200" max="4000" step="50">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">CHW Supply (°C)</label>
+                                <input type="number" id="inputChws" class="form-control" value="7.0" min="4" max="15" step="0.5">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">CHW Return (°C)</label>
+                                <input type="number" id="inputChwr" class="form-control" value="12.5" min="6" max="20" step="0.5">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Compressor Electrical Input (kW)</label>
+                            <input type="number" id="inputCompKw" class="form-control" value="260" min="50" max="1500" step="10">
+                        </div>
+                        <button type="button" id="btnRecalcPlant" class="btn btn-primary w-100">Audit Plant Efficiency & IPLV</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Report Card -->
+            <div class="col-md-6">
+                <div class="chiller-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Diagnostic Performance Analysis</h2>
+                    <div class="p-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Delivered Cooling Capacity:</span>
+                            <strong id="resDeliveredTons" class="text-dark">450.0 Tons</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Operating COP:</span>
+                            <strong id="resCopMetric" class="text-success">6.09</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Specific Power (kW/Ton):</span>
+                            <strong id="resKwTon" class="text-primary">0.578 kW/Ton</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">ECBC 2017 Compliance:</span>
+                            <span class="badge bg-success" id="resEcbcBadge">SUPER EFFICIENT</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Chilled Water Delta-T:</span>
+                            <strong id="resDeltaT" class="text-dark">5.5 °C (Healthy Loop)</strong>
+                        </div>
+                        <p class="small text-muted mb-0 border-top pt-2" id="resPlantAdvisory">
+                            Chiller plant operating at optimal part-load efficiency. Heat rejection and water flows balanced.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/chiller-plant-optimizer.js"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join as Technician - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+  <!-- Header -->
+  <header class="py-3 bg-white border-bottom">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="../../index.html" class="fc-brand-logo">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <i class="bi bi-wrench"></i>
+        </div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+      </a>
+      <span class="badge bg-warning-subtle text-warning-emphasis fw-bold px-3 py-2">
+        <i class="bi bi-patch-check me-1"></i> Partner Onboarding
+      </span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-grow-1 py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="fc-card shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+              <div class="rounded-circle bg-warning-subtle text-warning mx-auto d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                <i class="bi bi-tools"></i>
+              </div>
+              <h3 class="fw-bold mb-1">Technician Registration & Verification</h3>
+              <p class="text-muted small">Join 450+ certified engineers in Vijayawada. Get direct booking requests with zero lead fees.</p>
+            </div>
+
+            <form id="techRegForm" onsubmit="handleTechRegister(event)">
+              <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                <i class="bi bi-person me-1"></i> Professional Information
+              </h6>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tName">Full Legal Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="tName" placeholder="e.g. Ravi Kumar" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tPhone">Mobile Number (WhatsApp Enabled) <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control fc-input" id="tPhone" placeholder="98490 55667" maxlength="10" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tEmail">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control fc-input" id="tEmail" placeholder="ravi.kumar@fixconnect.pro" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tPassword">Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control fc-input" id="tPassword" placeholder="Minimum 6 characters" required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tExperience">Years of Field Experience <span class="text-danger">*</span></label>
+                    <select class="form-select fc-select" id="tExperience" required>
+                      <option value="1-3 Years">1 - 3 Years</option>
+                      <option value="4-7 Years">4 - 7 Years</option>
+                      <option value="8+ Years" selected>8+ Years</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tSpecialty">Primary Specialty <span class="text-danger">*</span></label>
+                    <select class="form-select fc-select" id="tSpecialty" required>
+                      <option value="Washing Machine">Washing Machine Specialist</option>
+                      <option value="Refrigerator">Refrigerator & Cooling Pro</option>
+                      <option value="Air Conditioner">Air Conditioner Specialist</option>
+                      <option value="Television">Television & Panel Engineer</option>
+                      <option value="Laptop">Laptop & Computer Hardware</option>
+                      <option value="Microwave">Microwave & Small Appliances</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="tBaseLocation">Primary Hub / Locality <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="tBaseLocation" value="Governorpet, Vijayawada" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Service Coverage Pincodes -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                <i class="bi bi-geo-alt me-1"></i> Coverage Pincodes in Vijayawada
+              </h6>
+              <div class="row g-2 mb-4">
+                <div class="col-6 col-md-3">
+                  <div class="form-check p-2 border rounded bg-white">
+                    <input class="form-check-input ms-1" type="checkbox" id="pin1" checked>
+                    <label class="form-check-label ms-2 small fw-bold" for="pin1">520001 (One Town)</label>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="form-check p-2 border rounded bg-white">
+                    <input class="form-check-input ms-1" type="checkbox" id="pin2" checked>
+                    <label class="form-check-label ms-2 small fw-bold" for="pin2">520002 (Governorpet)</label>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="form-check p-2 border rounded bg-white">
+                    <input class="form-check-input ms-1" type="checkbox" id="pin3" checked>
+                    <label class="form-check-label ms-2 small fw-bold" for="pin3">520010 (Benz Circle)</label>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="form-check p-2 border rounded bg-white">
+                    <input class="form-check-input ms-1" type="checkbox" id="pin4" checked>
+                    <label class="form-check-label ms-2 small fw-bold" for="pin4">520007 (Auto Nagar)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Verification Document Upload Simulation -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem;">
+                <i class="bi bi-file-earmark-lock me-1"></i> Credentials & Identity Proof
+              </h6>
+
+              <div class="fc-dropzone mb-4" onclick="document.getElementById('docInput').click()">
+                <input type="file" id="docInput" style="display: none;" onchange="handleDocUpload(this)">
+                <i class="bi bi-cloud-arrow-up-fill fc-dropzone-icon"></i>
+                <h6 class="fw-bold mb-1">Upload Aadhaar Card or Trade Certification</h6>
+                <p class="text-muted small mb-0">PDF, JPG or PNG (Simulated client-side preview in Phase 1)</p>
+                <div id="uploadedFileName" class="badge bg-success-subtle text-success mt-2 d-none"></div>
+              </div>
+
+              <!-- Inspection Fee Business Rule Acceptance -->
+              <div class="p-3 bg-white border rounded mb-4">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="bi bi-info-circle-fill text-primary fs-5 mt-1"></i>
+                  <div class="small">
+                    <strong>Standard FixConnect Pricing Rule:</strong> Doorstep inspection fee is fixed at <strong>₹199</strong>. If the customer chooses "Repair Later", you collect and keep this ₹199 inspection fee. You agree to transparent parts and labor quotes.
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="tAccept" required checked>
+                <label class="form-check-label small text-secondary" for="tAccept">
+                  I agree to maintain a minimum 85+ Reliability Score, adhere to on-time SLAs, and comply with FixConnect safety protocols.
+                </label>
+              </div>
+
+              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2" style="background-color: #f59e0b; border-color: #f59e0b;">
+                <i class="bi bi-send-check"></i> Submit Application for Admin Verification
+              </button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+              <span class="text-muted small">Already a registered partner?</span>
+              <a href="technician-login.html" class="fw-bold text-warning-emphasis ms-1 small">Sign In here</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    function handleDocUpload(input) {
+      if (input.files && input.files[0]) {
+        const badge = document.getElementById('uploadedFileName');
+        badge.textContent = 'Document Attached: ' + input.files[0].name;
+        badge.classList.remove('d-none');
+        FCUtils.showToast('Document verified and attached for registration', 'success');
+      }
+    }
+
+    async function handleTechRegister(e) {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      const name = document.getElementById('tName').value.trim();
+      const phone = document.getElementById('tPhone').value.trim();
+      const email = document.getElementById('tEmail').value.trim();
+      const password = document.getElementById('tPassword').value;
+      const experience = document.getElementById('tExperience').value;
+      const specialty = document.getElementById('tSpecialty').value;
+      const baseLocation = document.getElementById('tBaseLocation').value.trim();
+
+      const pincodes = [];
+      if (document.getElementById('pin1').checked) pincodes.push('520001');
+      if (document.getElementById('pin2').checked) pincodes.push('520002');
+      if (document.getElementById('pin3').checked) pincodes.push('520010');
+      if (document.getElementById('pin4').checked) pincodes.push('520007');
+
+      if (!name || !phone || !email || !password) {
+        FCUtils.showToast('Please fill all required fields', 'warning');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registering Partner...';
+      }
+
+      try {
+        const payload = {
+          name,
+          phone,
+          email,
+          password,
+          experience_years: parseInt(experience) || 5,
+          specialty,
+          base_location: baseLocation,
+          pincodes
+        };
+
+        const res = await FixConnectApi.auth.registerTechnician(payload);
+        const techName = res.data?.technician?.name || name;
+        FCUtils.showToast(`Application submitted for ${techName}! Verification initiated.`, 'success');
+        setTimeout(() => {
+          window.location.href = '../technician/dashboard.html';
+        }, 800);
+      } catch (err) {
+        FCUtils.showToast(err.message || 'Registration failed. Please check your details.', 'danger');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="bi bi-send-check"></i> Submit Application for Admin Verification';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

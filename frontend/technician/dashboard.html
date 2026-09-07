@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Dashboard - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <!-- Technician Sidebar (Requirement 11) -->
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <i class="bi bi-wrench"></i>
+        </div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item">
+          <a href="dashboard.html" class="fc-sidebar-link active">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="requests.html" class="fc-sidebar-link">
+            <i class="bi bi-inbox"></i> Booking Requests
+            <span class="fc-sidebar-badge bg-danger">1 New</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="active-job.html" class="fc-sidebar-link">
+            <i class="bi bi-gear-wide-connected"></i> Active Jobs & Visit Flow
+            <span class="fc-sidebar-badge bg-primary">Live</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="completed-jobs.html" class="fc-sidebar-link">
+            <i class="bi bi-check2-all"></i> Completed Jobs
+          </a>
+        </li>
+
+        <li class="fc-sidebar-label">Performance & Finance</li>
+        <li class="fc-sidebar-item">
+          <a href="earnings.html" class="fc-sidebar-link">
+            <i class="bi bi-cash-stack"></i> Earnings & Payouts
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="reliability.html" class="fc-sidebar-link">
+            <i class="bi bi-shield-check"></i> Reliability Score
+            <span class="fc-sidebar-badge bg-success">92/100</span>
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="reviews.html" class="fc-sidebar-link">
+            <i class="bi bi-star"></i> Reviews & Rate Customer
+          </a>
+        </li>
+
+        <li class="fc-sidebar-label">Configuration</li>
+        <li class="fc-sidebar-item">
+          <a href="service-areas.html" class="fc-sidebar-link">
+            <i class="bi bi-geo-alt"></i> Skills & Service Areas
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="profile.html" class="fc-sidebar-link">
+            <i class="bi bi-patch-check"></i> Verification & Profile
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="#" onclick="handleLogout(event)" class="fc-sidebar-link text-danger">
+            <i class="bi bi-box-arrow-left text-danger"></i> Logout
+          </a>
+        </li>
+      </ul>
+
+      <div class="fc-sidebar-footer">
+        <div class="fc-user-card">
+          <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center fw-bold" id="sideTechAvatar" style="width: 40px; height: 40px; font-size: 1rem;">RK</div>
+          <div class="fc-user-meta">
+            <div class="fc-user-name" id="sideTechName">Loading...</div>
+            <div class="fc-user-subtext" id="sideTechSpecialty">Certified Specialist</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="../../index.html" class="text-muted">Home</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Technician Console</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <!-- Availability Toggle -->
+          <div class="form-check form-switch d-flex align-items-center gap-2 m-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="techStatusSwitch" checked onchange="toggleDuty(this)">
+            <label class="form-check-label small fw-bold text-success" id="dutyLabel" for="techStatusSwitch">ON DUTY</label>
+          </div>
+
+          <a href="requests.html" class="fc-icon-btn position-relative" title="Booking Requests">
+            <i class="bi bi-inbox"></i>
+            <span class="fc-icon-badge">1</span>
+          </a>
+
+          <div class="d-flex align-items-center gap-2 border-start ps-3 ms-1">
+            <a href="profile.html" class="d-flex align-items-center gap-2 text-decoration-none text-dark" title="Technician Profile & Verification">
+              <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center fw-bold small" id="topbarTechAvatar" style="width: 32px; height: 32px;">TK</div>
+              <span class="d-none d-md-inline fw-semibold small text-truncate" id="topbarTechName" style="max-width: 140px;">Technician</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Welcome, <span id="welcomeTechName">...</span> 🛠️</h1>
+            <p class="fc-page-subtitle" id="welcomeTechSubtitle">Certified Specialist • Vijayawada Metro • Fixed Doorstep Inspection: ₹199</p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary p-2 px-3 fw-bold" id="welcomeTechBadge">
+            <i class="bi bi-shield-fill-check me-1"></i> Verified Pro Tier 1
+          </span>
+        </div>
+
+        <!-- KPI Metrics Grid (Requirement 11) -->
+        <div class="fc-kpi-grid">
+          <!-- 1. New Requests -->
+          <div class="fc-kpi-card" onclick="window.location.href='requests.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-rose">
+              <i class="bi bi-bell"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">New Requests</div>
+              <div class="fc-kpi-value text-danger" id="kpiNewRequests">1</div>
+              <div class="fc-kpi-sub text-danger fw-bold">Action Needed: Accept &rarr;</div>
+            </div>
+          </div>
+
+          <!-- 2. Today's Jobs -->
+          <div class="fc-kpi-card" onclick="window.location.href='active-job.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-blue">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Today's Jobs</div>
+              <div class="fc-kpi-value">2</div>
+              <div class="fc-kpi-sub text-muted">1 in progress, 1 pending</div>
+            </div>
+          </div>
+
+          <!-- 3. Active Job -->
+          <div class="fc-kpi-card" onclick="window.location.href='active-job.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-teal">
+              <i class="bi bi-geo-alt"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Active Job</div>
+              <div class="fc-kpi-value fs-5 text-primary">BK-8021</div>
+              <div class="fc-kpi-sub text-success">Estimate Waiting Approval</div>
+            </div>
+          </div>
+
+          <!-- 4. Completed Jobs -->
+          <div class="fc-kpi-card" onclick="window.location.href='completed-jobs.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-emerald">
+              <i class="bi bi-trophy"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Completed Jobs</div>
+              <div class="fc-kpi-value">342</div>
+              <div class="fc-kpi-sub text-muted">All-time repairs</div>
+            </div>
+          </div>
+
+          <!-- 5. Earnings -->
+          <div class="fc-kpi-card" onclick="window.location.href='earnings.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-amber">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Monthly Earnings</div>
+              <div class="fc-kpi-value text-dark">₹42,500</div>
+              <div class="fc-kpi-sub text-success">+14% vs last month</div>
+            </div>
+          </div>
+
+          <!-- 6. Rating -->
+          <div class="fc-kpi-card" onclick="window.location.href='reviews.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-amber">
+              <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Customer Rating</div>
+              <div class="fc-kpi-value text-warning">4.8 ★</div>
+              <div class="fc-kpi-sub text-muted">168 reviews</div>
+            </div>
+          </div>
+
+          <!-- 7. Reliability Score -->
+          <div class="fc-kpi-card" onclick="window.location.href='reliability.html'" style="cursor: pointer;">
+            <div class="fc-kpi-icon-box fc-kpi-emerald">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Reliability Score</div>
+              <div class="fc-kpi-value text-success">92 / 100</div>
+              <div class="fc-kpi-sub text-muted">94% on-time, 1 no-show</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Focus Card: Live Job Flow -->
+        <div class="fc-card p-4 mb-4 border-2 border-primary" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <span class="badge bg-primary text-white mb-1">INSPECTION COMPLETED • WAITING CUSTOMER ACTION</span>
+              <h4 class="fw-bold text-dark mb-0">Active Job: BK-8021 (Vivek Kumar)</h4>
+              <p class="text-secondary small mb-0">Benz Circle, Vijayawada • Samsung Front Load Washing Machine</p>
+            </div>
+            <a href="active-job.html" class="fc-btn fc-btn-primary">
+              <i class="bi bi-arrow-right-circle"></i> Open Job Controller &rarr;
+            </a>
+          </div>
+
+          <div class="p-3 bg-white rounded border small">
+            <strong>Your Submitted Estimate:</strong> Parts: ₹6,000 + Labor: ₹3,000 + Inspection Fee: ₹199 = <strong class="text-primary fs-6">₹9,000</strong>.
+            <div class="text-muted mt-1">If the customer selects "Repair Later", you collect the ₹199 inspection fee.</div>
+          </div>
+        </div>
+
+        <!-- Schedule & Incoming Request Section -->
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-inbox-fill text-danger me-2"></i>New Booking Request</h5>
+                <span class="badge bg-danger text-white">Action Required</span>
+              </div>
+
+              <div class="p-3 rounded bg-light border mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="text-dark">Ramesh Varma</strong>
+                  <span class="badge bg-primary-subtle text-primary">3.4 km away</span>
+                </div>
+                <div class="small text-muted mb-2">Whirlpool Royal 6.5kg • Loud grinding noise during spin</div>
+                <div class="small text-secondary mb-3">
+                  <i class="bi bi-geo-alt-fill text-danger me-1"></i> Plot 45, High School Road, Patamata, Vijayawada<br>
+                  <i class="bi bi-clock me-1 text-primary"></i> Tomorrow, 10:00 AM - 12:00 PM
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="requests.html" class="fc-btn fc-btn-success fc-btn-sm flex-grow-1">
+                    <i class="bi bi-check-lg"></i> Accept Request
+                  </a>
+                  <a href="requests.html" class="fc-btn fc-btn-outline-danger fc-btn-sm flex-grow-1">
+                    <i class="bi bi-x-lg"></i> Reject (Reason)
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-check text-success me-2"></i>Reliability Metrics</h5>
+                <a href="reliability.html" class="small fw-bold text-primary">Full Breakdown &rarr;</a>
+              </div>
+
+              <div class="d-flex flex-column gap-3">
+                <div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>On-Time Arrival (SLA 90%+)</span>
+                    <strong class="text-success">94%</strong>
+                  </div>
+                  <div class="progress" style="height: 6px;"><div class="progress-bar bg-success" style="width: 94%;"></div></div>
+                </div>
+
+                <div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>Response Rate (SLA 90%+)</span>
+                    <strong class="text-primary">96%</strong>
+                  </div>
+                  <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" style="width: 96%;"></div></div>
+                </div>
+
+                <div class="p-3 bg-light rounded text-muted small">
+                  <strong class="text-dark d-block mb-1">Reliability Tip:</strong>
+                  You have only 1 no-show recorded. Keep on-time rates above 90% to maintain your Top Rated Pro badge in Vijayawada.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    async function handleLogout(e) {
+      if (e) e.preventDefault();
+      try {
+        await FixConnectApi.auth.logout();
+      } catch (err) {
+        console.warn('Logout notice:', err);
+      }
+      window.location.href = '../auth/technician-login.html';
+    }
+
+    function applyTechName(name, tech) {
+      const safeName = name && name.trim() ? name.trim() : 'Technician';
+      const welcomeEl = document.getElementById('welcomeTechName');
+      if (welcomeEl) welcomeEl.textContent = safeName;
+
+      const sideNameEl = document.getElementById('sideTechName');
+      if (sideNameEl) sideNameEl.textContent = safeName;
+
+      const topNameEl = document.getElementById('topbarTechName');
+      if (topNameEl) topNameEl.textContent = safeName;
+
+      const specialty = tech && tech.specialty ? tech.specialty : 'Certified Specialist';
+      const subEl = document.getElementById('welcomeTechSubtitle');
+      if (subEl) {
+        const area = tech && tech.base_area ? tech.base_area : 'Vijayawada Central Hub';
+        const fee = tech && tech.inspection_fee ? parseFloat(tech.inspection_fee).toFixed(0) : '199';
+        subEl.textContent = `${specialty} • ${area} • Fixed Doorstep Inspection: ₹${fee}`;
+      }
+
+      const specEl = document.getElementById('sideTechSpecialty');
+      if (specEl) specEl.textContent = specialty;
+
+      const initials = safeName.split(' ').filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'TK';
+      const sideAvatar = document.getElementById('sideTechAvatar');
+      if (sideAvatar) sideAvatar.textContent = initials;
+      const topAvatar = document.getElementById('topbarTechAvatar');
+      if (topAvatar) topAvatar.textContent = initials;
+    }
+
+    async function initTechDashboard() {
+      // 1. Enforce Technician Auth Guard
+      let authInfo = null;
+      try {
+        authInfo = await FixConnectApi.auth.requireAuth('TECHNICIAN');
+      } catch (err) {
+        return;
+      }
+      if (!authInfo) return;
+
+      // Immediately display identity from verified session while fetching dashboard KPIs
+      const initialTech = authInfo.profile || authInfo.user || {};
+      const initialName = initialTech.name || authInfo.user?.name || 'Technician';
+      applyTechName(initialName, initialTech);
+
+      // 2. Fetch real technician dashboard data from database
+      try {
+        const res = await FixConnectApi.technician.getDashboard();
+        const data = res.data || {};
+        const tech = data.technician || initialTech;
+
+        const techName = tech.name || initialName;
+        applyTechName(techName, tech);
+
+        if (data.kpis) {
+          const reqBadge = document.querySelector('.fc-icon-badge');
+          if (reqBadge) reqBadge.textContent = data.kpis.new_requests_count ?? 0;
+          const kpiReq = document.getElementById('kpiNewRequests');
+          if (kpiReq) kpiReq.textContent = data.kpis.new_requests_count ?? 0;
+        }
+
+        if (window.i18n && window.i18n.applyTranslations) {
+          window.i18n.applyTranslations();
+        }
+      } catch (e) {
+        console.warn('Technician dashboard load fallback:', e);
+      }
+    }
+
+    function toggleDuty(toggle) {
+      const label = document.getElementById('dutyLabel');
+      if (toggle.checked) {
+        label.textContent = 'ON DUTY';
+        label.className = 'form-check-label small fw-bold text-success';
+        FCUtils.showToast('You are now Online! Receiving bookings in Vijayawada.', 'success');
+      } else {
+        label.textContent = 'OFF DUTY';
+        label.className = 'form-check-label small fw-bold text-muted';
+        FCUtils.showToast('You are now Offline. No new requests dispatched.', 'warning');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initTechDashboard);
+  </script>
+</body>
+</html>

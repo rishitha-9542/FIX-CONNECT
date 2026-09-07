@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Problem Classification & Diagnosis - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer" data-i18n="nav.customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label" data-i18n="common.menu">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> <span data-i18n="nav.dashboard">Dashboard</span></a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link active"><i class="bi bi-search"></i> <span data-i18n="nav.find_service">Find Repair Service</span></a></li>
+        <li class="fc-sidebar-item"><a href="ai-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> <span data-i18n="ai.history_title">AI Diagnosis History</span></a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> <span data-i18n="nav.nearby_map">Nearby Map View</span></a></li>
+        <li class="fc-sidebar-label" data-i18n="nav.bookings_repairs">Bookings & Repairs</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-1001" class="fc-sidebar-link"><i class="bi bi-compass"></i> <span data-i18n="nav.track_repair">Booking Tracking</span></a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> <span data-i18n="nav.inspections">Inspections</span></a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> <span data-i18n="nav.estimates">Estimates</span></a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> <span data-i18n="nav.payments">Payments</span></a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> <span data-i18n="nav.repair_history">Warranty & History</span></a></li>
+        <li class="fc-sidebar-label" data-i18n="nav.support">Support</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> <span data-i18n="nav.complaints">Complaints</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li><a href="find-service.html" class="text-muted" data-i18n="nav.find_service">Find Service</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active" data-i18n="nav.ai_diagnosis">AI Problem Classification</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right d-flex align-items-center gap-3">
+          <div id="header-lang-placeholder"></div>
+          <a href="ai-history.html" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
+            <i class="bi bi-clock-history"></i>
+            <span class="d-none d-md-inline" data-i18n="ai.history_title">Diagnosis History</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <!-- Re-Analyze Input Bar -->
+        <div class="fc-card p-3 mb-4 bg-white border shadow-sm">
+          <form id="diagQueryForm" class="row g-2 align-items-center" onsubmit="event.preventDefault(); rerunDiagnosis();">
+            <div class="col-md-4">
+              <select class="form-select form-select-sm" id="diagCategorySelect">
+                <option value="Washing Machine">Washing Machine (వాషింగ్ మెషిన్ / वॉशिंग मशीन)</option>
+                <option value="Refrigerator">Refrigerator (రిఫ్రిజిరేటర్ / फ्रिज)</option>
+                <option value="Air Conditioner">Air Conditioner (ఎయిర్ కండీషనర్ / एसी)</option>
+                <option value="Television">Television (టెలివిజన్ / टीवी)</option>
+                <option value="Microwave Oven">Microwave Oven (మైక్రోవేవ్ / माइक्रोवेव)</option>
+                <option value="Laptop">Laptop (ల్యాప్‌టాప్ / लैपटॉप)</option>
+                <option value="Desktop Computer">Desktop Computer (డెస్క్‌టాప్ / डेस्कटॉप)</option>
+                <option value="Mobile Phone">Mobile Phone (మొబైల్ / मोबाइल)</option>
+                <option value="Printer & Scanner">Printer & Scanner (ప్రింటర్ / प्रिंटर)</option>
+                <option value="Water Purifier & Geyser">Water Purifier & Geyser (గీజర్ & ఆర్వో)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <input type="text" class="form-control form-control-sm" id="diagQueryInput"
+                     placeholder="Type symptoms in English, తెలుగు, or हिन्दी..."
+                     value="Washing machine is ON but water is not coming inside.">
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1" id="diagAnalyzeBtn">
+                <i class="bi bi-cpu-fill"></i> <span data-i18n="ai.diagnose_btn">Analyze</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Diagnostic Analysis Header Banner -->
+        <div class="p-3 mb-4 rounded-3 bg-white border shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width:48px; height:48px; font-size:1.5rem;">
+              <i class="bi bi-cpu-fill"></i>
+            </div>
+            <div>
+              <span class="badge bg-primary text-white mb-1">LOCAL ML SCENARIO DIAGNOSIS</span>
+              <h5 class="fw-bold mb-0">Analysis for: <span id="diagDeviceTitle" class="text-primary">Washing Machine</span></h5>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small" data-i18n="ai.confidence_gauge">Confidence Score:</span>
+            <span class="badge bg-success text-white fs-7 fw-bold px-3 py-1.5" id="diagConfidence">94% Match</span>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left Column: Findings & Explainability -->
+          <div class="col-lg-8">
+            <!-- Customer Input Recap -->
+            <div class="fc-card mb-4 bg-light border-0">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-chat-quote-fill text-muted fs-4 mt-1"></i>
+                <div>
+                  <div class="text-muted small fw-bold text-uppercase" data-i18n="ai.describe_label">Customer Input Reported:</div>
+                  <p class="mb-0 fs-6 text-dark fw-medium fst-italic" id="diagUserInput">
+                    "Washing machine is ON but water is not coming inside."
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Diagnostic Findings Card -->
+            <div class="fc-card p-4 p-md-5 mb-4">
+              <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom flex-wrap gap-2">
+                <div>
+                  <div class="text-muted small text-uppercase fw-bold" data-i18n="ai.detected_problem">Detected Problem</div>
+                  <h3 class="fw-bold text-dark mb-0" id="diagProblemName">Water Not Entering</h3>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="text-muted small" data-i18n="ai.severity_level">Severity Level:</span>
+                  <span class="badge bg-warning text-dark px-3 py-2 fw-bold" id="diagSeverity">Medium Severity</span>
+                </div>
+              </div>
+
+              <!-- Explainable AI (XAI) Rationale Box -->
+              <div class="p-3 rounded-3 bg-info-subtle border border-info mb-4">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="bi bi-lightbulb-fill text-primary fs-4 mt-0.5"></i>
+                  <div>
+                    <h6 class="fw-bold text-dark mb-1" data-i18n="ai.explainability_title">Why the AI Identified This:</h6>
+                    <p class="small text-dark mb-2" id="diagExplainText">
+                      Detected because your description mentions key symptoms related to water inlet and filling behavior.
+                    </p>
+                    <div class="d-flex align-items-center gap-1 flex-wrap" id="diagSkillsBadges">
+                      <!-- Required Skills injected via JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Low Confidence Alert Banner (if applicable) -->
+              <div class="alert alert-warning p-3 rounded-3 mb-4 d-none" id="lowConfidenceAlert">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+                  <div class="small fw-semibold" id="lowConfidenceText">
+                    AI confidence is low. Technician doorstep inspection is strongly recommended.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Possible Root Causes -->
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-diagram-3-fill text-primary"></i> <span data-i18n="ai.possible_causes_title">Possible Root Causes</span>
+              </h5>
+              <div class="p-3 rounded-3 bg-light border mb-4">
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2" id="diagCausesList">
+                  <!-- Injected via JS -->
+                </ul>
+              </div>
+
+              <!-- Suggested Basic Checks (DIY) -->
+              <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-tools text-secondary"></i> <span data-i18n="ai.safe_checks_title">Suggested Basic Checks (Try These First)</span>
+              </h5>
+              <div class="p-3 rounded-3 border border-secondary-subtle bg-white mb-4">
+                <p class="small text-muted mb-3" data-i18n="ai.safety_warning">
+                  Important: Check these safe, non-hazardous steps before dispatching a technician. Do not attempt hazardous electrical repairs.
+                </p>
+                <div class="d-flex flex-column gap-3" id="diagChecksList">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+
+              <!-- Core Requirement Question: Problem Solved? YES / NO - Find Technician -->
+              <div class="p-4 rounded-4 text-center border-2 border-primary" style="background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
+                <h4 class="fw-bold mb-2" data-i18n="ai.problem_solved_question">Did These Checks Solve Your Problem?</h4>
+                <p class="text-secondary small mb-4">Let us know if your device is functioning normally or if you need an expert engineer.</p>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                  <button type="button" class="fc-btn fc-btn-success py-2 px-4" onclick="handleProblemSolved(true)">
+                    <i class="bi bi-emoji-smile-fill"></i> <span data-i18n="ai.yes_solved">YES, Problem Solved!</span>
+                  </button>
+                  <button type="button" class="fc-btn fc-btn-primary py-2 px-4" onclick="handleProblemSolved(false)">
+                    <i class="bi bi-person-badge-fill"></i> <span data-i18n="ai.no_find_technician">NO - Find Technician (₹0 Booking)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Accuracy Feedback Section -->
+              <div class="mt-4 pt-3 border-top text-center" id="feedbackSection">
+                <span class="small text-muted me-2" data-i18n="ai.was_diagnosis_accurate">Was this diagnosis accurate?</span>
+                <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 me-1" onclick="submitAccuracyFeedback(true)">👍 Yes</button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="submitAccuracyFeedback(false)">👎 No</button>
+                <span class="small text-success ms-2 d-none" id="feedbackAck" data-i18n="ai.feedback_thank_you">Thank you for your feedback!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Cost Estimate Guidance & Pricing Rule -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 mb-4">
+              <h6 class="fw-bold mb-3"><i class="bi bi-cash-coin text-success me-2"></i>Estimated Pricing Benchmark</h6>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted" data-i18n="common.fixed_inspection_fee">Doorstep Inspection Fee:</span>
+                <strong class="text-primary">₹199 Fixed</strong>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted" data-i18n="common.zero_booking_fee">Booking Fee:</span>
+                <strong class="text-success">₹0 (Free)</strong>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Repair Later Option:</span>
+                <strong class="text-dark">Only Pay ₹199</strong>
+              </div>
+              <div class="d-flex justify-content-between py-2 small">
+                <span class="text-muted" data-i18n="common.thirty_day_warranty">Warranty Period:</span>
+                <strong class="text-dark">30 Days Guaranteed</strong>
+              </div>
+
+              <div class="mt-3 pt-3 border-top small text-muted">
+                <i class="bi bi-info-circle me-1"></i> You will receive a line-by-line quote before the technician begins any work.
+              </div>
+            </div>
+
+            <!-- Nearby Available Specialists preview -->
+            <div class="fc-card p-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="fw-bold mb-0">Top Matched Pro</h6>
+                <span class="badge bg-success-subtle text-success">Available</span>
+              </div>
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" style="width: 48px; height: 48px; object-fit: cover; border: 2px solid #2563eb;">
+                <div>
+                  <h6 class="mb-0 fw-bold">Ravi Kumar</h6>
+                  <div class="text-muted small">Washing Machine Specialist</div>
+                  <div class="text-warning small fw-bold">★ 4.85 (342 jobs) • 2.3 km</div>
+                </div>
+              </div>
+              <button type="button" class="fc-btn fc-btn-outline-primary w-100 fc-btn-sm" onclick="handleProblemSolved(false)">
+                <span data-i18n="ai.recommended_technicians">View All Matching Technicians</span> &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal for Problem Solved YES -->
+  <div class="fc-modal-backdrop" id="solvedModal">
+    <div class="fc-modal-container p-4 text-center">
+      <div class="rounded-circle bg-success-subtle text-success mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px; font-size: 2rem;">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+      <h4 class="fw-bold mb-2" data-i18n="ai.yes_solved">Awesome! We're Glad We Could Help!</h4>
+      <p class="text-secondary small mb-4">
+        You solved it yourself with basic checks and saved a service fee. If you ever need electronics repair in Vijayawada, FixConnect is here 24/7 with ₹0 booking fee.
+      </p>
+      <button type="button" class="fc-btn fc-btn-primary w-100" onclick="window.location.href='dashboard.html'">
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/aiDiagnosis.js"></script>
+  <script>
+    let currentCategory = 'Washing Machine';
+    let currentQuery = 'Washing machine is ON but water is not coming inside.';
+    let currentDiagnosis = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Read URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const cat = urlParams.get('cat') || sessionStorage.getItem('FC_DIAGNOSIS_CAT') || 'Washing Machine';
+      const q = urlParams.get('query') || sessionStorage.getItem('FC_DIAGNOSIS_QUERY') || currentQuery;
+
+      currentCategory = cat;
+      currentQuery = q;
+
+      document.getElementById('diagCategorySelect').value = currentCategory;
+      document.getElementById('diagQueryInput').value = currentQuery;
+
+      await executeDiagnosis(currentQuery, currentCategory);
+    });
+
+    async function rerunDiagnosis() {
+      const cat = document.getElementById('diagCategorySelect').value;
+      const q = document.getElementById('diagQueryInput').value.trim();
+      if (!q) return;
+
+      currentCategory = cat;
+      currentQuery = q;
+      await executeDiagnosis(q, cat);
+    }
+
+    async function executeDiagnosis(query, category) {
+      document.getElementById('diagAnalyzeBtn').innerHTML = `<span class="spinner-border spinner-border-sm"></span> Analyzing...`;
+      
+      const diagnosis = await FCAIDiagnosis.diagnoseWithBackend(query, category);
+      currentDiagnosis = diagnosis;
+
+      document.getElementById('diagAnalyzeBtn').innerHTML = `<i class="bi bi-cpu-fill"></i> Analyze`;
+
+      // Populate UI
+      document.getElementById('diagDeviceTitle').textContent = diagnosis.displayCategory;
+      document.getElementById('diagUserInput').textContent = `"${query}"`;
+      document.getElementById('diagProblemName').textContent = diagnosis.displayProblem;
+      document.getElementById('diagConfidence').textContent = `${diagnosis.confidenceScore} Match`;
+      document.getElementById('diagSeverity').textContent = `${diagnosis.displaySeverity} Severity`;
+      document.getElementById('diagSeverity').className = `badge bg-${diagnosis.severityClass} px-3 py-2 fw-bold`;
+
+      // Explainability text
+      document.getElementById('diagExplainText').textContent = diagnosis.explanation;
+
+      // Required Skills Badges
+      const skillsContainer = document.getElementById('diagSkillsBadges');
+      skillsContainer.innerHTML = (diagnosis.requiredSkills || []).map(s => `
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+          <i class="bi bi-check2 me-1"></i>${s}
+        </span>
+      `).join('');
+
+      // Low confidence banner
+      const lowConfAlert = document.getElementById('lowConfidenceAlert');
+      if (diagnosis.isLowConfidence) {
+        lowConfAlert.classList.remove('d-none');
+        document.getElementById('lowConfidenceText').textContent = diagnosis.confidenceStatus;
+      } else {
+        lowConfAlert.classList.add('d-none');
+      }
+
+      // Root causes list
+      const causesEl = document.getElementById('diagCausesList');
+      causesEl.innerHTML = (diagnosis.possibleCauses || []).map(c => `
+        <li class="d-flex align-items-center gap-2 text-dark small">
+          <i class="bi bi-arrow-right-circle-fill text-primary"></i> ${c}
+        </li>
+      `).join('');
+
+      // Safe DIY checks list
+      const checksEl = document.getElementById('diagChecksList');
+      checksEl.innerHTML = (diagnosis.basicChecks || []).map((chk, idx) => `
+        <div class="form-check d-flex align-items-start gap-2">
+          <input class="form-check-input mt-1" type="checkbox" id="chk_${idx}">
+          <label class="form-check-label small text-dark" for="chk_${idx}">
+            <strong>Step ${idx + 1}:</strong> ${chk}
+          </label>
+        </div>
+      `).join('');
+    }
+
+    async function handleProblemSolved(isSolved) {
+      if (!currentDiagnosis) return;
+
+      if (isSolved) {
+        await FCAIDiagnosis.recordAction(currentDiagnosis.predictionId, 'DIY_SOLVED');
+        FCUtils.openModal('solvedModal');
+      } else {
+        await FCAIDiagnosis.recordAction(currentDiagnosis.predictionId, 'BOOKING_INITIATED');
+        const skillsParam = (currentDiagnosis.requiredSkills || []).join(',');
+        window.location.href = `technician-recommendations.html?cat=${encodeURIComponent(currentDiagnosis.category)}&problem=${encodeURIComponent(currentDiagnosis.detectedProblem)}&skills=${encodeURIComponent(skillsParam)}`;
+      }
+    }
+
+    async function submitAccuracyFeedback(isAccurate) {
+      if (!currentDiagnosis || !currentDiagnosis.predictionId) return;
+      await FCAIDiagnosis.submitFeedback(currentDiagnosis.predictionId, isAccurate);
+      document.getElementById('feedbackAck').classList.remove('d-none');
+    }
+  </script>
+</body>
+</html>

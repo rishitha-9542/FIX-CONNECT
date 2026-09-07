@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Reports & Analytics - FixConnect Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="bi bi-shield-lock-fill"></i></div>
+        <span>FixConnect <span class="text-secondary">Ops</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Platform Oversight</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="customers.html" class="fc-sidebar-link"><i class="bi bi-people"></i> Customers</a></li>
+        <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
+        <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Master Bookings</a></li>
+        <li class="fc-sidebar-label">Quality</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-triangle"></i> Complaints & Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-speedometer"></i> Reliability Monitoring</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link active"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a></li>
+        <li class="fc-sidebar-item"><a href="settings.html" class="fc-sidebar-link"><i class="bi bi-sliders"></i> System Settings</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Console</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Operational Intelligence Reports</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <button type="button" class="fc-btn fc-btn-outline fc-btn-sm" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print / Export Report
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Operational Reports & Performance Analytics</h1>
+            <p class="fc-page-subtitle">Visual cross-tabulation of bookings, complaints, revenue, and technician SLAs across Vijayawada.</p>
+          </div>
+        </div>
+
+        <!-- 8 Required Report Tabs (Requirement 30) -->
+        <ul class="nav nav-pills mb-4 gap-2" id="reportTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-bookings">
+              <i class="bi bi-calendar-check me-1"></i> 1. Booking Reports
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-repairs">
+              <i class="bi bi-tools me-1"></i> 2. Repair Reports
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-techs">
+              <i class="bi bi-trophy me-1"></i> 3. Technician Performance
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-cust">
+              <i class="bi bi-people me-1"></i> 4. Customer Activity
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-payments">
+              <i class="bi bi-cash-stack me-1"></i> 5. Payment Reports
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-complaints">
+              <i class="bi bi-flag me-1"></i> 6. Complaint Reports
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-noshow">
+              <i class="bi bi-person-x me-1"></i> 7. No-Show Reports
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold small" data-bs-toggle="pill" data-bs-target="#tab-reliability">
+              <i class="bi bi-speedometer2 me-1"></i> 8. Reliability Reports
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="reportTabsContent">
+          <!-- 1. Booking Reports -->
+          <div class="tab-pane fade show active" id="tab-bookings">
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <div class="fc-card p-4">
+                  <h5 class="fw-bold mb-3">Booking Inflow Trend (Vijayawada Urban)</h5>
+                  <div id="reportChartBookings" style="min-height: 240px;"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="fc-card p-4">
+                  <h6 class="fw-bold mb-3">Booking Key Metrics</h6>
+                  <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span>Total Bookings YTD:</span> <strong class="text-dark">3,434</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span>Conversion to Repair:</span> <strong class="text-success">84.6%</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-2 small">
+                    <span>Deferred at Inspection:</span> <strong class="text-muted">15.4%</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Repair Reports -->
+          <div class="tab-pane fade" id="tab-repairs">
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <div class="fc-card p-4">
+                  <h5 class="fw-bold mb-3">Repairs Completed by Appliance Category</h5>
+                  <div id="reportChartRepairs" style="min-height: 240px;"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="fc-card p-4">
+                  <h6 class="fw-bold mb-3">Warranty Retention</h6>
+                  <p class="small text-secondary mb-3">
+                    Only <strong>1.8% of repairs</strong> triggered a repeat complaint under the 30-day FixConnect warranty window.
+                  </p>
+                  <span class="badge bg-success-subtle text-success p-2 w-100">Quality Benchmark Exceeded</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Technician Performance -->
+          <div class="tab-pane fade" id="tab-techs">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Technician SLA & On-Time Performance Leaders</h5>
+              <div id="reportChartTechs" style="min-height: 240px;"></div>
+            </div>
+          </div>
+
+          <!-- 4. Customer Activity -->
+          <div class="tab-pane fade" id="tab-cust">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Customer Growth & Repeat Order Frequencies</h5>
+              <p class="small text-secondary">Repeat booking rate: <strong>38.2% of households</strong> in Benz Circle and Governorpet have booked 2+ appliance repairs on FixConnect.</p>
+            </div>
+          </div>
+
+          <!-- 5. Payment Reports -->
+          <div class="tab-pane fade" id="tab-payments">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Gross Revenue & Inspection Fee Breakdown</h5>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="p-3 bg-light rounded text-center">
+                    <span class="text-muted small">Total Volume</span>
+                    <h4 class="fw-bold text-dark mt-1">₹4,82,500</h4>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="p-3 bg-light rounded text-center">
+                    <span class="text-muted small">Inspection Fees Collected</span>
+                    <h4 class="fw-bold text-primary mt-1">₹68,456</h4>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="p-3 bg-light rounded text-center">
+                    <span class="text-muted small">Parts & Labor Volume</span>
+                    <h4 class="fw-bold text-success mt-1">₹4,14,044</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Complaint Reports -->
+          <div class="tab-pane fade" id="tab-complaints">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Dispute Category Breakdown</h5>
+              <p class="small text-muted mb-0">Total Grievances Filed: 3 • Average Resolution Time: 1.8 Hours.</p>
+            </div>
+          </div>
+
+          <!-- 7. No-Show Reports -->
+          <div class="tab-pane fade" id="tab-noshow">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">No-Show Infraction Rate</h5>
+              <div class="alert alert-success py-2 small">
+                <i class="bi bi-shield-check me-1"></i> Platform No-Show Rate is strictly <strong>0.06%</strong> across all dispatches in Vijayawada.
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Reliability Reports -->
+          <div class="tab-pane fade" id="tab-reliability">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Platform Reliability Index</h5>
+              <p class="small text-secondary">
+                94% of Vijayawada technicians hold an active score of 85+. Only 2 technicians currently require operational warnings.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/mockCharts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Render Charts
+      if (window.FCMockCharts) {
+        FCMockCharts.renderAreaChart('reportChartBookings', 
+          [140, 260, 390, 520, 590, 710, 830], 
+          ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug']
+        );
+
+        FCMockCharts.renderBarChart('reportChartRepairs', [
+          { label: 'Washing Mach.', value: 1420, color: '#2563eb' },
+          { label: 'Fridge', value: 890, color: '#0d9488' },
+          { label: 'Laptop/PC', value: 610, color: '#f59e0b' },
+          { label: 'Television', value: 490, color: '#8b5cf6' }
+        ]);
+
+        FCMockCharts.renderBarChart('reportChartTechs', [
+          { label: 'Priya S.', value: 98, color: '#10b981' },
+          { label: 'Ravi K.', value: 94, color: '#2563eb' },
+          { label: 'Rajesh V.', value: 93, color: '#0d9488' },
+          { label: 'Suresh B.', value: 91, color: '#f59e0b' },
+          { label: 'Imran K.', value: 89, color: '#64748b' }
+        ]);
+      }
+    });
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

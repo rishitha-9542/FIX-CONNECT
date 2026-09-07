@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Booking Tracking - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link active"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Support</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> Complaints</a></li>
+        <li class="fc-sidebar-item"><a href="failure-handling.html" class="fc-sidebar-link"><i class="bi bi-shield-slash"></i> Failure & No-Show</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Live Tracking</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right d-flex align-items-center gap-2">
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+          <a href="failure-handling.html" class="fc-btn fc-btn-outline fc-btn-sm text-danger border-danger-subtle">
+            <i class="bi bi-exclamation-triangle"></i> Technician Late / No-Show?
+          </a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <!-- Live Status Banner -->
+        <div class="fc-card mb-4 p-4 shadow-sm" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-primary fs-7" id="tbStatusBadge">ESTIMATE GIVEN</span>
+                <span class="text-muted small">Reference: <strong class="font-monospace text-dark" id="tbBookingId">BK-8021</strong></span>
+              </div>
+              <h3 class="fw-bold text-dark mb-1" id="tbStatusTitle">Estimate Given - Waiting for Approval</h3>
+              <p class="text-secondary small mb-0" id="tbDeviceSummary">
+                Samsung Front Load 7.5kg Inverter • Scheduled: Today 02:00 PM - 04:00 PM
+              </p>
+            </div>
+
+            <!-- Quick Action Links -->
+            <div class="d-flex flex-wrap gap-2">
+              <a href="estimates.html" id="tbEstimateBtn" class="fc-btn fc-btn-primary fc-btn-sm">
+                <i class="bi bi-receipt"></i> Review Estimate (₹9,000)
+              </a>
+              <a href="inspections.html" class="fc-btn fc-btn-outline fc-btn-sm">
+                <i class="bi bi-file-text"></i> Inspection Notes
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10-Stage Visual Timeline Stepper (Requirement 10) -->
+        <div class="fc-card p-4 p-md-5 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split-fill text-primary me-2"></i>Service Progress Timeline</h5>
+            <span class="text-muted small">Real-Time Progression</span>
+          </div>
+
+          <div class="fc-tracking-stepper position-relative" id="timelineStepper">
+            <!-- Progress Line Fill -->
+            <div class="fc-stepper-progress-bar">
+              <div class="fc-stepper-progress-fill" id="stepperProgressFill" style="width: 55%;"></div>
+            </div>
+
+            <!-- 10 Stages -->
+            <div class="fc-step-item completed" id="step-booked">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">Booked</div>
+            </div>
+
+            <div class="fc-step-item completed" id="step-accepted">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">Accepted</div>
+            </div>
+
+            <div class="fc-step-item completed" id="step-ontheway">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">On the Way</div>
+            </div>
+
+            <div class="fc-step-item completed" id="step-arrived">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">Arrived</div>
+            </div>
+
+            <div class="fc-step-item completed" id="step-inspection">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">Inspection</div>
+            </div>
+
+            <div class="fc-step-item completed" id="step-estimate_given">
+              <div class="fc-step-circle"><i class="bi bi-check-lg"></i></div>
+              <div class="fc-step-label">Estimate Given</div>
+            </div>
+
+            <div class="fc-step-item active" id="step-approval">
+              <div class="fc-step-circle"><i class="bi bi-hourglass-split"></i></div>
+              <div class="fc-step-label">Waiting Approval</div>
+            </div>
+
+            <div class="fc-step-item" id="step-repair_approved">
+              <div class="fc-step-circle">8</div>
+              <div class="fc-step-label">Repair Approved</div>
+            </div>
+
+            <div class="fc-step-item" id="step-in_progress">
+              <div class="fc-step-circle">9</div>
+              <div class="fc-step-label">In Progress</div>
+            </div>
+
+            <div class="fc-step-item" id="step-completed">
+              <div class="fc-step-circle">10</div>
+              <div class="fc-step-label">Completed</div>
+            </div>
+          </div>
+
+          <!-- Phase 1 Timeline Stage Simulator Controller (for Testing & Demonstration) -->
+          <div class="mt-4 pt-3 border-top bg-light p-3 rounded-3">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="small fw-bold text-muted">
+                <i class="bi bi-sliders text-primary me-1"></i> Phase 1 Interactive Stage Simulator (Test Status Changes):
+              </div>
+              <div class="d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1" onclick="simulateStage('accepted')">Accepted</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1" onclick="simulateStage('ontheway')">On Way</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1" onclick="simulateStage('arrived')">Arrived</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1" onclick="simulateStage('inspection')">Inspection</button>
+                <button type="button" class="btn btn-outline-primary btn-sm py-1 fw-bold" onclick="simulateStage('estimate_given')">Estimate Given</button>
+                <button type="button" class="btn btn-outline-success btn-sm py-1 fw-bold" onclick="simulateStage('repair_approved')">Approved</button>
+                <button type="button" class="btn btn-outline-info btn-sm py-1" onclick="simulateStage('in_progress')">In Progress</button>
+                <button type="button" class="btn btn-outline-success btn-sm py-1 fw-bold" onclick="simulateStage('completed')">Completed</button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-1" onclick="simulateStage('deferred')">Deferred</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Assigned Technician Card & Contact Simulation -->
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-person-check-fill text-primary me-2"></i>Assigned Specialist</h5>
+              
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" id="techAv" style="width: 64px; height: 64px; object-fit: cover; border: 2px solid #2563eb;" />
+                <div>
+                  <h5 class="fw-bold text-dark mb-0" id="techN">Ravi Kumar</h5>
+                  <div class="text-secondary small">Washing Machine Specialist • 8 Yrs Exp</div>
+                  <div class="d-flex align-items-center gap-2 small text-muted mt-1">
+                    <span class="text-warning fw-bold">★ 4.8</span>
+                    <span>•</span>
+                    <span class="badge bg-primary-subtle text-primary">Reliability: 92/100</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 bg-light rounded mb-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Direct Contact:</span>
+                  <strong class="text-dark" id="techPh">+91 98490 55667</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Base Hub:</span>
+                  <span>Governorpet (2.3 km away)</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Doorstep Inspection:</span>
+                  <strong class="text-primary">₹199 Fixed</strong>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="fc-btn fc-btn-primary flex-grow-1 fc-btn-sm" onclick="FCUtils.showToast('Calling technician Ravi Kumar: +91 98490 55667', 'info')">
+                  <i class="bi bi-telephone-fill"></i> Call Technician
+                </button>
+                <button type="button" class="fc-btn fc-btn-outline flex-grow-1 fc-btn-sm" onclick="FCUtils.showToast('Messaging Ravi Kumar via FixConnect chat...', 'info')">
+                  <i class="bi bi-chat-dots-fill"></i> Message
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspection & Estimate Summary Box -->
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-receipt-cutoff text-success me-2"></i>Diagnosis & Estimate Snapshot</h5>
+
+              <div class="p-3 border rounded bg-white mb-3">
+                <div class="d-flex justify-content-between text-muted small mb-1">
+                  <span>Diagnosed Fault:</span>
+                  <span class="badge bg-warning-subtle text-dark">Inlet Solenoid Coil Burned</span>
+                </div>
+                <div class="fw-bold text-dark small mb-2">Water Inlet Solenoid Valve Replacement</div>
+                
+                <div class="d-flex justify-content-between py-1 border-top small">
+                  <span class="text-muted">Parts Cost:</span>
+                  <strong class="text-dark">₹6,000</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-top small">
+                  <span class="text-muted">Labor Charges:</span>
+                  <strong class="text-dark">₹3,000</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-top small">
+                  <span class="text-muted">Doorstep Inspection Fee:</span>
+                  <strong class="text-primary">₹199</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-top total text-primary fs-6 fw-bold">
+                  <span>Total Repair Estimate:</span>
+                  <span>₹9,000</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <a href="estimates.html" class="fc-btn fc-btn-primary flex-grow-1 fc-btn-sm">
+                  <i class="bi bi-check2-circle"></i> Approve Repair / Repair Later
+                </a>
+                <a href="failure-handling.html" class="fc-btn fc-btn-outline flex-grow-1 fc-btn-sm text-danger">
+                  <i class="bi bi-flag-fill"></i> Report Issue
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let currentBooking = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const bookingId = urlParams.get('id') || 'BK-8021';
+
+      currentBooking = (window.appState ? window.appState.getBooking(bookingId) : null) ||
+                       (window.FC_MOCK_DATA.bookings.find(b => b.id === bookingId)) ||
+                       window.FC_MOCK_DATA.bookings[0];
+
+      renderBookingDetails(currentBooking);
+    });
+
+    function renderBookingDetails(b) {
+      document.getElementById('tbBookingId').textContent = b.id;
+      document.getElementById('tbStatusTitle').textContent = b.statusText || b.status;
+      document.getElementById('tbStatusBadge').textContent = (b.status || '').toUpperCase().replace('_', ' ');
+      document.getElementById('tbDeviceSummary').textContent = `${b.category} • ${b.problem} • Scheduled: ${b.bookingDate} (${b.timeSlot})`;
+
+      // Technician
+      document.getElementById('techN').textContent = b.technicianName;
+      document.getElementById('techAv').src = b.technicianAvatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150';
+      document.getElementById('techPh').textContent = b.technicianPhone || '+91 98490 55667';
+
+      updateStepperUI(b.status);
+    }
+
+    function updateStepperUI(status) {
+      const stages = ['booked', 'accepted', 'ontheway', 'arrived', 'inspection', 'estimate_given', 'approval', 'repair_approved', 'in_progress', 'completed'];
+      let targetIdx = stages.indexOf(status === 'deferred' ? 'completed' : status);
+      if (targetIdx === -1) targetIdx = 5; // default to estimate_given
+
+      stages.forEach((st, idx) => {
+        const el = document.getElementById('step-' + st);
+        if (!el) return;
+        el.classList.remove('completed', 'active');
+
+        if (idx < targetIdx) {
+          el.classList.add('completed');
+          el.querySelector('.fc-step-circle').innerHTML = '<i class="bi bi-check-lg"></i>';
+        } else if (idx === targetIdx) {
+          el.classList.add('active');
+          el.querySelector('.fc-step-circle').innerHTML = '<i class="bi bi-arrow-repeat"></i>';
+        } else {
+          el.querySelector('.fc-step-circle').innerHTML = (idx + 1);
+        }
+      });
+
+      // Update progress line percentage
+      const progressPercent = (targetIdx / (stages.length - 1)) * 100;
+      document.getElementById('stepperProgressFill').style.width = `${progressPercent}%`;
+    }
+
+    function simulateStage(newStage) {
+      if (window.appState && currentBooking) {
+        window.appState.updateBookingStatus(currentBooking.id, newStage);
+        currentBooking = window.appState.getBooking(currentBooking.id);
+        renderBookingDetails(currentBooking);
+        FCUtils.showToast(`Booking stage advanced to: ${newStage.toUpperCase().replace('_', ' ')}`, 'success');
+      }
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>

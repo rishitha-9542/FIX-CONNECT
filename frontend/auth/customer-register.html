@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Registration - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+  <!-- Header -->
+  <header class="py-3 bg-white border-bottom">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="../../index.html" class="fc-brand-logo">
+        <div class="fc-brand-icon">
+          <i class="bi bi-tools"></i>
+        </div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+          <i class="bi bi-translate text-primary"></i>
+          <span class="d-none d-sm-inline fw-semibold">Language</span>
+        </button>
+        <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2">
+          <i class="bi bi-shield-check me-1"></i> Fast 2-Minute Sign Up
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Registration Main Content -->
+  <main class="flex-grow-1 py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="fc-card shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+              <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                <i class="bi bi-person-plus-fill"></i>
+              </div>
+              <h3 class="fw-bold mb-1">Create Your Customer Account</h3>
+              <p class="text-muted small">Access zero booking fee doorstep technicians across Vijayawada & AP.</p>
+            </div>
+
+            <form id="customerRegForm" onsubmit="handleRegistration(event)" novalidate>
+              <!-- Personal Details -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                <i class="bi bi-person-badge me-1"></i> Personal Information
+              </h6>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regName">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regName" placeholder="e.g. Rishi / Ravi Kumar / Anjali" required>
+                    <div class="fc-error-msg" id="err-regName">Please enter your full name.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regEmail">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control fc-input" id="regEmail" placeholder="name@example.com" required>
+                    <div class="fc-error-msg" id="err-regEmail">Please enter a valid email address.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regPhone">Phone Number <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light text-muted">+91</span>
+                      <input type="tel" class="form-control fc-input" id="regPhone" placeholder="98480 22334" maxlength="10" required>
+                    </div>
+                    <div class="fc-error-msg" id="err-regPhone">Enter a valid 10-digit mobile number.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regPassword">Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control fc-input" id="regPassword" placeholder="Minimum 6 characters" required minlength="6">
+                    <div class="fc-error-msg" id="err-regPassword">Password must be at least 6 characters.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regConfirmPassword">Confirm Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control fc-input" id="regConfirmPassword" placeholder="Re-enter password" required>
+                    <div class="fc-error-msg" id="err-regConfirmPassword">Passwords do not match.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Address & Location Details (As requested by User Specification) -->
+              <h6 class="text-uppercase fw-bold text-primary mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                <i class="bi bi-geo-alt-fill me-1"></i> Service Address & Location Details
+              </h6>
+
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regAddress">Door / Flat / House Address <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regAddress" placeholder="Flat 402, Sri Krishna Heights, Near Sweet Magic" required>
+                    <div class="fc-error-msg" id="err-regAddress">Please provide your complete street/flat address.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regArea">Area / Locality <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regArea" placeholder="e.g. Benz Circle" required>
+                    <div class="fc-error-msg" id="err-regArea">Specify your area.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regCity">City <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regCity" value="Vijayawada" required>
+                    <div class="fc-error-msg" id="err-regCity">City is required.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regDistrict">District <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regDistrict" value="Krishna" required>
+                    <div class="fc-error-msg" id="err-regDistrict">District is required.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regState">State <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regState" value="Andhra Pradesh" required>
+                    <div class="fc-error-msg" id="err-regState">State is required.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="fc-form-group">
+                    <label class="fc-label" for="regPincode">Pincode <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="regPincode" placeholder="520010" maxlength="6" required>
+                    <div class="fc-error-msg" id="err-regPincode">Enter 6-digit postal pincode.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Agreement -->
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="regTerms" required checked>
+                <label class="form-check-label small text-secondary" for="regTerms">
+                  I agree to the FixConnect <a href="#">Terms of Service</a>, <a href="#">Fair Diagnosis Policy</a> and acknowledge the standard ₹199 doorstep inspection fee rule.
+                </label>
+                <div class="fc-error-msg" id="err-regTerms">You must accept the terms to continue.</div>
+              </div>
+
+              <div class="d-flex gap-3">
+                <button type="submit" class="fc-btn fc-btn-primary flex-grow-1 py-2">
+                  <i class="bi bi-check2-circle"></i> Create Customer Account
+                </button>
+                <button type="button" class="fc-btn fc-btn-outline" onclick="fillQuickSample()">
+                  Fill Sample
+                </button>
+              </div>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+              <span class="text-muted small">Already have an account?</span>
+              <a href="customer-login.html" class="fw-bold text-primary ms-1 small">Sign In here</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Success Confirmation Modal -->
+  <div class="fc-modal-backdrop" id="regSuccessModal">
+    <div class="fc-modal-container p-4 text-center">
+      <div class="rounded-circle bg-success-subtle text-success mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; font-size: 2rem;">
+        <i class="bi bi-check-lg"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Account Created Successfully!</h4>
+      <p class="text-secondary small mb-4">
+        Welcome to FixConnect, <span id="modalCustName" class="fw-bold text-dark">...</span>! Your account has been registered for Vijayawada service coverage with ₹0 booking fee access.
+      </p>
+      <button type="button" class="fc-btn fc-btn-primary w-100" onclick="window.location.href='../customer/dashboard.html'">
+        Go to Customer Dashboard &rarr;
+      </button>
+    </div>
+  </div>
+
+  <footer class="py-3 text-center text-muted small bg-white border-top">
+    FixConnect Registration • Secure Client-Side Storage Validation
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    function fillQuickSample() {
+      document.getElementById('regName').value = 'Rishi';
+      document.getElementById('regEmail').value = 'rishi@example.com';
+      document.getElementById('regPhone').value = '9848022334';
+      document.getElementById('regPassword').value = 'secret123';
+      document.getElementById('regConfirmPassword').value = 'secret123';
+      document.getElementById('regAddress').value = 'Flat 402, Sri Krishna Heights, Benz Circle';
+      document.getElementById('regArea').value = 'Benz Circle';
+      document.getElementById('regCity').value = 'Vijayawada';
+      document.getElementById('regDistrict').value = 'Krishna';
+      document.getElementById('regState').value = 'Andhra Pradesh';
+      document.getElementById('regPincode').value = '520010';
+      FCUtils.showToast('Sample registration data filled (Rishi)', 'info');
+    }
+
+    async function handleRegistration(e) {
+      e.preventDefault();
+      
+      // Reset errors
+      document.querySelectorAll('.fc-error-msg').forEach(el => el.classList.remove('visible'));
+      document.querySelectorAll('.fc-input').forEach(el => el.classList.remove('fc-input-error'));
+
+      let isValid = true;
+
+      const fields = ['regName', 'regEmail', 'regPhone', 'regPassword', 'regConfirmPassword', 'regAddress', 'regArea', 'regCity', 'regDistrict', 'regState', 'regPincode'];
+      
+      fields.forEach(id => {
+        const input = document.getElementById(id);
+        if (!input.value.trim()) {
+          input.classList.add('fc-input-error');
+          const err = document.getElementById('err-' + id);
+          if (err) err.classList.add('visible');
+          isValid = false;
+        }
+      });
+
+      const pwd = document.getElementById('regPassword').value;
+      const confirmPwd = document.getElementById('regConfirmPassword').value;
+      if (pwd && confirmPwd && pwd !== confirmPwd) {
+        document.getElementById('regConfirmPassword').classList.add('fc-input-error');
+        const err = document.getElementById('err-regConfirmPassword');
+        if (err) err.classList.add('visible');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        FCUtils.showToast('Please correct the highlighted fields', 'danger');
+        return;
+      }
+
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const address = document.getElementById('regAddress').value.trim();
+      const area = document.getElementById('regArea').value.trim();
+      const city = document.getElementById('regCity').value.trim() || 'Vijayawada';
+      const pincode = document.getElementById('regPincode').value.trim() || '520010';
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+      }
+
+      try {
+        const payload = {
+          name,
+          email,
+          password: pwd,
+          phone,
+          address,
+          area,
+          city,
+          pincode
+        };
+
+        const res = await FixConnectApi.auth.registerCustomer(payload);
+        const registeredName = res.data?.customer?.name || name;
+        document.getElementById('modalCustName').textContent = registeredName;
+
+        // Sync with appState for backwards compatibility
+        if (window.appState) {
+          const state = window.appState.getState();
+          state.currentUser.customer.name = registeredName;
+          state.currentUser.customer.email = email;
+          state.currentUser.customer.phone = '+91 ' + phone;
+          state.currentUser.customer.address = address;
+          state.currentUser.customer.area = area;
+          state.currentUser.customer.pincode = pincode;
+          window.appState.saveState(state);
+        }
+
+        FCUtils.openModal('regSuccessModal');
+      } catch (err) {
+        FCUtils.showToast(err.message || 'Registration failed. Please try again.', 'danger');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Create Customer Account';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

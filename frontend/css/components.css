@@ -1,0 +1,837 @@
+/* ==========================================================================
+   FIXCONNECT - Modern Electronics Repair Platform
+   Component Stylesheet (components.css)
+   ========================================================================== */
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--fc-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--fc-transition-fast);
+  text-decoration: none;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.fc-btn:focus-visible {
+  outline: 2px solid var(--fc-primary);
+  outline-offset: 2px;
+}
+
+.fc-btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.825rem;
+  border-radius: var(--fc-radius-sm);
+}
+
+.fc-btn-lg {
+  padding: 0.85rem 1.85rem;
+  font-size: 1.05rem;
+  border-radius: var(--fc-radius-lg);
+}
+
+.fc-btn-primary {
+  background-color: var(--fc-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.fc-btn-primary:hover {
+  background-color: var(--fc-primary-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.fc-btn-secondary {
+  background-color: var(--fc-secondary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.fc-btn-secondary:hover {
+  background-color: var(--fc-secondary-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+}
+
+.fc-btn-outline {
+  background-color: transparent;
+  border-color: var(--fc-border);
+  color: var(--fc-text-primary);
+}
+
+.fc-btn-outline:hover {
+  background-color: var(--fc-bg-body);
+  border-color: var(--fc-border-hover);
+  color: var(--fc-primary);
+}
+
+.fc-btn-outline-primary {
+  background-color: transparent;
+  border-color: var(--fc-primary);
+  color: var(--fc-primary);
+}
+
+.fc-btn-outline-primary:hover {
+  background-color: var(--fc-primary-subtle);
+  color: var(--fc-primary-hover);
+}
+
+.fc-btn-danger {
+  background-color: var(--fc-danger);
+  color: #ffffff;
+}
+
+.fc-btn-danger:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.fc-btn-success {
+  background-color: var(--fc-success);
+  color: #ffffff;
+}
+
+.fc-btn-success:hover {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+.fc-btn-light {
+  background-color: var(--fc-primary-subtle);
+  color: var(--fc-primary);
+}
+
+.fc-btn-light:hover {
+  background-color: #dbeafe;
+  color: var(--fc-primary-hover);
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+.fc-card {
+  background-color: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-lg);
+  box-shadow: var(--fc-shadow-sm);
+  padding: 1.5rem;
+  transition: transform var(--fc-transition-normal), box-shadow var(--fc-transition-normal), border-color var(--fc-transition-normal);
+  position: relative;
+}
+
+.fc-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--fc-shadow-lg);
+  border-color: #cbd5e1;
+}
+
+.fc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.fc-card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Category Card */
+.fc-category-card {
+  text-align: center;
+  padding: 1.75rem 1.25rem;
+  border-radius: var(--fc-radius-lg);
+  border: 1px solid var(--fc-border);
+  background: #ffffff;
+  transition: all var(--fc-transition-normal);
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc-category-card:hover, .fc-category-card.selected {
+  border-color: var(--fc-primary);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+  transform: translateY(-4px);
+  background: var(--fc-primary-subtle);
+}
+
+.fc-category-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--fc-primary-subtle);
+  color: var(--fc-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+  transition: all var(--fc-transition-fast);
+}
+
+.fc-category-card:hover .fc-category-icon,
+.fc-category-card.selected .fc-category-icon {
+  background: var(--fc-primary);
+  color: #ffffff;
+}
+
+.fc-category-name {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.fc-category-count {
+  font-size: 0.825rem;
+  color: var(--fc-text-muted);
+}
+
+/* Technician Card */
+.fc-tech-card {
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-lg);
+  background: #ffffff;
+  padding: 1.5rem;
+  transition: all var(--fc-transition-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fc-tech-card:hover {
+  border-color: var(--fc-primary);
+  box-shadow: var(--fc-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.fc-tech-header {
+  display: flex;
+  gap: 1.15rem;
+  align-items: flex-start;
+}
+
+.fc-tech-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--fc-radius-md);
+  object-fit: cover;
+  border: 2px solid var(--fc-primary-light);
+  flex-shrink: 0;
+}
+
+.fc-tech-info {
+  flex: 1;
+}
+
+.fc-tech-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fc-tech-specialty {
+  font-size: 0.875rem;
+  color: var(--fc-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.fc-badge-verified {
+  color: var(--fc-primary);
+  font-size: 1rem;
+}
+
+.fc-tech-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  background-color: var(--fc-bg-body);
+  border-radius: var(--fc-radius-md);
+  padding: 0.75rem;
+  text-align: center;
+}
+
+@media (max-width: 575px) {
+  .fc-tech-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.fc-metric-val {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fc-dark);
+}
+
+.fc-metric-lbl {
+  font-size: 0.725rem;
+  color: var(--fc-text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Status Badges
+   ========================================================================== */
+.fc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--fc-radius-full);
+  font-size: 0.775rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.fc-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Status variants */
+.fc-badge-booked { background: #e0f2fe; color: #0369a1; }
+.fc-badge-booked .fc-badge-dot { background: #0284c7; }
+
+.fc-badge-accepted { background: #e0e7ff; color: #4338ca; }
+.fc-badge-accepted .fc-badge-dot { background: #4f46e5; }
+
+.fc-badge-ontheway { background: #fef3c7; color: #b45309; }
+.fc-badge-ontheway .fc-badge-dot { background: #f59e0b; }
+
+.fc-badge-arrived { background: #ffedd5; color: #c2410c; }
+.fc-badge-arrived .fc-badge-dot { background: #ea580c; }
+
+.fc-badge-inspection { background: #ede9fe; color: #6d28d9; }
+.fc-badge-inspection .fc-badge-dot { background: #7c3aed; }
+
+.fc-badge-estimate { background: #fdf4ff; color: #a21caf; }
+.fc-badge-estimate .fc-badge-dot { background: #c026d3; }
+
+.fc-badge-repairing { background: #dbeafe; color: #1d4ed8; }
+.fc-badge-repairing .fc-badge-dot { background: #2563eb; }
+
+.fc-badge-completed { background: #d1fae5; color: #065f46; }
+.fc-badge-completed .fc-badge-dot { background: #10b981; }
+
+.fc-badge-deferred { background: #f1f5f9; color: #475569; }
+.fc-badge-deferred .fc-badge-dot { background: #64748b; }
+
+.fc-badge-cancelled { background: #fee2e2; color: #b91c1c; }
+.fc-badge-cancelled .fc-badge-dot { background: #ef4444; }
+
+.fc-badge-active { background: #d1fae5; color: #065f46; }
+.fc-badge-pending { background: #fef3c7; color: #b45309; }
+.fc-badge-suspended { background: #fee2e2; color: #991b1b; }
+
+/* ==========================================================================
+   10-Stage Booking Tracking Stepper / Timeline
+   ========================================================================== */
+.fc-tracking-stepper {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 2.5rem 0;
+}
+
+@media (max-width: 991px) {
+  .fc-tracking-stepper {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+.fc-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  flex: 1;
+  z-index: 2;
+}
+
+@media (max-width: 991px) {
+  .fc-step-item {
+    flex-direction: row;
+    text-align: left;
+    gap: 1rem;
+  }
+}
+
+.fc-step-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--fc-border);
+  color: var(--fc-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.65rem;
+  transition: all var(--fc-transition-normal);
+}
+
+.fc-step-item.completed .fc-step-circle {
+  background-color: var(--fc-success);
+  border-color: var(--fc-success);
+  color: #ffffff;
+}
+
+.fc-step-item.active .fc-step-circle {
+  background-color: var(--fc-primary);
+  border-color: var(--fc-primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.2);
+}
+
+.fc-step-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fc-text-secondary);
+  max-width: 90px;
+}
+
+.fc-step-item.completed .fc-step-label,
+.fc-step-item.active .fc-step-label {
+  color: var(--fc-dark);
+  font-weight: 700;
+}
+
+.fc-stepper-progress-bar {
+  position: absolute;
+  top: 21px;
+  left: 5%;
+  width: 90%;
+  height: 3px;
+  background-color: var(--fc-border);
+  z-index: 1;
+}
+
+@media (max-width: 991px) {
+  .fc-stepper-progress-bar {
+    display: none;
+  }
+}
+
+.fc-stepper-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--fc-success), var(--fc-primary));
+  transition: width var(--fc-transition-slow);
+}
+
+/* ==========================================================================
+   Reliability Score Indicator
+   ========================================================================== */
+.fc-reliability-ring {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--fc-primary) calc(var(--score, 90) * 1%), var(--fc-border) 0);
+  padding: 6px;
+  position: relative;
+}
+
+.fc-reliability-ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc-reliability-score {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--fc-dark);
+  line-height: 1;
+}
+
+.fc-reliability-label {
+  font-size: 0.65rem;
+  color: var(--fc-text-muted);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Forms & Controls
+   ========================================================================== */
+.fc-form-group {
+  margin-bottom: 1.25rem;
+}
+
+.fc-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.4rem;
+  color: var(--fc-dark);
+}
+
+.fc-input, .fc-select, .fc-textarea {
+  width: 100%;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.95rem;
+  border-radius: var(--fc-radius-md);
+  border: 1px solid var(--fc-border);
+  background-color: #ffffff;
+  color: var(--fc-text-primary);
+  transition: all var(--fc-transition-fast);
+  outline: none;
+}
+
+.fc-input:focus, .fc-select:focus, .fc-textarea:focus {
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.fc-input-error {
+  border-color: var(--fc-danger) !important;
+}
+
+.fc-error-msg {
+  color: var(--fc-danger);
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  display: none;
+}
+
+.fc-input-error + .fc-error-msg,
+.fc-error-msg.visible {
+  display: block;
+}
+
+/* Media Dropzone */
+.fc-dropzone {
+  border: 2px dashed var(--fc-border);
+  border-radius: var(--fc-radius-lg);
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background-color: var(--fc-bg-body);
+  cursor: pointer;
+  transition: all var(--fc-transition-fast);
+}
+
+.fc-dropzone:hover {
+  border-color: var(--fc-primary);
+  background-color: var(--fc-primary-subtle);
+}
+
+.fc-dropzone-icon {
+  font-size: 2.5rem;
+  color: var(--fc-primary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   Estimate Card & Invoice Breakdown
+   ========================================================================== */
+.fc-estimate-box {
+  border: 2px solid var(--fc-primary-light);
+  border-radius: var(--fc-radius-lg);
+  background: #ffffff;
+  padding: 1.75rem;
+  box-shadow: var(--fc-shadow-md);
+}
+
+.fc-estimate-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--fc-border);
+  font-size: 0.95rem;
+}
+
+.fc-estimate-line.total {
+  border-bottom: none;
+  border-top: 2px solid var(--fc-dark);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--fc-primary);
+}
+
+/* ==========================================================================
+   Custom Modals & Toast System
+   ========================================================================== */
+.fc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--fc-transition-normal);
+}
+
+.fc-modal-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fc-modal-container {
+  background-color: #ffffff;
+  border-radius: var(--fc-radius-xl);
+  box-shadow: var(--fc-shadow-xl);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.95);
+  transition: transform var(--fc-transition-normal);
+}
+
+.fc-modal-backdrop.show .fc-modal-container {
+  transform: scale(1);
+}
+
+.fc-toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fc-toast {
+  background: #ffffff;
+  border-radius: var(--fc-radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--fc-shadow-xl);
+  border-left: 4px solid var(--fc-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 300px;
+  animation: slideIn 0.3s ease forwards;
+}
+
+.fc-toast-success { border-left-color: var(--fc-success); }
+.fc-toast-warning { border-left-color: var(--fc-warning); }
+.fc-toast-danger  { border-left-color: var(--fc-danger); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   Star Rating Display
+   ========================================================================== */
+.fc-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--fc-accent);
+  font-size: 0.95rem;
+}
+
+.fc-stars-interactive .bi-star-fill,
+.fc-stars-interactive .bi-star {
+  cursor: pointer;
+  font-size: 1.4rem;
+  transition: transform 0.1s ease;
+}
+
+.fc-stars-interactive .bi-star:hover,
+.fc-stars-interactive .bi-star-fill:hover {
+  transform: scale(1.15);
+}
+
+/* ==========================================================================
+   Mobile App Bottom Navigation Bar (.fc-bottom-nav)
+   Transforms FixConnect into a genuine mobile app experience
+   ========================================================================== */
+.fc-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: #ffffff;
+  border-top: 1px solid var(--fc-border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  z-index: 1040;
+  padding: 0 0.5rem;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.fc-bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  color: var(--fc-text-secondary);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: all var(--fc-transition-fast);
+  padding: 4px 0;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fc-bottom-nav-item i {
+  font-size: 1.35rem;
+  line-height: 1;
+  margin-bottom: 3px;
+  transition: transform 0.15s ease;
+}
+
+.fc-bottom-nav-item:active i {
+  transform: scale(0.9);
+}
+
+.fc-bottom-nav-item.active {
+  color: var(--fc-primary);
+}
+
+.fc-bottom-nav-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background-color: var(--fc-primary);
+  border-radius: 0 0 3px 3px;
+}
+
+.fc-bottom-nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 16px);
+  background-color: var(--fc-danger);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+  line-height: 1.2;
+}
+
+/* Mobile App Viewport Adjustments */
+@media (max-width: 768px) {
+  .fc-bottom-nav {
+    display: flex;
+  }
+
+  body {
+    padding-bottom: 70px !important;
+  }
+
+  .fc-sidebar {
+    display: none !important;
+  }
+
+  .fc-main-content {
+    margin-left: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Mobile Language First Screen Modal Styling
+   ========================================================================== */
+.fc-lang-first-screen-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.fc-lang-card-option {
+  border: 2px solid var(--fc-border);
+  border-radius: 1rem;
+  padding: 1.25rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  user-select: none;
+}
+
+.fc-lang-card-option:hover {
+  border-color: var(--fc-primary-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+}
+
+.fc-lang-card-option.selected {
+  border-color: var(--fc-primary);
+  background: #eff6ff;
+}
+
+.fc-lang-card-option .fc-lang-flag {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.fc-lang-card-option .fc-lang-check {
+  margin-left: auto;
+  font-size: 1.25rem;
+  color: var(--fc-primary);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.fc-lang-card-option.selected .fc-lang-check {
+  opacity: 1;
+}
+

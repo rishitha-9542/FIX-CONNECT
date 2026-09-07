@@ -1,0 +1,247 @@
+/* ==========================================================================
+   FIXCONNECT - Interactive Mock Map Stylesheet
+   (mock-map.css) - Completely standalone, ZERO Google Maps API
+   ========================================================================== */
+
+.fc-map-wrapper {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background-color: #e5eef4;
+  border-radius: var(--fc-radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--fc-border);
+  box-shadow: var(--fc-shadow-md);
+}
+
+.fc-map-canvas-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: radial-gradient(#cbd5e1 1px, transparent 1px), #f1f5f9;
+  background-size: 24px 24px;
+}
+
+/* Stylized roads and rivers */
+.fc-map-vector-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Radar Pulse Effect around Customer Location */
+.fc-radar-pulse {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.4);
+  background: rgba(37, 99, 235, 0.08);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: radarWave 2.8s infinite cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.fc-radar-pulse-2 {
+  animation-delay: 1.4s;
+}
+
+@keyframes radarWave {
+  0% {
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+  }
+  100% {
+    width: 320px;
+    height: 320px;
+    opacity: 0;
+  }
+}
+
+/* Map Markers */
+.fc-map-marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  z-index: 10;
+  transition: transform var(--fc-transition-fast), z-index var(--fc-transition-fast);
+}
+
+.fc-map-marker:hover, .fc-map-marker.active {
+  transform: translate(-50%, -108%) scale(1.1);
+  z-index: 20;
+}
+
+/* Customer Marker */
+.fc-marker-customer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fc-marker-customer-pin {
+  width: 38px;
+  height: 38px;
+  background-color: var(--fc-primary);
+  border: 3px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.fc-marker-customer-pin i {
+  transform: rotate(45deg);
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+.fc-marker-customer-badge {
+  background: var(--fc-dark);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--fc-radius-full);
+  margin-top: 4px;
+  white-space: nowrap;
+  box-shadow: var(--fc-shadow-sm);
+}
+
+/* Technician Marker */
+.fc-marker-tech {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fc-marker-tech-bubble {
+  background: #ffffff;
+  border: 2px solid var(--fc-secondary);
+  border-radius: var(--fc-radius-full);
+  padding: 3px 8px 3px 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  transition: all var(--fc-transition-fast);
+}
+
+.fc-marker-tech.active .fc-marker-tech-bubble,
+.fc-marker-tech:hover .fc-marker-tech-bubble {
+  border-color: var(--fc-primary);
+  background: var(--fc-primary-subtle);
+}
+
+.fc-marker-tech-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fc-marker-tech-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--fc-dark);
+  white-space: nowrap;
+}
+
+.fc-marker-tech-rating {
+  font-size: 0.7rem;
+  color: #d97706;
+  font-weight: 700;
+}
+
+.fc-marker-tech-dist {
+  font-size: 0.68rem;
+  color: var(--fc-text-muted);
+}
+
+.fc-marker-pointer {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid var(--fc-secondary);
+  margin-top: -1px;
+}
+
+.fc-marker-tech.active .fc-marker-pointer,
+.fc-marker-tech:hover .fc-marker-pointer {
+  border-top-color: var(--fc-primary);
+}
+
+/* Map Header Floating Overlay */
+.fc-map-overlay-header {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  padding: 10px 16px;
+  border-radius: var(--fc-radius-lg);
+  border: 1px solid var(--fc-border);
+  box-shadow: var(--fc-shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-map-overlay-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fc-map-control-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--fc-radius-md);
+  background: #ffffff;
+  border: 1px solid var(--fc-border);
+  box-shadow: var(--fc-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fc-dark);
+  cursor: pointer;
+  transition: all var(--fc-transition-fast);
+}
+
+.fc-map-control-btn:hover {
+  background: var(--fc-primary-subtle);
+  color: var(--fc-primary);
+}
+
+/* Map Bottom Quick Info Card */
+.fc-map-popup-card {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #ffffff;
+  border-radius: var(--fc-radius-xl);
+  border: 1px solid var(--fc-border);
+  box-shadow: var(--fc-shadow-xl);
+  padding: 14px 20px;
+  width: 90%;
+  max-width: 440px;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translate(-50%, 20px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}

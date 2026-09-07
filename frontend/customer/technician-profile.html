@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Profile - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link active"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-item"><a href="map-view.html" class="fc-sidebar-link"><i class="bi bi-geo-alt"></i> Nearby Map View</a></li>
+        <li class="fc-sidebar-label">Bookings & Repairs</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li><a href="technician-recommendations.html" class="text-muted">Technicians</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active" id="breadcrumbTechName">Profile</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <!-- Profile Header Card -->
+        <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
+          <div class="d-flex flex-column flex-md-row gap-4 align-items-md-center">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" alt="Technician" class="rounded-4" id="techPhoto" style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #2563eb;" />
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fw-bold mb-0 text-dark" id="techName">Ravi Kumar</h2>
+                <span class="badge bg-primary text-white" id="techBadge"><i class="bi bi-patch-check-fill me-1"></i> Verified Pro</span>
+                <span class="badge bg-success-subtle text-success" id="techAvail">Available Today</span>
+              </div>
+              <p class="text-secondary fs-6 mb-2" id="techSpecialty">Washing Machine Specialist • 8 Years Field Experience</p>
+              
+              <div class="d-flex flex-wrap gap-3 small text-muted">
+                <div><i class="bi bi-geo-alt-fill text-danger me-1"></i><span id="techLocation">Governorpet, Vijayawada</span></div>
+                <div>•</div>
+                <div class="fw-bold text-primary"><span id="techDist">2.3</span> km from your location</div>
+                <div>•</div>
+                <div>Doorstep Inspection Fee: <strong class="text-dark">₹199</strong></div>
+              </div>
+            </div>
+
+            <!-- Booking CTA Action -->
+            <div class="d-flex flex-column gap-2 text-md-end flex-shrink-0">
+              <a href="#" id="btnBookNow" class="fc-btn fc-btn-primary fc-btn-lg">
+                <i class="bi bi-calendar2-check"></i> Book Visit (₹0 Fee)
+              </a>
+              <span class="text-muted small text-center">Zero upfront payment required</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reliability Score & Performance Grid (Requirement 8 & 17) -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <!-- Bio & Skills -->
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i>Professional Background & Skills</h5>
+              <p class="text-secondary mb-4" id="techBio">
+                Certified appliance technician with 8+ years specializing in Bosch, IFB, Samsung, and LG front and top-loading washing machines. Quick diagnosis guaranteed.
+              </p>
+
+              <h6 class="fw-bold mb-2">Device Expertise</h6>
+              <div class="d-flex flex-wrap gap-2 mb-4" id="techExpertiseTags">
+                <span class="badge bg-light text-dark border p-2 px-3">Washing Machine (Front Load)</span>
+                <span class="badge bg-light text-dark border p-2 px-3">Washing Machine (Top Load)</span>
+                <span class="badge bg-light text-dark border p-2 px-3">Microwave Oven</span>
+              </div>
+
+              <h6 class="fw-bold mb-2">Certifications & Training</h6>
+              <ul class="list-unstyled mb-0 d-flex flex-column gap-2" id="techCerts">
+                <li class="small text-secondary"><i class="bi bi-award-fill text-warning me-2"></i>National Skill Development Corporation (NSDC) Appliance Engineer</li>
+                <li class="small text-secondary"><i class="bi bi-award-fill text-warning me-2"></i>LG & Samsung Direct Drive Authorized Service Workshop 2022</li>
+              </ul>
+            </div>
+
+            <!-- Service Coverage Areas -->
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-pin-map text-danger me-2"></i>Service Localities in Vijayawada</h5>
+              <div class="d-flex flex-wrap gap-2" id="techAreasList">
+                <span class="badge bg-primary-subtle text-primary p-2 px-3">Governorpet</span>
+                <span class="badge bg-primary-subtle text-primary p-2 px-3">Moghalrajpuram</span>
+                <span class="badge bg-primary-subtle text-primary p-2 px-3">Benz Circle</span>
+                <span class="badge bg-primary-subtle text-primary p-2 px-3">Labbipet</span>
+              </div>
+            </div>
+
+            <!-- Customer Reviews Section -->
+            <div class="fc-card p-4" id="reviewsSection">
+              <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0"><i class="bi bi-chat-left-quote-fill text-primary me-2"></i>Customer Reviews & Ratings</h5>
+                <span class="badge bg-light text-dark border">Verified Doorstep Reviews</span>
+              </div>
+
+              <div class="d-flex flex-column gap-3" id="techReviewsList">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Reliability Scorecard & Metrics -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 mb-4">
+              <div class="text-center mb-3">
+                <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 72px; height: 72px; font-size: 1.8rem; font-weight: 800;">
+                  <span id="scoreVal">92</span>
+                </div>
+                <h6 class="fw-bold text-dark mb-0">Platform Reliability Score</h6>
+                <div class="text-muted small">Out of 100 benchmark points</div>
+              </div>
+
+              <div class="d-flex flex-column gap-3 pt-3 border-top">
+                <div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary">On-Time Arrival Rate</span>
+                    <strong class="text-dark" id="metricOnTime">94%</strong>
+                  </div>
+                  <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-success" id="barOnTime" style="width: 94%;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary">Response Rate</span>
+                    <strong class="text-dark" id="metricResponse">96%</strong>
+                  </div>
+                  <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-primary" id="barResponse" style="width: 96%;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                  <span class="text-secondary">Customer Rating:</span>
+                  <strong class="text-warning">★ <span id="metricRating">4.8</span> / 5.0</strong>
+                </div>
+
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                  <span class="text-secondary">Completed Repairs:</span>
+                  <strong class="text-dark" id="metricCompleted">342 Jobs</strong>
+                </div>
+
+                <div class="d-flex justify-content-between py-2 small">
+                  <span class="text-secondary">No-Shows Recorded:</span>
+                  <strong class="text-success" id="metricNoShows">1 (Low)</strong>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-top text-center">
+                <a href="#reviewsSection" class="fc-btn fc-btn-outline w-100 fc-btn-sm">
+                  <i class="bi bi-star"></i> View All Customer Reviews
+                </a>
+              </div>
+            </div>
+
+            <!-- Booking Fee Guarantee Box -->
+            <div class="fc-card p-4 bg-light border-0">
+              <h6 class="fw-bold mb-2"><i class="bi bi-wallet2 text-success me-2"></i>Pricing Policy</h6>
+              <p class="small text-secondary mb-0">
+                You pay <strong>₹0 to book</strong>. Once Ravi arrives, you only pay the ₹199 inspection charge if you decide to repair later.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const techId = urlParams.get('id') || 'tech-1';
+
+      const tech = (window.appState ? window.appState.getTechnician(techId) : null) || 
+                   (window.FC_MOCK_DATA.technicians.find(t => t.id === techId)) || 
+                   window.FC_MOCK_DATA.technicians[0];
+
+      // Populate details
+      document.getElementById('breadcrumbTechName').textContent = tech.name;
+      document.getElementById('techName').textContent = tech.name;
+      document.getElementById('techPhoto').src = tech.avatar;
+      document.getElementById('techSpecialty').textContent = `${tech.title} • ${tech.experience} Field Experience`;
+      document.getElementById('techLocation').textContent = tech.location;
+      document.getElementById('techDist').textContent = tech.distance;
+      document.getElementById('techAvail').textContent = tech.availability;
+      document.getElementById('techBio').textContent = tech.bio || 'Experienced electronics repair specialist with verified credentials in Vijayawada.';
+      
+      // Scorecard
+      document.getElementById('scoreVal').textContent = tech.reliabilityScore;
+      document.getElementById('metricOnTime').textContent = tech.onTimeRate + '%';
+      document.getElementById('barOnTime').style.width = tech.onTimeRate + '%';
+      document.getElementById('metricResponse').textContent = tech.responseRate + '%';
+      document.getElementById('barResponse').style.width = tech.responseRate + '%';
+      document.getElementById('metricRating').textContent = tech.rating;
+      document.getElementById('metricCompleted').textContent = tech.completedJobs + ' Jobs';
+      document.getElementById('metricNoShows').textContent = `${tech.noShows} (${tech.noShows <= 1 ? 'Excellent' : 'Average'})`;
+
+      // Areas
+      const areasContainer = document.getElementById('techAreasList');
+      if (areasContainer && tech.serviceAreas) {
+        areasContainer.innerHTML = tech.serviceAreas.map(a => `
+          <span class="badge bg-primary-subtle text-primary p-2 px-3">${a}</span>
+        `).join('');
+      }
+
+      // Reviews
+      const reviews = window.FC_MOCK_DATA.reviews.filter(r => r.technicianId === tech.id || r.technicianId === 'tech-1');
+      const revContainer = document.getElementById('techReviewsList');
+      if (revContainer) {
+        revContainer.innerHTML = reviews.map(r => `
+          <div class="p-3 rounded bg-light border">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <strong class="text-dark">${r.customerName}</strong>
+                <span class="text-muted small ms-2">${r.date}</span>
+              </div>
+              <div class="fc-stars text-warning small">
+                ${'<i class="bi bi-star-fill"></i>'.repeat(r.rating)}
+              </div>
+            </div>
+            <p class="small text-secondary mb-0">"${r.comment}"</p>
+          </div>
+        `).join('');
+      }
+
+      // Book Now Link
+      document.getElementById('btnBookNow').href = `book-technician.html?techId=${tech.id}`;
+    });
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

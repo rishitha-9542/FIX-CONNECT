@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reliability Score & Performance - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="bi bi-wrench"></i></div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="requests.html" class="fc-sidebar-link"><i class="bi bi-inbox"></i> Booking Requests</a></li>
+        <li class="fc-sidebar-item"><a href="active-job.html" class="fc-sidebar-link"><i class="bi bi-gear-wide-connected"></i> Active Jobs & Visit Flow</a></li>
+        <li class="fc-sidebar-item"><a href="completed-jobs.html" class="fc-sidebar-link"><i class="bi bi-check2-all"></i> Completed Jobs</a></li>
+        <li class="fc-sidebar-label">Performance</li>
+        <li class="fc-sidebar-item"><a href="earnings.html" class="fc-sidebar-link"><i class="bi bi-cash-stack"></i> Earnings & Payouts</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link active"><i class="bi bi-shield-check"></i> Reliability Score</a></li>
+        <li class="fc-sidebar-item"><a href="reviews.html" class="fc-sidebar-link"><i class="bi bi-star"></i> Reviews & Feedback</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Pro Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Reliability System</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Technician Reliability Scorecard</h1>
+            <p class="fc-page-subtitle">Your performance metrics determine your booking priority across Vijayawada customers.</p>
+          </div>
+          <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold fs-7">
+            Tier Status: Top Rated Pro
+          </span>
+        </div>
+
+        <!-- Reliability Master Ring & Breakdown (Requirement 17) -->
+        <div class="fc-card p-4 p-md-5 mb-4 shadow-sm border-2 border-primary">
+          <div class="row align-items-center gy-4">
+            <div class="col-md-4 text-center border-end">
+              <div class="rounded-circle mx-auto mb-3 d-flex flex-column align-items-center justify-content-center bg-primary-subtle border border-primary-subtle" style="width: 140px; height: 140px; border-width: 6px !important;">
+                <span class="display-4 fw-extrabold text-primary" style="line-height: 1;">92</span>
+                <span class="text-muted small fw-bold">OUT OF 100</span>
+              </div>
+              <h5 class="fw-bold mb-1">Reliability Score: 92/100</h5>
+              <span class="badge bg-success">Tier 1: Excellent Standing</span>
+            </div>
+
+            <div class="col-md-8 ps-md-4">
+              <h5 class="fw-bold mb-3">Core Performance Dimensions</h5>
+
+              <!-- Dimension 1: Rating -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-dark"><i class="bi bi-star-fill text-warning me-1"></i>⭐ 4.8 Rating (168 Reviews)</span>
+                  <strong class="text-primary">96% Weight Met</strong>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-warning" style="width: 96%;"></div>
+                </div>
+              </div>
+
+              <!-- Dimension 2: Completed Jobs -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-dark"><i class="bi bi-tools text-primary me-1"></i>342 Completed Jobs</span>
+                  <strong class="text-success">High Experience Level</strong>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-success" style="width: 90%;"></div>
+                </div>
+              </div>
+
+              <!-- Dimension 3: Response Rate -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-dark"><i class="bi bi-clock text-info me-1"></i>96% Response Rate</span>
+                  <strong class="text-primary">Target: >90%</strong>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-primary" style="width: 96%;"></div>
+                </div>
+              </div>
+
+              <!-- Dimension 4: On-Time Arrival -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-dark"><i class="bi bi-geo-alt-fill text-danger me-1"></i>94% On-Time Rate</span>
+                  <strong class="text-success">Target: >90%</strong>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-success" style="width: 94%;"></div>
+                </div>
+              </div>
+
+              <!-- Dimension 5: No-Shows -->
+              <div class="p-2 px-3 bg-light rounded border small d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>No-Shows Recorded:</span>
+                <strong class="text-danger">1 No-Show (-10 Points Impact)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reliability Guidelines & Score Rules -->
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>How Score Impacts Your Leads</h5>
+              <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-0">
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                  <div><strong>90 - 100 (Top Rated Pro):</strong> Highlighted on hero search and recommended first to Vijayawada users within 5 km.</div>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                  <div><strong>80 - 89 (Standard Pro):</strong> Normal rotation based strictly on Haversine distance.</div>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-exclamation-triangle-fill text-danger mt-1"></i>
+                  <div><strong>Below 75 (Warning Tier):</strong> Temporary dispatch suspension until dispute re-training is completed.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-primary me-2"></i>Tips to Reach 98+</h5>
+              <div class="d-flex flex-column gap-2 small text-secondary">
+                <div class="p-2 bg-light rounded">
+                  <strong>1. Update ETA Early:</strong> If delayed in Vijayawada traffic, click "Running Late" to notify the customer in advance.
+                </div>
+                <div class="p-2 bg-light rounded">
+                  <strong>2. Zero No-Shows:</strong> Never abandon an accepted booking. If an emergency strikes, reassign via support.
+                </div>
+                <div class="p-2 bg-light rounded">
+                  <strong>3. Transparent Parts Quotes:</strong> Show the genuine spare packaging and company seal to earn 5-star quality ratings.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

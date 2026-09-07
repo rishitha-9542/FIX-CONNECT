@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Vijayawada Water Chemistry & Scaling Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .water-container { max-width: 1240px; margin: 2rem auto; padding: 0 1rem; }
+        .water-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .scale-badge { font-weight: 600; font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 20px; }
+        .tds-pill { font-family: monospace; font-weight: bold; background: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ VMC Water Quality & Hardness Gateway</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">● LSI / RSI Chemical Model Active</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="water-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Vijayawada Water Chemistry, TDS & Limescale Deposition</h1>
+                <p class="text-muted mb-0">Langelier Saturation Index (LSI) analytics for washing machine drum descaling and geyser heating coil longevity across 35 wards.</p>
+            </div>
+            <button id="btnRefreshWaterData" class="btn btn-primary btn-sm">Refresh Municipal Chemistry</button>
+        </div>
+
+        <div id="waterAlertBanner" style="display: none;" class="alert mb-4"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="water-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Krishna River Base TDS</span>
+                    <strong class="fs-5 text-primary">185 - 210 ppm</strong>
+                    <span class="badge bg-success mt-2">Low Scaling Risk</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="water-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Auto Nagar Borewell TDS</span>
+                    <strong class="fs-5 text-danger">680 ppm</strong>
+                    <span class="badge bg-danger mt-2">Severe CaCO3 Scaling</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="water-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Langelier Index Range</span>
+                    <strong class="fs-5 text-dark">+0.2 to +1.8</strong>
+                    <span class="d-block small text-muted mt-1">Super-saturated with Lime</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="water-card shadow-sm p-3 mb-0">
+                    <span class="text-muted small d-block">Wards Covered</span>
+                    <strong class="fs-5 text-dark">35 VMC Wards</strong>
+                    <span class="d-block small text-muted mt-1">100% Geotagged</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ward Water Chemistry Table -->
+        <div class="water-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Ward Water Chemistry & Mineral Hardness Matrix</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ward ID</th>
+                            <th>Locality</th>
+                            <th>Water Source</th>
+                            <th>TDS (ppm)</th>
+                            <th>Hardness (mg/L)</th>
+                            <th>pH</th>
+                            <th>LSI Status</th>
+                            <th>Descaling Frequency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wardWaterTableBody">
+                        <!-- Populated by water-hardness-analyzer.js -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Appliance Water Diagnostic Calculator -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="water-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Appliance Descaling & Anode Wear Calculator</h2>
+                    <form id="waterCalcForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Select Customer Ward</label>
+                            <select id="calcWardSelect" class="form-select">
+                                <option value="10">Ward 10 - Auto Nagar (Deep Borewell - 680 ppm)</option>
+                                <option value="8">Ward 8 - Patamata (Mixed Supply - 420 ppm)</option>
+                                <option value="14">Ward 14 - Gunadala (Krishna River - 210 ppm)</option>
+                                <option value="26">Ward 26 - One Town (Krishna River - 185 ppm)</option>
+                                <option value="29">Ward 29 - Bhavanipuram (Mixed Supply - 340 ppm)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Appliance Category</label>
+                            <select id="calcApplianceSelect" class="form-select">
+                                <option value="washing_machine">Front / Top Load Washing Machine</option>
+                                <option value="geyser">Storage Water Heater / Geyser (60°C)</option>
+                                <option value="ro_purifier">Reverse Osmosis (RO) Water Purifier</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnDiagnoseWater" class="btn btn-primary w-100">Calculate Scaling Impact</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Diagnostic Result Output Box -->
+            <div class="col-md-6">
+                <div class="water-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Diagnostic Chemical Advisory</h2>
+                    <div id="waterResultCard" class="p-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Water Hardness Category:</span>
+                            <strong id="resHardnessCat" class="text-danger">VERY HARD</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Langelier Index (LSI):</span>
+                            <strong id="resLsiValue" class="text-danger">+1.65 (Heavy Scaling)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Detergent Efficiency:</span>
+                            <strong id="resDetergentEff" class="text-warning">65.2% (34.8% Saponification Loss)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Recommended Descaling Cadence:</span>
+                            <strong id="resDescalingCadence" class="text-primary">Every 45 Days</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted small">Geyser Magnesium Anode Life:</span>
+                            <strong id="resAnodeLife" class="text-dark">14 Months</strong>
+                        </div>
+                        <div class="p-2 bg-white rounded border small text-muted" id="resWaterAdvisoryText">
+                            High borewell mineral content. Heavy calcium carbonate precipitation. Citric acid descaling required every 45 days.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/water-hardness-analyzer.js"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Management - FixConnect Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="bi bi-shield-lock-fill"></i></div>
+        <span>FixConnect <span class="text-secondary">Ops</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Platform Oversight</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="customers.html" class="fc-sidebar-link active"><i class="bi bi-people"></i> Customers</a></li>
+        <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
+        <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Master Bookings</a></li>
+        <li class="fc-sidebar-label">Taxonomy</li>
+        <li class="fc-sidebar-item"><a href="knowledge-base.html" class="fc-sidebar-link"><i class="bi bi-cpu"></i> Problem & Solutions</a></li>
+        <li class="fc-sidebar-label">Quality</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-triangle"></i> Complaints & Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-speedometer"></i> Reliability Monitoring</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Console</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Customer Accounts</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Customer Directory & Governance</h1>
+            <p class="fc-page-subtitle">Manage registered customers across Vijayawada, review booking histories, and handle status suspensions.</p>
+          </div>
+          <span class="badge bg-primary text-white p-2 px-3 fw-bold">
+            Total Customers: 1,420
+          </span>
+        </div>
+
+        <!-- Search & Filter Controls (Requirement 24) -->
+        <div class="fc-card p-3 mb-4 shadow-sm">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control fc-input border-start-0" id="custSearchInput" placeholder="Search customer by name, email or phone..." oninput="filterCustomerTable()">
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-2">
+                <label class="small text-muted fw-bold text-nowrap mb-0" for="custStatusFilter">Status:</label>
+                <select class="form-select fc-select" id="custStatusFilter" onchange="filterCustomerTable()">
+                  <option value="all" selected>All Statuses</option>
+                  <option value="Active">Active Only</option>
+                  <option value="Suspended">Suspended Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-3 text-md-end">
+              <span class="text-muted small" id="custCountText">Showing 4 registered accounts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Table (Requirement 24) -->
+        <div class="fc-card p-0 overflow-hidden shadow-sm">
+          <div class="table-responsive">
+            <table class="fc-table" id="customerMasterTable">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact Info</th>
+                  <th>Location (Vijayawada)</th>
+                  <th>Bookings</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="custTableBody">
+                <tr id="row-c1">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="fc-user-avatar">VK</div>
+                      <div>
+                        <strong class="text-dark d-block">Vivek Kumar</strong>
+                        <span class="text-muted small font-monospace">CUST-101</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="small">vivek@fixconnect.local</div>
+                    <div class="text-muted small">+91 98480 22334</div>
+                  </td>
+                  <td>
+                    <div class="small">Benz Circle</div>
+                    <div class="text-muted small">Pincode: 520010</div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">3 Bookings</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="status-c1">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Vivek Kumar', 'vivek@fixconnect.local', '+91 98480 22334', 'Flat 402, Benz Circle')">View</button>
+                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c1" onclick="toggleCustomerStatus('c1')">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr id="row-c2">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="fc-user-avatar">SP</div>
+                      <div>
+                        <strong class="text-dark d-block">Sneha Patel</strong>
+                        <span class="text-muted small font-monospace">CUST-102</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="small">sneha.p@example.com</div>
+                    <div class="text-muted small">+91 97000 44551</div>
+                  </td>
+                  <td>
+                    <div class="small">Labbipet</div>
+                    <div class="text-muted small">Pincode: 520002</div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">1 Booking</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="status-c2">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Sneha Patel', 'sneha.p@example.com', '+91 97000 44551', 'Revenue Colony, Labbipet')">View</button>
+                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c2" onclick="toggleCustomerStatus('c2')">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr id="row-c3">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="fc-user-avatar">RV</div>
+                      <div>
+                        <strong class="text-dark d-block">Ramesh Varma</strong>
+                        <span class="text-muted small font-monospace">CUST-103</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="small">ramesh.v@example.com</div>
+                    <div class="text-muted small">+91 98491 12345</div>
+                  </td>
+                  <td>
+                    <div class="small">Patamata</div>
+                    <div class="text-muted small">Pincode: 520010</div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">1 Booking</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="status-c3">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Ramesh Varma', 'ramesh.v@example.com', '+91 98491 12345', 'High School Road, Patamata')">View</button>
+                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c3" onclick="toggleCustomerStatus('c3')">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Customer View Modal -->
+  <div class="fc-modal-backdrop" id="custViewModal">
+    <div class="fc-modal-container p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-person-bounding-box text-primary me-2"></i>Customer Account File</h5>
+        <button type="button" class="btn-close" onclick="FCUtils.closeModal('custViewModal')"></button>
+      </div>
+
+      <div class="p-3 bg-light rounded border mb-3 small">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Customer Name:</span> <strong id="vCustName">Vivek Kumar</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Email:</span> <span id="vCustEmail">vivek@fixconnect.local</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Phone:</span> <span id="vCustPhone">+91 98480 22334</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Address:</span> <span id="vCustAddr">Benz Circle</span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="fc-btn fc-btn-primary flex-grow-1" onclick="FCUtils.closeModal('custViewModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    function viewCustomer(name, email, phone, addr) {
+      document.getElementById('vCustName').textContent = name;
+      document.getElementById('vCustEmail').textContent = email;
+      document.getElementById('vCustPhone').textContent = phone;
+      document.getElementById('vCustAddr').textContent = addr;
+      FCUtils.openModal('custViewModal');
+    }
+
+    function toggleCustomerStatus(id) {
+      const badge = document.getElementById('status-' + id);
+      const btn = document.getElementById('toggleBtn-' + id);
+
+      if (badge.textContent === 'Active') {
+        badge.textContent = 'Suspended';
+        badge.className = 'badge bg-danger-subtle text-danger';
+        btn.textContent = 'Activate';
+        btn.className = 'btn btn-outline-success';
+        FCUtils.showToast(`Customer account ${id} suspended.`, 'warning');
+      } else {
+        badge.textContent = 'Active';
+        badge.className = 'badge bg-success-subtle text-success';
+        btn.textContent = 'Suspend';
+        btn.className = 'btn btn-outline-danger';
+        FCUtils.showToast(`Customer account ${id} activated.`, 'success');
+      }
+    }
+
+    function filterCustomerTable() {
+      const q = (document.getElementById('custSearchInput').value || '').toLowerCase();
+      const rows = document.querySelectorAll('#custTableBody tr');
+      rows.forEach(r => {
+        const text = r.textContent.toLowerCase();
+        r.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

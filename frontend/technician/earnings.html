@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Earnings & Payouts - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="bi bi-wrench"></i></div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="requests.html" class="fc-sidebar-link"><i class="bi bi-inbox"></i> Booking Requests</a></li>
+        <li class="fc-sidebar-item"><a href="active-job.html" class="fc-sidebar-link"><i class="bi bi-gear-wide-connected"></i> Active Jobs & Visit Flow</a></li>
+        <li class="fc-sidebar-item"><a href="completed-jobs.html" class="fc-sidebar-link"><i class="bi bi-check2-all"></i> Completed Jobs</a></li>
+        <li class="fc-sidebar-label">Performance</li>
+        <li class="fc-sidebar-item"><a href="earnings.html" class="fc-sidebar-link active"><i class="bi bi-cash-stack"></i> Earnings & Payouts</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> Reliability Score</a></li>
+        <li class="fc-sidebar-item"><a href="reviews.html" class="fc-sidebar-link"><i class="bi bi-star"></i> Reviews & Feedback</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Pro Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Earnings & Financial Statements</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Earnings & Settlement Ledger</h1>
+            <p class="fc-page-subtitle">Doorstep inspection fees, completed labor earnings, and weekly bank payouts.</p>
+          </div>
+          <button class="fc-btn fc-btn-primary fc-btn-sm" onclick="FCUtils.showToast('Requesting early instant payout transfer...', 'info')">
+            <i class="bi bi-bank"></i> Request Early Payout
+          </button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="fc-kpi-grid">
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-emerald">
+              <i class="bi bi-wallet2"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">September Earnings</div>
+              <div class="fc-kpi-value text-success">₹42,500</div>
+              <div class="fc-kpi-sub text-muted">Direct to bank account</div>
+            </div>
+          </div>
+
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-teal">
+              <i class="bi bi-clipboard-check"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Inspection Fees Kept</div>
+              <div class="fc-kpi-value">₹6,368</div>
+              <div class="fc-kpi-sub text-muted">32 visits @ ₹199 fee</div>
+            </div>
+          </div>
+
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-blue">
+              <i class="bi bi-gear-wide"></i>
+            </div>
+            <div>
+              <div class="fc-kpi-title">Repair Labor Payout</div>
+              <div class="fc-kpi-value">₹36,132</div>
+              <div class="fc-kpi-sub text-muted">18 completed repairs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bank Account & Next Payout Row -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-bank text-primary me-2"></i>Linked Bank Account</h5>
+              <div class="p-3 bg-light rounded mb-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Bank Name:</span>
+                  <strong>State Bank of India</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Branch:</span>
+                  <span>Governorpet, Vijayawada</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Account Number:</span>
+                  <strong class="font-monospace">•••• •••• 9012</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">IFSC Code:</span>
+                  <strong class="font-monospace">SBIN0001234</strong>
+                </div>
+              </div>
+              <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill me-1"></i> Verified for Direct NEFT Transfers</span>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-calendar2-week text-success me-2"></i>Next Settlement Cycle</h5>
+              <div class="d-flex align-items-center justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Upcoming Payout Date:</span>
+                <strong class="text-dark">Monday, 08 Sep 2026</strong>
+              </div>
+              <div class="d-flex align-items-center justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Pending Escrow Balance:</span>
+                <strong class="text-primary fs-6">₹11,400</strong>
+              </div>
+              <div class="d-flex align-items-center justify-content-between py-2 small">
+                <span class="text-muted">Platform Service Deduction:</span>
+                <strong class="text-muted">0% (Zero Lead Commission)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payout Ledger Table -->
+        <div class="fc-card p-0 overflow-hidden shadow-sm">
+          <div class="p-3 border-bottom bg-light">
+            <h6 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Past Weekly Payouts</h6>
+          </div>
+          <div class="table-responsive">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Payout Ref</th>
+                  <th>Period</th>
+                  <th>Amount</th>
+                  <th>Account</th>
+                  <th>Status</th>
+                  <th>Date Settled</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-monospace fw-bold text-primary">PAY-FC-4421</td>
+                  <td>24 Aug - 31 Aug 2026</td>
+                  <td class="fw-bold text-dark">₹18,200</td>
+                  <td>SBI ••••9012</td>
+                  <td><span class="badge bg-success text-white">Transferred</span></td>
+                  <td>01 Sep 2026</td>
+                </tr>
+                <tr>
+                  <td class="font-monospace fw-bold text-primary">PAY-FC-4390</td>
+                  <td>17 Aug - 23 Aug 2026</td>
+                  <td class="fw-bold text-dark">₹14,300</td>
+                  <td>SBI ••••9012</td>
+                  <td><span class="badge bg-success text-white">Transferred</span></td>
+                  <td>24 Aug 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

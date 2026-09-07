@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - APCPDCL Energy Audit & AC Electricity Savings Calculator</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .calc-container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .calc-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.75rem; margin-bottom: 1.5rem; }
+        .savings-highlight { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; border-radius: 12px; padding: 2rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Energy Audit</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">APCPDCL Tariff 2026 Slabs</span>
+                <a href="/customer/dashboard.html" class="btn btn-outline-secondary btn-sm" data-i18n="back_to_dashboard">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="calc-container">
+        <!-- Title -->
+        <div class="mb-4">
+            <h1 class="h3 fw-bold text-dark">Appliance Power Audit & Bill Reduction Estimator</h1>
+            <p class="text-muted">
+                Calculate how much electricity you waste from choked AC coils, low refrigerant pressure, and tired run capacitors in Vijayawada.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Inputs -->
+            <div class="col-md-7">
+                <div class="calc-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">1. Air Conditioner Parameters</h2>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">AC Capacity / Tonnage</label>
+                        <select id="selAcTonnage" class="form-select">
+                            <option value="1.0">1.0 Ton Split Inverter (Rated ~1.0 kW)</option>
+                            <option value="1.5" selected>1.5 Ton Split Inverter (Rated ~1.45 kW)</option>
+                            <option value="2.0">2.0 Ton Split Inverter (Rated ~1.95 kW)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label text-muted small fw-bold mb-0">Daily Operating Hours</label>
+                            <span id="lblHoursDisplay" class="fw-bold text-primary">8.0 Hours / Day</span>
+                        </div>
+                        <input type="range" id="rngDailyHours" class="form-range" min="2" max="24" step="1" value="8">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Condenser & Evaporator Coil Cleanliness</label>
+                        <select id="selDirtSeverity" class="form-select">
+                            <option value="CLEAN">Clean / Recently Serviced (0% Head Loss)</option>
+                            <option value="LIGHT">Light Dust (8% Head Pressure Increase)</option>
+                            <option value="MODERATE" selected>Moderate Dust / Pet Dander (20% Extra Power Draw)</option>
+                            <option value="SEVERE">Heavily Choked Fins (35% Power Surge & Compressor Strain)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label text-muted small fw-bold mb-0">Estimated Refrigerant Gas Loss</label>
+                            <span id="lblGasLossDisplay" class="fw-bold text-danger">15% Gas Shortage</span>
+                        </div>
+                        <input type="range" id="rngGasLoss" class="form-range" min="0" max="50" step="5" value="15">
+                        <span class="small text-muted">Low gas forces the compressor to run up to 2x longer to reach setpoint temperature.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Results & Savings -->
+            <div class="col-md-5">
+                <div class="savings-highlight shadow mb-4">
+                    <span class="text-uppercase small fw-bold text-white-50">Projected Monthly Savings</span>
+                    <div id="lblMonthlySavingsInr" class="fs-1 fw-bold my-1">₹628.40</div>
+                    <span class="small">₹<span id="lblAnnualSavingsInr">7,540.80</span> saved per year after professional deep cleaning!</span>
+                </div>
+
+                <div class="calc-card shadow-sm">
+                    <h2 class="h6 fw-bold text-dark mb-3">APCPDCL Tiered Bill Breakdown</h2>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Current Un-serviced Monthly Bill:</span>
+                        <strong id="lblCurrentEnergyBill" class="text-danger">₹3,412.00</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small">Bill After FixConnect Jet Clean:</span>
+                        <strong id="lblOptimalEnergyBill" class="text-success">₹2,783.60</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted small">Wasted Units (kWh):</span>
+                        <strong id="lblWastedUnits" class="text-warning">86.4 Units / Month</strong>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="/customer/book-service.html?appliance=AIR_CONDITIONER&service=AC_JET_DEEP_CLEAN" class="btn btn-primary w-100">
+                            Book Jet Pump Clean (₹899)
+                        </a>
+                        <div class="text-center small text-muted mt-2">Service pays for itself in ~1.4 months!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/energy-efficiency-calculator.js"></script>
+</body>
+</html>

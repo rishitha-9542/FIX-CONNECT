@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Quality Assurance & FTFR Audit Cockpit</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .qa-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .qa-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect QA Cockpit</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-success px-3 py-2">First-Time-Fix Target: &gt;95%</span>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="qa-container">
+        <!-- Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Engineering Quality Assurance & Repeat Defect Audit</h1>
+                <p class="text-muted mb-0">Monitor First-Time-Fix-Rate (FTFR), 30-Day warranty repeat claims, and technician skill progressions.</p>
+            </div>
+        </div>
+
+        <!-- QA Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Overall Platform FTFR</span>
+                    <span class="fs-4 fw-bold text-success mt-1">96.4%</span>
+                    <span class="small text-muted">Across all 35 VMC Wards</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">30-Day Revisit Claims</span>
+                    <span class="fs-4 fw-bold text-primary mt-1">3.6%</span>
+                    <span class="small text-success">Within industry benchmark (&lt;5%)</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Mandatory QA Checklist Pass</span>
+                    <span class="fs-4 fw-bold text-success mt-1">99.1%</span>
+                    <span class="small text-muted">Digital signoff enforced</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-0 shadow-sm">
+                    <span class="text-muted small text-uppercase fw-bold">Master Engineers</span>
+                    <span class="fs-4 fw-bold text-dark mt-1">6 Specialists</span>
+                    <span class="small text-muted">&gt;500 jobs completed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent QA Audits Table -->
+        <div class="qa-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Recent Field Inspection Audit Logs</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Technician</th>
+                            <th>Appliance</th>
+                            <th>Delta T / Suction Test</th>
+                            <th>QA Checklist</th>
+                            <th>Customer CSAT</th>
+                            <th>Warranty Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">#BK-2001</td>
+                            <td>K. Venkat Rao</td>
+                            <td>Split AC 1.5T</td>
+                            <td><span class="badge bg-success-subtle text-success">ΔT = 11.4°C (Pass)</span></td>
+                            <td><span class="badge bg-success">5/5 Verified</span></td>
+                            <td class="text-warning fw-bold">★★★★★ (5.0)</td>
+                            <td><span class="badge bg-primary">30-Day Guarantee Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">#BK-2002</td>
+                            <td>Sk. Abdul Rahman</td>
+                            <td>Double Door Fridge</td>
+                            <td><span class="badge bg-success-subtle text-success">Frost Defrost Verified</span></td>
+                            <td><span class="badge bg-success">5/5 Verified</span></td>
+                            <td class="text-warning fw-bold">★★★★★ (5.0)</td>
+                            <td><span class="badge bg-primary">30-Day Guarantee Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">#BK-2003</td>
+                            <td>B. Srinivasulu</td>
+                            <td>Front Load Washer</td>
+                            <td><span class="badge bg-success-subtle text-success">Drain Time 45s (Pass)</span></td>
+                            <td><span class="badge bg-success">5/5 Verified</span></td>
+                            <td class="text-warning fw-bold">★★★★★ (5.0)</td>
+                            <td><span class="badge bg-primary">30-Day Guarantee Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/i18n.js"></script>
+</body>
+</html>

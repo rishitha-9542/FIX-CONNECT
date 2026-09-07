@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problem & Solution Taxonomy - FixConnect Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #0d9488, #0f766e);"><i class="bi bi-shield-lock-fill"></i></div>
+        <span>FixConnect <span class="text-secondary">Ops</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Platform Oversight</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="customers.html" class="fc-sidebar-link"><i class="bi bi-people"></i> Customers</a></li>
+        <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
+        <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Master Bookings</a></li>
+        <li class="fc-sidebar-label">Taxonomy</li>
+        <li class="fc-sidebar-item"><a href="knowledge-base.html" class="fc-sidebar-link active"><i class="bi bi-cpu"></i> Problem & Solutions</a></li>
+        <li class="fc-sidebar-label">Quality</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-triangle"></i> Complaints & Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-speedometer"></i> Reliability Monitoring</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Console</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Knowledge Taxonomy</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" onclick="FCUtils.openModal('addTaxonomyModal')">
+            <i class="bi bi-plus-lg"></i> Add New Symptom Rule
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Diagnostic Knowledge Base & Taxonomy</h1>
+            <p class="fc-page-subtitle">Configure problem categories, possible root causes, DIY checks, and severity ratings for AI classification.</p>
+          </div>
+          <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" onclick="FCUtils.openModal('addTaxonomyModal')">
+            <i class="bi bi-plus-circle me-1"></i> Add Problem Category
+          </button>
+        </div>
+
+        <!-- Taxonomy Table (Requirement 26) -->
+        <div class="fc-card p-0 overflow-hidden shadow-sm">
+          <div class="table-responsive">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Device Category</th>
+                  <th>Problem Category</th>
+                  <th>Possible Root Causes</th>
+                  <th>Suggested Basic Checks (DIY)</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="taxonomyTbody">
+                <tr id="tax-1">
+                  <td><span class="badge bg-primary-subtle text-primary">Washing Machine</span></td>
+                  <td><strong class="text-dark">Water Not Entering</strong></td>
+                  <td class="small text-secondary">Inlet valve coil defective, Filter mesh clogged, Kinked pipe</td>
+                  <td class="small text-secondary">Check water tap, Clean filter mesh, Unkink inlet hose</td>
+                  <td><span class="badge bg-warning text-dark">Medium</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="tax-st-1">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="FCUtils.showToast('Opening taxonomy editor...', 'info')">Edit</button>
+                      <button type="button" class="btn btn-outline-warning" onclick="toggleTaxStatus(1)">Toggle</button>
+                      <button type="button" class="btn btn-outline-danger" onclick="deleteTax(1)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr id="tax-2">
+                  <td><span class="badge bg-primary-subtle text-primary">Washing Machine</span></td>
+                  <td><strong class="text-dark">Water Not Draining</strong></td>
+                  <td class="small text-secondary">Impeller jammed with coins, Drain valve open failure</td>
+                  <td class="small text-secondary">Inspect bottom coin trap, Check drain hose height</td>
+                  <td><span class="badge bg-warning text-dark">Medium</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="tax-st-2">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="FCUtils.showToast('Opening taxonomy editor...', 'info')">Edit</button>
+                      <button type="button" class="btn btn-outline-warning" onclick="toggleTaxStatus(2)">Toggle</button>
+                      <button type="button" class="btn btn-outline-danger" onclick="deleteTax(2)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr id="tax-3">
+                  <td><span class="badge bg-info-subtle text-info">Refrigerator</span></td>
+                  <td><strong class="text-dark">Not Cooling (Compressor ON)</strong></td>
+                  <td class="small text-secondary">Defrost heater failure, Refrigerant gas leak</td>
+                  <td class="small text-secondary">Check thermostat position, Ensure 4 inch wall gap</td>
+                  <td><span class="badge bg-danger text-white">High</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="tax-st-3">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="FCUtils.showToast('Opening taxonomy editor...', 'info')">Edit</button>
+                      <button type="button" class="btn btn-outline-warning" onclick="toggleTaxStatus(3)">Toggle</button>
+                      <button type="button" class="btn btn-outline-danger" onclick="deleteTax(3)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr id="tax-4">
+                  <td><span class="badge bg-secondary-subtle text-secondary">Television</span></td>
+                  <td><strong class="text-dark">Sound Working, Screen Black</strong></td>
+                  <td class="small text-secondary">LED backlight burned out, T-Con board failure</td>
+                  <td class="small text-secondary">Shine flashlight closely into screen for faint shadow</td>
+                  <td><span class="badge bg-danger text-white">High</span></td>
+                  <td><span class="badge bg-success-subtle text-success" id="tax-st-4">Active</span></td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button type="button" class="btn btn-outline-secondary" onclick="FCUtils.showToast('Opening taxonomy editor...', 'info')">Edit</button>
+                      <button type="button" class="btn btn-outline-warning" onclick="toggleTaxStatus(4)">Toggle</button>
+                      <button type="button" class="btn btn-outline-danger" onclick="deleteTax(4)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Taxonomy Modal (Requirement 26) -->
+  <div class="fc-modal-backdrop" id="addTaxonomyModal">
+    <div class="fc-modal-container p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-plus-circle text-primary me-2"></i>Add Symptom Rule to AI Knowledge Base</h5>
+        <button type="button" class="btn-close" onclick="FCUtils.closeModal('addTaxonomyModal')"></button>
+      </div>
+
+      <form onsubmit="handleNewTaxonomy(event)">
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="newDeviceCat">Device Category <span class="text-danger">*</span></label>
+          <select class="form-select fc-select" id="newDeviceCat" required>
+            <option value="Washing Machine">Washing Machine</option>
+            <option value="Refrigerator">Refrigerator</option>
+            <option value="Air Conditioner">Air Conditioner</option>
+            <option value="Television">Television</option>
+            <option value="Microwave">Microwave Oven</option>
+            <option value="Laptop">Laptop</option>
+          </select>
+        </div>
+
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="newProblemName">Problem Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control fc-input" id="newProblemName" placeholder="e.g. Microwave Not Heating" required>
+        </div>
+
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="newCauses">Possible Root Causes (Comma-separated) <span class="text-danger">*</span></label>
+          <input type="text" class="form-control fc-input" id="newCauses" placeholder="Magnetron failure, High voltage diode shorted" required>
+        </div>
+
+        <div class="fc-form-group mb-3">
+          <label class="fc-label" for="newChecks">Suggested Basic Checks (DIY) <span class="text-danger">*</span></label>
+          <input type="text" class="form-control fc-input" id="newChecks" placeholder="Verify container is microwave safe, Test with water cup" required>
+        </div>
+
+        <div class="fc-form-group mb-4">
+          <label class="fc-label" for="newSeverity">Problem Severity</label>
+          <select class="form-select fc-select" id="newSeverity">
+            <option value="Low">Low Severity</option>
+            <option value="Medium" selected>Medium Severity</option>
+            <option value="High">High Severity</option>
+            <option value="Critical">Critical Severity</option>
+          </select>
+        </div>
+
+        <button type="submit" class="fc-btn fc-btn-primary w-100 py-2">
+          <i class="bi bi-check2"></i> Save into Diagnostic Knowledge Base
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    function toggleTaxStatus(id) {
+      const el = document.getElementById('tax-st-' + id);
+      if (el.textContent === 'Active') {
+        el.textContent = 'Inactive';
+        el.className = 'badge bg-secondary text-white';
+        FCUtils.showToast(`Rule ${id} deactivated from customer AI matcher.`, 'warning');
+      } else {
+        el.textContent = 'Active';
+        el.className = 'badge bg-success-subtle text-success';
+        FCUtils.showToast(`Rule ${id} activated.`, 'success');
+      }
+    }
+
+    function deleteTax(id) {
+      if (confirm('Delete this problem rule from taxonomy?')) {
+        const row = document.getElementById('tax-' + id);
+        if (row) row.remove();
+        FCUtils.showToast(`Problem rule ${id} removed.`, 'danger');
+      }
+    }
+
+    function handleNewTaxonomy(e) {
+      e.preventDefault();
+      FCUtils.closeModal('addTaxonomyModal');
+      FCUtils.showToast('New diagnostic symptom rule added to knowledge base!', 'success');
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

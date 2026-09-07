@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Reviews & Rate Customer - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="bi bi-wrench"></i></div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="requests.html" class="fc-sidebar-link"><i class="bi bi-inbox"></i> Booking Requests</a></li>
+        <li class="fc-sidebar-item"><a href="active-job.html" class="fc-sidebar-link"><i class="bi bi-gear-wide-connected"></i> Active Jobs & Visit Flow</a></li>
+        <li class="fc-sidebar-item"><a href="completed-jobs.html" class="fc-sidebar-link"><i class="bi bi-check2-all"></i> Completed Jobs</a></li>
+        <li class="fc-sidebar-label">Performance</li>
+        <li class="fc-sidebar-item"><a href="earnings.html" class="fc-sidebar-link"><i class="bi bi-cash-stack"></i> Earnings & Payouts</a></li>
+        <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> Reliability Score</a></li>
+        <li class="fc-sidebar-item"><a href="reviews.html" class="fc-sidebar-link active"><i class="bi bi-star"></i> Reviews & Feedback</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Pro Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Reviews & Customer Ratings</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Reviews & Customer Ratings</h1>
+            <p class="fc-page-subtitle">Read customer testimonials and optionally submit ratings for completed client visits.</p>
+          </div>
+          <span class="badge bg-warning text-dark p-2 px-3 fw-bold">
+            Average: 4.8 ★ (168 Reviews)
+          </span>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left Column: Reviews Received -->
+          <div class="col-lg-7">
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-chat-quote-fill text-primary me-2"></i>Reviews From Homeowners</h5>
+              
+              <div class="d-flex flex-column gap-3">
+                <div class="p-3 bg-light rounded border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <strong class="text-dark">Vivek Kumar</strong>
+                      <span class="text-muted small ms-2">15 Aug 2026 • Benz Circle</span>
+                    </div>
+                    <div class="fc-stars text-warning small">
+                      <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                  </div>
+                  <p class="small text-secondary mb-0">
+                    "Ravi arrived quickly, diagnosed the clogged inlet solenoid valve in 10 minutes, and explained the cost transparently."
+                  </p>
+                </div>
+
+                <div class="p-3 bg-light rounded border">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <strong class="text-dark">Ananya Rao</strong>
+                      <span class="text-muted small ms-2">02 Aug 2026 • Moghalrajpuram</span>
+                    </div>
+                    <div class="fc-stars text-warning small">
+                      <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                  </div>
+                  <p class="small text-secondary mb-0">
+                    "Very professional. Had genuine spare parts with company packaging. Highly recommended for washing machines in Vijayawada."
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Rate Customer UI (Requirement 20) -->
+          <div class="col-lg-5">
+            <div class="fc-card p-4 mb-4 shadow-sm">
+              <h5 class="fw-bold mb-3"><i class="bi bi-person-check-fill text-success me-2"></i>Rate Customer Experience</h5>
+              <p class="text-muted small mb-3">
+                Rate client cooperation, on-site device access, and payment timeliness.
+              </p>
+
+              <form onsubmit="handleRateCustomer(event)">
+                <div class="fc-form-group mb-3">
+                  <label class="fc-label" for="custSelect">Select Completed Customer</label>
+                  <select class="form-select fc-select" id="custSelect">
+                    <option value="Vivek Kumar">Vivek Kumar (Benz Circle - BK-7992)</option>
+                    <option value="Ananya Rao">Ananya Rao (Moghalrajpuram - BK-7940)</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="fc-label">Customer Rating</label>
+                  <div class="fc-stars text-warning fs-3 mb-1" id="custStars">
+                    <i class="bi bi-star-fill" onclick="setCustStar(1)"></i>
+                    <i class="bi bi-star-fill" onclick="setCustStar(2)"></i>
+                    <i class="bi bi-star-fill" onclick="setCustStar(3)"></i>
+                    <i class="bi bi-star-fill" onclick="setCustStar(4)"></i>
+                    <i class="bi bi-star-fill" onclick="setCustStar(5)"></i>
+                  </div>
+                  <span class="small text-muted" id="custStarLabel">5.0 - Great customer, clear access</span>
+                </div>
+
+                <div class="fc-form-group mb-4">
+                  <label class="fc-label" for="custNotes">Notes on Client Experience</label>
+                  <textarea class="form-control fc-textarea" id="custNotes" rows="2" placeholder="e.g. Prompt payment upon completion, device was accessible.">Customer was present on time, power socket and water tap were accessible for testing.</textarea>
+                </div>
+
+                <button type="submit" class="fc-btn fc-btn-primary w-100 py-2">
+                  <i class="bi bi-send-check"></i> Submit Customer Feedback
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    function setCustStar(n) {
+      const stars = document.querySelectorAll('#custStars i');
+      stars.forEach((s, idx) => {
+        s.className = (idx < n) ? 'bi bi-star-fill' : 'bi bi-star';
+      });
+      document.getElementById('custStarLabel').textContent = `${n}.0 / 5.0 Star Rating`;
+    }
+
+    function handleRateCustomer(e) {
+      e.preventDefault();
+      FCUtils.showToast('Customer rating submitted to system record!', 'success');
+    }
+  </script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>

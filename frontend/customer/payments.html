@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments & Invoices - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-label">Bookings & Tracking</li>
+        <li class="fc-sidebar-item"><a href="track-booking.html?id=BK-8021" class="fc-sidebar-link"><i class="bi bi-compass"></i> Booking Tracking</a></li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link active"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+        <li class="fc-sidebar-label">Support</li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link"><i class="bi bi-exclamation-octagon"></i> Complaints</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Payments & Invoices</li>
+          </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+            <i class="bi bi-translate text-primary"></i>
+            <span class="d-none d-sm-inline fw-semibold">Language</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Internal Payments Ledger</h1>
+            <p class="fc-page-subtitle">No third-party payment gateways. Review inspection fees and final repair dues safely.</p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary p-2 px-3 fw-bold">
+            <i class="bi bi-shield-lock"></i> FixConnect Internal Settlement
+          </span>
+        </div>
+
+        <!-- Active Bill Card (Requirement 15) -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom flex-wrap gap-2">
+                <div>
+                  <span class="badge bg-warning text-dark fw-bold" id="payStatusBadge">STATUS: PENDING</span>
+                  <h4 class="fw-bold text-dark mt-1 mb-0" id="invoiceTitle">Bill for BK-8021 (Washing Machine)</h4>
+                </div>
+                <div class="text-md-end text-muted small">
+                  <div>Transaction Ref: <strong class="font-monospace text-dark" id="payTxnRef">TXN-FC-984218</strong></div>
+                  <div>Invoice Date: <strong id="payDate">05 Sep 2026</strong></div>
+                </div>
+              </div>
+
+              <!-- Price Breakdown Table (Requirement 15) -->
+              <div class="fc-estimate-box mb-4">
+                <div class="fc-estimate-line">
+                  <div>
+                    <strong>Doorstep Inspection Fee</strong>
+                    <div class="text-muted small">Fixed diagnostic visit fee</div>
+                  </div>
+                  <div class="fw-bold text-dark">₹199</div>
+                </div>
+
+                <div class="fc-estimate-line" id="rowRepairAmount">
+                  <div>
+                    <strong>Approved Repair Cost</strong>
+                    <div class="text-muted small">Parts (₹6,000) + Labor (₹3,000)</div>
+                  </div>
+                  <div class="fw-bold text-dark" id="valRepair">₹9,000</div>
+                </div>
+
+                <div class="fc-estimate-line total">
+                  <div>
+                    <span>Total Payable:</span>
+                    <div class="small text-muted fw-normal">Inclusive of all local service taxes</div>
+                  </div>
+                  <div class="fs-3 fw-bold text-primary" id="valTotalDue">₹9,000</div>
+                </div>
+              </div>
+
+              <!-- Simulated Payment Methods (Zero Gateway APIs) -->
+              <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 text-primary me-2"></i>Select Internal Settlement Method</h5>
+              
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <label class="fc-card p-3 d-flex align-items-center gap-3 w-100 fc-card-hover" style="cursor: pointer;">
+                    <input type="radio" name="payMethod" value="UPI" checked class="form-check-input mt-0">
+                    <div>
+                      <strong class="d-block text-dark small"><i class="bi bi-qr-code text-primary me-1"></i>UPI Direct</strong>
+                      <span class="text-muted" style="font-size:0.75rem;">GPay / PhonePe / Paytm</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="fc-card p-3 d-flex align-items-center gap-3 w-100 fc-card-hover" style="cursor: pointer;">
+                    <input type="radio" name="payMethod" value="Card" class="form-check-input mt-0">
+                    <div>
+                      <strong class="d-block text-dark small"><i class="bi bi-credit-card text-success me-1"></i>Card on Delivery</strong>
+                      <span class="text-muted" style="font-size:0.75rem;">mPOS Card Swipe</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="fc-card p-3 d-flex align-items-center gap-3 w-100 fc-card-hover" style="cursor: pointer;">
+                    <input type="radio" name="payMethod" value="Cash" class="form-check-input mt-0">
+                    <div>
+                      <strong class="d-block text-dark small"><i class="bi bi-cash-stack text-warning me-1"></i>Direct Cash</strong>
+                      <span class="text-muted" style="font-size:0.75rem;">Pay to Technician</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="fc-btn fc-btn-primary w-100 py-3 fs-6" id="btnSimulatePay" onclick="processSimulatedPayment()">
+                <i class="bi bi-shield-check"></i> Complete Internal Payment Simulation
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Past Invoices & Warranty Notice -->
+          <div class="col-lg-4">
+            <div class="fc-card p-4 mb-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-primary me-2"></i>Past Invoices</h5>
+              
+              <div class="p-3 rounded bg-light border mb-3">
+                <div class="d-flex justify-content-between mb-1 small">
+                  <strong class="font-monospace text-dark">BK-7992</strong>
+                  <span class="badge bg-success-subtle text-success">PAID</span>
+                </div>
+                <div class="small text-secondary">LG Refrigerator Cooling Repair</div>
+                <div class="d-flex justify-content-between mt-2 pt-2 border-top small">
+                  <span class="text-muted">10 Aug 2026</span>
+                  <strong class="text-dark">₹4,500</strong>
+                </div>
+              </div>
+
+              <div class="small text-muted">
+                All receipts carry an automated 30-day FixConnect service warranty from the date of final payment.
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Simulated Receipt Modal -->
+  <div class="fc-modal-backdrop" id="receiptModal">
+    <div class="fc-modal-container p-4 p-md-5">
+      <div class="text-center mb-3">
+        <div class="rounded-circle bg-success-subtle text-success mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.75rem;">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Payment Successful!</h4>
+        <span class="badge bg-success text-white">OFFICIAL TAX RECEIPT</span>
+      </div>
+
+      <div class="border rounded p-3 bg-light mb-3 font-monospace small">
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span>Transaction Ref:</span> <strong id="recTxn">TXN-FC-984218</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span>Booking Ref:</span> <strong id="recBooking">BK-8021</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span>Customer:</span> <strong id="recCustomer">Customer</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span>Technician:</span> <strong id="recTech">Assigned Technician</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span>Payment Method:</span> <strong id="recMethod">UPI Direct</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 fw-bold text-dark fs-6">
+          <span>Amount Paid:</span> <span class="text-success" id="recAmount">₹9,000</span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="fc-btn fc-btn-primary flex-grow-1" onclick="window.print()">
+          <i class="bi bi-printer"></i> Print Receipt
+        </button>
+        <button type="button" class="fc-btn fc-btn-outline flex-grow-1" onclick="FCUtils.closeModal('receiptModal'); window.location.href='dashboard.html';">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/mockData.js"></script>
+  <script src="../js/appState.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script>
+    let payableAmount = 9000;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isInspectionOnly = urlParams.get('type') === 'inspection_only';
+      
+      if (isInspectionOnly) {
+        payableAmount = 199;
+        document.getElementById('rowRepairAmount').style.display = 'none';
+        document.getElementById('valTotalDue').textContent = '₹199';
+        document.getElementById('invoiceTitle').textContent = 'Inspection Fee Bill (Deferred Repair)';
+      }
+
+      // Dynamic customer binding from active auth
+      try {
+        if (window.FixConnectApi && FixConnectApi.auth) {
+          const auth = await FixConnectApi.auth.requireAuth('CUSTOMER');
+          if (auth && auth.user) {
+            const name = auth.profile?.name || auth.user.email || 'Customer';
+            const area = auth.profile?.area || 'Vijayawada';
+            const el = document.getElementById('recCustomer');
+            if (el) el.textContent = `${name} (${area})`;
+          }
+        }
+      } catch (e) {
+        console.warn('Auth check in payments:', e);
+      }
+    });
+
+    function processSimulatedPayment() {
+      const method = document.querySelector('input[name="payMethod"]:checked').value;
+      
+      document.getElementById('recMethod').textContent = method;
+      document.getElementById('recAmount').textContent = `₹${payableAmount.toLocaleString()}`;
+      document.getElementById('payStatusBadge').className = 'badge bg-success text-white fw-bold';
+      document.getElementById('payStatusBadge').textContent = 'STATUS: PAID';
+      
+      FCUtils.openModal('receiptModal');
+    }
+  </script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="track-booking.html" class="fc-bottom-nav-item">
+      <i class="bi bi-compass"></i>
+      <span>Track</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+</body>
+</html>
