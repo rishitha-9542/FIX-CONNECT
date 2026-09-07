@@ -1,0 +1,67 @@
+"""
+FIXCONNECT - Models Package
+Exports all SQLAlchemy models for easy importing.
+"""
+
+from backend.models.user import User, Customer, Technician, Admin, TechnicianVerification
+from backend.models.device import Skill, DeviceCategory, Device, ProblemCategory, Problem, Solution, technician_skills
+from backend.models.location import ServiceArea
+from backend.models.booking import Booking, BookingStatusHistory
+from backend.models.inspection import Inspection
+from backend.models.estimate import Estimate, EstimateItem
+from backend.models.payment import Payment
+from backend.models.review import Review
+from backend.models.complaint import Complaint, ComplaintUpdate
+from backend.models.notification import Notification
+from backend.models.reliability import Reliability, RepairRecord
+from backend.models.activity_log import ActivityLog
+from backend.models.ai import (
+    SupportedLanguage,
+    UserLanguagePreference,
+    AiPrediction,
+    AiPredictionHistory,
+    AiFeedbackLog,
+    RecommendationScore,
+    CategoryTranslation,
+    ProblemTranslation,
+    SolutionTranslation
+)
+
+__all__ = [
+    'User',
+    'Customer',
+    'Technician',
+    'Admin',
+    'TechnicianVerification',
+    'Skill',
+    'DeviceCategory',
+    'Device',
+    'ProblemCategory',
+    'Problem',
+    'Solution',
+    'technician_skills',
+    'ServiceArea',
+    'Booking',
+    'BookingStatusHistory',
+    'Inspection',
+    'Estimate',
+    'EstimateItem',
+    'Payment',
+    'Review',
+    'Complaint',
+    'ComplaintUpdate',
+    'Notification',
+    'Reliability',
+    'RepairRecord',
+    'ActivityLog',
+    'SupportedLanguage',
+    'UserLanguagePreference',
+    'AiPrediction',
+    'AiPredictionHistory',
+    'AiFeedbackLog',
+    'RecommendationScore',
+    'CategoryTranslation',
+    'ProblemTranslation',
+    'SolutionTranslation'
+]
+

@@ -1,0 +1,60 @@
+"""
+FIXCONNECT - Routes Package
+Registers all modular REST blueprints onto the Flask application.
+"""
+
+from backend.routes.auth_routes import auth_bp
+from backend.routes.customer_routes import customer_bp
+from backend.routes.technician_routes import technician_bp
+from backend.routes.admin_routes import admin_bp
+from backend.routes.booking_routes import booking_bp
+from backend.routes.technician_search_routes import technician_search_bp
+from backend.routes.location_routes import location_bp
+from backend.routes.inspection_routes import inspection_bp
+from backend.routes.estimate_routes import estimate_bp
+from backend.routes.payment_routes import payment_bp
+from backend.routes.review_routes import review_bp
+from backend.routes.complaint_routes import complaint_bp
+from backend.routes.notification_routes import notification_bp
+from backend.routes.reliability_routes import reliability_bp
+from backend.routes.ai_routes import ai_bp
+from backend.routes.i18n_routes import i18n_bp
+from backend.routes.audit_routes import audit_bp
+from backend.routes.dispute_routes import dispute_bp
+from backend.routes.inventory_routes import inventory_bp
+from backend.routes.scheduler_routes import scheduler_bp
+from backend.routes.analytics_routes import analytics_bp
+from backend.routes.warranty_routes import warranty_bp
+from backend.routes.advanced_diagnostics_routes import advanced_diagnostics_bp
+
+ALL_BLUEPRINTS = [
+    auth_bp,
+    customer_bp,
+    technician_bp,
+    admin_bp,
+    booking_bp,
+    technician_search_bp,
+    location_bp,
+    inspection_bp,
+    estimate_bp,
+    payment_bp,
+    review_bp,
+    complaint_bp,
+    notification_bp,
+    reliability_bp,
+    ai_bp,
+    i18n_bp,
+    audit_bp,
+    dispute_bp,
+    inventory_bp,
+    scheduler_bp,
+    analytics_bp,
+    warranty_bp,
+    advanced_diagnostics_bp
+]
+
+
+def register_routes(app):
+    """Registers all REST API blueprints."""
+    for bp in ALL_BLUEPRINTS:
+        app.register_blueprint(bp)
