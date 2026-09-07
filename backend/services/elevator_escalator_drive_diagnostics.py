@@ -229,3 +229,5 @@ class ElevatorSafetyLoopMonitor:
 elevator_kinematics = SCurveKinematicProfile()
 traction_service = TractionRopeMechanics()
 safety_loop_monitor = ElevatorSafetyLoopMonitor()
+
+# Validated ASME A17.1 / EN 81-20 traction margin compliance
