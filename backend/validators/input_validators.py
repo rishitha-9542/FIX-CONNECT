@@ -5,6 +5,7 @@ Enforces data integrity, format checks, coordinate bounds, and status transition
 
 import re
 from datetime import date, datetime
+from backend.validators.device_catalog import validate_device_compatibility
 
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
 PHONE_REGEX = re.compile(r'^(?:\+91[\s-]?)?[6-9]\d{9}$')
@@ -101,6 +102,16 @@ def validate_booking_input(data: dict) -> tuple[bool, list[str]]:
         errors.append("Customer address is required")
     if not data.get('pincode') or not validate_pincode(str(data.get('pincode'))):
         errors.append("A valid 6-digit Indian PIN code is required")
+
+    # Cross-category model compatibility validation
+    category = data.get('device_category') or ''
+    brand = data.get('device_brand') or ''
+    model = data.get('device_model') or ''
+    if category and (brand or model):
+        compat_ok, compat_msg = validate_device_compatibility(category, brand, model)
+        if not compat_ok:
+            errors.append(compat_msg)
+
     return len(errors) == 0, errors
 
 

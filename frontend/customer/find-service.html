@@ -72,10 +72,6 @@
           </ul>
         </div>
         <div class="fc-topbar-right d-flex align-items-center gap-2">
-          <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
-            <i class="bi bi-translate text-primary"></i>
-            <span class="d-none d-sm-inline fw-semibold">Language</span>
-          </button>
           <a href="map-view.html" class="fc-btn fc-btn-outline fc-btn-sm"><i class="bi bi-geo-alt"></i> Map View</a>
         </div>
       </header>
@@ -114,19 +110,8 @@
                 <div class="col-md-6">
                   <div class="fc-form-group">
                     <label class="fc-label" for="deviceBrand">Brand / Manufacturer <span class="text-danger">*</span></label>
-                    <select class="form-select fc-select" id="deviceBrand">
-                      <option value="Samsung" selected>Samsung</option>
-                      <option value="LG">LG</option>
-                      <option value="Whirlpool">Whirlpool</option>
-                      <option value="Bosch">Bosch</option>
-                      <option value="IFB">IFB</option>
-                      <option value="Godrej">Godrej</option>
-                      <option value="Daikin">Daikin</option>
-                      <option value="Sony">Sony</option>
-                      <option value="Dell">Dell</option>
-                      <option value="HP">HP</option>
-                      <option value="Apple">Apple</option>
-                      <option value="Other">Other Brand</option>
+                    <select class="form-select fc-select" id="deviceBrand" onchange="onBrandChange()">
+                      <!-- Injected dynamically via FCDeviceCatalog -->
                     </select>
                   </div>
                 </div>
@@ -135,10 +120,7 @@
                   <div class="fc-form-group">
                     <label class="fc-label" for="deviceType">Device Type / Model <span class="text-danger">*</span></label>
                     <select class="form-select fc-select" id="deviceType">
-                      <option value="Front Load Fully Automatic" selected>Front Load Fully Automatic</option>
-                      <option value="Top Load Fully Automatic">Top Load Fully Automatic</option>
-                      <option value="Semi-Automatic Twin Tub">Semi-Automatic Twin Tub</option>
-                      <option value="Inverter Direct Drive">Inverter Direct Drive Model</option>
+                      <!-- Injected dynamically via FCDeviceCatalog based on category and brand -->
                     </select>
                   </div>
                 </div>
@@ -153,14 +135,10 @@
               <div class="fc-form-group mb-3">
                 <label class="fc-label" for="problemDesc">Problem Description <span class="text-danger">*</span></label>
                 <textarea class="form-control fc-textarea" id="problemDesc" rows="3" placeholder="Describe symptoms in plain English, e.g.: Washing machine is ON but water is not coming inside.">Washing machine is ON but water is not coming inside.</textarea>
-                <div class="d-flex justify-content-between mt-2">
+                <div class="d-flex justify-content-between mt-2 flex-wrap gap-2">
                   <span class="text-muted small">Try sample queries:</span>
-                  <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Washing machine is ON but water is not coming inside.')">Water Inlet Issue</button>
-                    <span class="text-muted">•</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Water stays inside drum after wash cycle and does not drain.')">Drain Blockage</button>
-                    <span class="text-muted">•</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('Loud violent banging sound and shaking during spin cycle.')">Spin Vibration</button>
+                  <div class="d-flex gap-2 flex-wrap" id="sampleQueriesContainer">
+                    <!-- Injected dynamically based on category -->
                   </div>
                 </div>
               </div>
@@ -240,6 +218,7 @@
   <script src="../js/mockData.js"></script>
   <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
+  <script src="../js/deviceCatalog.js"></script>
   <script>
     let selectedCategory = 'Washing Machine';
 
@@ -247,50 +226,167 @@
       // URL query parameter parsing
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('cat');
-      if (catParam) selectedCategory = catParam;
+      if (catParam) {
+        selectedCategory = catParam;
+      }
 
       renderCategoryPicker();
+      syncDeviceDropdowns(selectedCategory);
     });
 
     function renderCategoryPicker() {
       const container = document.getElementById('categoryPicker');
-      if (!container || !window.FC_MOCK_DATA) return;
+      if (!container) return;
 
-      container.innerHTML = window.FC_MOCK_DATA.deviceCategories.map(cat => `
-        <div class="col-6 col-md-4 col-lg-3">
-          <div class="fc-category-card p-3 ${cat.name === selectedCategory ? 'selected' : ''}" onclick="pickCategory('${cat.name}')">
-            <div class="fc-category-icon" style="width: 44px; height: 44px; font-size: 1.25rem; margin-bottom: 0.5rem;">
-              <i class="bi ${cat.icon}"></i>
+      const categories = (window.FCDeviceCatalog && window.FCDeviceCatalog.getCategories)
+        ? window.FCDeviceCatalog.getCategories()
+        : (window.FC_MOCK_DATA ? window.FC_MOCK_DATA.deviceCategories.map(c => c.name) : []);
+
+      container.innerHTML = categories.map(catName => {
+        const meta = (window.FC_DEVICE_CATALOG && window.FC_DEVICE_CATALOG[catName]) || {};
+        const icon = meta.icon || 'bi-gear';
+        const isSelected = catName.toLowerCase() === selectedCategory.toLowerCase();
+        return `
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="fc-category-card p-3 ${isSelected ? 'selected' : ''}" onclick="pickCategory('${catName.replace(/'/g, "\\'")}')">
+              <div class="fc-category-icon" style="width: 44px; height: 44px; font-size: 1.25rem; margin-bottom: 0.5rem;">
+                <i class="bi ${icon}"></i>
+              </div>
+              <div class="fc-category-name" style="font-size: 0.85rem;">${catName}</div>
             </div>
-            <div class="fc-category-name" style="font-size: 0.85rem;">${cat.name}</div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function syncDeviceDropdowns(categoryName) {
+      const brandSelect = document.getElementById('deviceBrand');
+      const modelSelect = document.getElementById('deviceType');
+      if (!brandSelect || !modelSelect || !window.FCDeviceCatalog) return;
+
+      // 1. Clear previous selections
+      brandSelect.innerHTML = '';
+      modelSelect.innerHTML = '';
+
+      // 2. Populate brands for category
+      const brands = window.FCDeviceCatalog.getBrandsForCategory(categoryName);
+      brands.forEach((brand, idx) => {
+        const opt = document.createElement('option');
+        opt.value = brand;
+        opt.textContent = brand;
+        if (idx === 0) opt.selected = true;
+        brandSelect.appendChild(opt);
+      });
+
+      // 3. Populate models for selected brand and category
+      const initialBrand = brandSelect.value;
+      updateModelOptions(categoryName, initialBrand);
+
+      // 4. Update dynamic sample queries and description
+      updateSampleQueries(categoryName);
+    }
+
+    function updateModelOptions(categoryName, brandName) {
+      const modelSelect = document.getElementById('deviceType');
+      if (!modelSelect || !window.FCDeviceCatalog) return;
+
+      modelSelect.innerHTML = '';
+      const models = window.FCDeviceCatalog.getModelsForCategoryAndBrand(categoryName, brandName);
+      models.forEach((model, idx) => {
+        const opt = document.createElement('option');
+        opt.value = model;
+        opt.textContent = model;
+        if (idx === 0) opt.selected = true;
+        modelSelect.appendChild(opt);
+      });
+    }
+
+    function onBrandChange() {
+      const brandSelect = document.getElementById('deviceBrand');
+      if (!brandSelect) return;
+      updateModelOptions(selectedCategory, brandSelect.value);
+    }
+
+    function updateSampleQueries(categoryName) {
+      const container = document.getElementById('sampleQueriesContainer');
+      const descInput = document.getElementById('problemDesc');
+      if (!window.FCDeviceCatalog) return;
+
+      const queries = window.FCDeviceCatalog.getSampleQueries(categoryName);
+      if (queries && queries.length > 0) {
+        if (descInput) {
+          descInput.value = queries[0].text;
+          descInput.placeholder = `Describe symptoms, e.g.: ${queries[0].text}`;
+        }
+        if (container) {
+          container.innerHTML = queries.map((q, idx) => `
+            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setQuery('${q.text.replace(/'/g, "\\'")}')">${q.label}</button>
+            ${idx < queries.length - 1 ? '<span class="text-muted">•</span>' : ''}
+          `).join('');
+        }
+      }
     }
 
     function pickCategory(name) {
       selectedCategory = name;
       renderCategoryPicker();
-      FCUtils.showToast(`Selected category: ${name}`, 'info');
+      syncDeviceDropdowns(name);
+      if (window.FCUtils) {
+        FCUtils.showToast(`Selected category: ${name}`, 'info');
+      }
     }
 
     function setQuery(text) {
-      document.getElementById('problemDesc').value = text;
+      const desc = document.getElementById('problemDesc');
+      if (desc) desc.value = text;
     }
 
     function previewUpload(input, badgeId) {
       if (input.files && input.files[0]) {
         const badge = document.getElementById(badgeId);
-        badge.textContent = input.files[0].name;
-        badge.classList.remove('d-none');
-        FCUtils.showToast(`Attached: ${input.files[0].name}`, 'success');
+        if (badge) {
+          badge.textContent = input.files[0].name;
+          badge.classList.remove('d-none');
+        }
+        if (window.FCUtils) {
+          FCUtils.showToast(`Attached: ${input.files[0].name}`, 'success');
+        }
       }
     }
 
     function triggerDiagnosis() {
-      const query = document.getElementById('problemDesc').value.trim();
-      const brand = document.getElementById('deviceBrand').value;
-      const type = document.getElementById('deviceType').value;
+      const query = (document.getElementById('problemDesc') ? document.getElementById('problemDesc').value : '').trim();
+      const brand = document.getElementById('deviceBrand') ? document.getElementById('deviceBrand').value : '';
+      const type = document.getElementById('deviceType') ? document.getElementById('deviceType').value : '';
+
+      if (!query || query.length < 5) {
+        if (window.FCUtils) {
+          FCUtils.showToast('Please provide a detailed problem description (at least 5 characters).', 'warning');
+        } else {
+          alert('Please provide a problem description.');
+        }
+        return;
+      }
+
+      if (!brand || !type) {
+        if (window.FCUtils) {
+          FCUtils.showToast('Please select a valid device brand and model.', 'warning');
+        } else {
+          alert('Please select a valid device brand and model.');
+        }
+        return;
+      }
+
+      // Check cross-category validation
+      if (window.FCDeviceCatalog && !window.FCDeviceCatalog.isValidCombination(selectedCategory, brand, type)) {
+        const msg = `Selected model "${type}" does not match category "${selectedCategory}". Please select a valid model.`;
+        if (window.FCUtils) {
+          FCUtils.showToast(msg, 'danger');
+        } else {
+          alert(msg);
+        }
+        return;
+      }
 
       // Save query parameters to sessionStorage for the next page
       sessionStorage.setItem('FC_DIAGNOSIS_QUERY', query);
@@ -324,10 +420,6 @@
     <a href="payments.html" class="fc-bottom-nav-item">
       <i class="bi bi-credit-card"></i>
       <span>Pay</span>
-    </a>
-    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
-      <i class="bi bi-translate"></i>
-      <span>Language</span>
     </a>
     <a href="profile.html" class="fc-bottom-nav-item">
       <i class="bi bi-person"></i>
