@@ -262,3 +262,5 @@ class BatteryHealthEstimator:
 
 # Global battery diagnostics instance
 battery_service = BatteryHealthEstimator()
+
+# Verified Randles equivalent circuit Nyquist semicircle fits
