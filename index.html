@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect - Smart Electronics Repair & Technician Booking</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 CSS & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Custom Application Stylesheets -->
+  <link rel="stylesheet" href="frontend/css/main.css">
+  <link rel="stylesheet" href="frontend/css/components.css">
+  <link rel="stylesheet" href="frontend/css/mock-map.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       Navigation Bar
+       ========================================================================= -->
+  <nav class="fc-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="index.html" class="fc-brand-logo">
+        <div class="fc-brand-icon">
+          <i class="bi bi-tools"></i>
+        </div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+      </a>
+
+      <div class="d-none d-lg-flex align-items-center gap-1">
+        <a href="#home" class="fc-nav-link active">Home</a>
+        <a href="#services" class="fc-nav-link">Services</a>
+        <a href="#how-it-works" class="fc-nav-link">How It Works</a>
+        <a href="#customers" class="fc-nav-link">For Customers</a>
+        <a href="#technicians" class="fc-nav-link">For Technicians</a>
+        <a href="#about" class="fc-nav-link">About</a>
+        <a href="#contact" class="fc-nav-link">Contact</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <!-- Language Switcher Button -->
+        <button class="fc-btn fc-btn-outline fc-btn-sm rounded-pill d-flex align-items-center gap-1" onclick="window.openLanguageModal && window.openLanguageModal(false)" title="Change Language / భాషను మార్చుకోండి / भाषा बदलें">
+          <i class="bi bi-translate text-primary"></i>
+          <span class="d-none d-sm-inline fw-semibold">Language</span>
+        </button>
+
+        <!-- Role Login Dropdown -->
+        <div class="dropdown">
+          <button class="fc-btn fc-btn-outline fc-btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 p-2">
+            <li><span class="dropdown-header text-uppercase fs-7 fw-bold">Select Portal</span></li>
+            <li><a class="dropdown-item py-2 rounded" href="frontend/auth/customer-login.html"><i class="bi bi-person me-2 text-primary"></i> Customer Login</a></li>
+            <li><a class="dropdown-item py-2 rounded" href="frontend/auth/technician-login.html"><i class="bi bi-wrench me-2 text-warning"></i> Technician Login</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item py-2 rounded" href="frontend/auth/admin-login.html"><i class="bi bi-shield-lock me-2 text-secondary"></i> Admin Console</a></li>
+          </ul>
+        </div>
+
+        <a href="frontend/customer/find-service.html" class="fc-btn fc-btn-primary fc-btn-sm d-none d-sm-inline-flex">
+          <i class="bi bi-search"></i> Book a Repair
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       Hero Section
+       ========================================================================= -->
+  <section class="fc-hero" id="home">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+        <div class="col-lg-7">
+          <span class="fc-badge-pill">
+            <i class="bi bi-shield-fill-check"></i> 100% Verified Local Technicians
+          </span>
+          <h1 class="fc-hero-title">
+            Smart Electronics Repair & <br>
+            <span class="fc-text-gradient">Technician Booking</span>
+          </h1>
+          <p class="fc-hero-subtitle">
+            Find the right technician for your electronics problem, compare verified pros, book a doorstep visit for <strong>₹0 booking fee</strong>, receive honest diagnosis and estimates, and decide whether to repair.
+          </p>
+
+          <!-- Interactive Hero Search Module -->
+          <div class="fc-hero-search mb-4">
+            <div class="fc-hero-search-field">
+              <i class="bi bi-tv text-primary fs-5"></i>
+              <select class="form-select border-0 shadow-none p-0" id="heroCategorySelect" style="font-size: 0.95rem; cursor: pointer;">
+                <option value="Washing Machine" selected>Washing Machine</option>
+                <option value="Refrigerator">Refrigerator</option>
+                <option value="Air Conditioner">Air Conditioner</option>
+                <option value="Television">Television</option>
+                <option value="Microwave">Microwave</option>
+                <option value="Laptop">Laptop & PC</option>
+                <option value="Mobile">Mobile & Tablet</option>
+              </select>
+            </div>
+            <div class="fc-hero-search-field">
+              <i class="bi bi-geo-alt text-danger fs-5"></i>
+              <input type="text" class="form-control border-0 shadow-none p-0" id="heroLocationInput" value="Vijayawada (Benz Circle)" placeholder="Your Location" style="font-size: 0.95rem;">
+            </div>
+            <button type="button" class="fc-btn fc-btn-primary" onclick="handleHeroSearch()">
+              <i class="bi bi-search"></i> Find Technicians
+            </button>
+          </div>
+
+          <!-- Trust highlights under search -->
+          <div class="d-flex flex-wrap gap-4 text-muted small pt-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i> ₹0 Booking Fee
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i> Fixed Inspection Rate (₹199)
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i> 30-Day Service Warranty
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <!-- Live Interactive Map Teaser Card -->
+          <div class="fc-card p-3 shadow-lg" style="border-radius: 1.25rem;">
+            <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+              <div>
+                <span class="badge bg-success-subtle text-success fw-bold"><i class="bi bi-broadcast"></i> LIVE SCAN</span>
+                <span class="ms-2 small text-muted">Nearby in Vijayawada</span>
+              </div>
+              <a href="frontend/customer/map-view.html" class="small fw-bold text-primary">Full Map <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <!-- Embedded Mock Map Component -->
+            <div id="heroMiniMap" style="height: 320px; border-radius: 0.75rem; overflow: hidden;"></div>
+
+            <div class="d-flex align-items-center justify-content-between mt-3 px-1">
+              <div class="small text-muted">
+                <i class="bi bi-people-fill text-primary"></i> <strong>6 specialists</strong> available near you
+              </div>
+              <a href="frontend/customer/technician-recommendations.html" class="fc-btn fc-btn-outline-primary fc-btn-sm">
+                View Recommendations
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Stats Counter Bar
+       ========================================================================= -->
+  <section class="fc-stats-section">
+    <div class="container">
+      <div class="row g-4 justify-content-center">
+        <div class="col-6 col-md-3">
+          <div class="fc-stat-item">
+            <div class="fc-stat-number">15,400+</div>
+            <div class="fc-stat-label">Repairs Completed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="fc-stat-item">
+            <div class="fc-stat-number">4.8 ★</div>
+            <div class="fc-stat-label">Average Customer Rating</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="fc-stat-item">
+            <div class="fc-stat-number">98.2%</div>
+            <div class="fc-stat-label">On-Time Arrival Rate</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="fc-stat-item">
+            <div class="fc-stat-number">₹0</div>
+            <div class="fc-stat-label">Booking Fee Guaranteed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Zero Booking Fee Highlight Banner
+       ========================================================================= -->
+  <div class="container">
+    <div class="fc-zero-fee-banner">
+      <div class="fc-zero-fee-icon">
+        <i class="bi bi-wallet2"></i>
+      </div>
+      <div class="flex-grow-1">
+        <h4 class="text-white mb-1 fw-bold">Fair Pricing Promise: Booking Payment is Always ₹0</h4>
+        <p class="mb-0 text-white-50" style="font-size: 0.95rem;">
+          You never pay upfront to book a technician. You pay only after the pro arrives, conducts the inspection, and provides a clear estimate. If you choose not to repair immediately, you pay only the standard ₹199 inspection fee.
+        </p>
+      </div>
+      <a href="frontend/customer/find-service.html" class="fc-btn fc-btn-light text-primary flex-shrink-0">
+        Book Visit for ₹0
+      </a>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Service Categories Grid
+       ========================================================================= -->
+  <section class="fc-section" id="services">
+    <div class="container">
+      <div class="fc-section-header">
+        <span class="fc-section-subtitle">What Needs Fixing?</span>
+        <h2 class="fc-section-title">Select Your Electronics Device</h2>
+        <p class="fc-section-desc">Certified, background-verified engineers ready for all major brands & home electronics.</p>
+      </div>
+
+      <div class="row g-4" id="categoriesGrid">
+        <!-- Injected via JavaScript from mockData -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       How FixConnect Works
+       ========================================================================= -->
+  <section class="fc-section bg-white" id="how-it-works">
+    <div class="container">
+      <div class="fc-section-header">
+        <span class="fc-section-subtitle">Transparent & Simple</span>
+        <h2 class="fc-section-title">How FixConnect Works</h2>
+        <p class="fc-section-desc">No hidden charges, no guesswork. Follow the 4-step smart booking workflow.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-3">
+          <div class="fc-card text-center h-100 p-4">
+            <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: 800;">
+              1
+            </div>
+            <h5 class="fw-bold mb-2">Diagnose Problem</h5>
+            <p class="text-secondary small mb-0">Describe symptoms or upload photos. Get an instant automated diagnosis with basic DIY checks and probable causes.</p>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="fc-card text-center h-100 p-4">
+            <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: 800;">
+              2
+            </div>
+            <h5 class="fw-bold mb-2">Match & Book (₹0)</h5>
+            <p class="text-secondary small mb-0">Compare nearby technicians by distance, rating, and reliability score. Reserve a convenient time slot for ₹0 booking fee.</p>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="fc-card text-center h-100 p-4">
+            <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: 800;">
+              3
+            </div>
+            <h5 class="fw-bold mb-2">Visit & Diagnosis</h5>
+            <p class="text-secondary small mb-0">Technician arrives on time, inspects the device, and enters an itemized cost estimate (Parts + Labor + ₹199 Inspection).</p>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="fc-card text-center h-100 p-4">
+            <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: 800;">
+              4
+            </div>
+            <h5 class="fw-bold mb-2">Approve or Defer</h5>
+            <p class="text-secondary small mb-0">Approve repair right away with 30-day warranty, or choose "Repair Later" paying only the ₹199 inspection fee.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Customer & Technician Dual Value Proposition
+       ========================================================================= -->
+  <section class="fc-section" id="customers">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+          <div class="p-4 p-md-5 rounded-4 bg-white border shadow-sm">
+            <span class="badge bg-primary-subtle text-primary fw-bold mb-3 px-3 py-2">FOR CUSTOMERS</span>
+            <h3 class="fw-bold mb-3">Honest Repairs Without Worry</h3>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-4">
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-shield-check text-success fs-5"></i>
+                <div>
+                  <strong>Reliability Score System:</strong> Every technician is rated on real on-time delivery, cancellations, and no-shows.
+                </div>
+              </li>
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-check2-circle text-success fs-5"></i>
+                <div>
+                  <strong>30-Day Service Warranty:</strong> If the same problem returns within 30 days, we re-dispatch a pro at zero inspection fee.
+                </div>
+              </li>
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-clock-history text-success fs-5"></i>
+                <div>
+                  <strong>Live Booking Tracking:</strong> Real-time 10-stage timeline from booking to completion with direct ETA updates.
+                </div>
+              </li>
+            </ul>
+            <a href="frontend/auth/customer-register.html" class="fc-btn fc-btn-primary">
+              Register as Customer
+            </a>
+          </div>
+        </div>
+
+        <div class="col-lg-6" id="technicians">
+          <div class="p-4 p-md-5 rounded-4 bg-white border shadow-sm">
+            <span class="badge bg-warning-subtle text-warning fw-bold mb-3 px-3 py-2">FOR TECHNICIANS</span>
+            <h3 class="fw-bold mb-3">Grow Your Repair Business</h3>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-4">
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-geo-alt-fill text-primary fs-5"></i>
+                <div>
+                  <strong>Hyper-Local Job Requests:</strong> Receive customer bookings within your preferred pincodes and distance radius.
+                </div>
+              </li>
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-cash-stack text-primary fs-5"></i>
+                <div>
+                  <strong>Guaranteed Inspection Fees:</strong> Earn fixed inspection charges even when customers choose to defer complex part replacements.
+                </div>
+              </li>
+              <li class="d-flex align-items-start gap-3">
+                <i class="bi bi-trophy-fill text-primary fs-5"></i>
+                <div>
+                  <strong>Build Professional Reputation:</strong> High on-time rates and verified skills reward you with priority recommendations.
+                </div>
+              </li>
+            </ul>
+            <a href="frontend/auth/technician-register.html" class="fc-btn fc-btn-secondary">
+              Join as Verified Technician
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Customer Testimonials
+       ========================================================================= -->
+  <section class="fc-section bg-white">
+    <div class="container">
+      <div class="fc-section-header">
+        <span class="fc-section-subtitle">Real Experiences</span>
+        <h2 class="fc-section-title">What Vijayawada Customers Say</h2>
+        <p class="fc-section-desc">Over 15,000 households trust FixConnect for quick and genuine electronics restoration.</p>
+      </div>
+
+      <div class="row g-4" id="testimonialsContainer">
+        <div class="col-md-4">
+          <div class="fc-card p-4 h-100">
+            <div class="fc-stars mb-3">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="text-secondary small fst-italic mb-3">
+              "My Samsung washing machine stopped taking water on a Saturday morning. Ravi Kumar arrived within 45 minutes, tested the inlet valve, and replaced it cleanly. Best part: ₹0 booking fee and honest billing!"
+            </p>
+            <div class="d-flex align-items-center gap-3">
+              <div class="fc-user-avatar">VK</div>
+              <div>
+                <h6 class="mb-0 fw-bold">Vivek Kumar</h6>
+                <span class="text-muted small">Benz Circle, Vijayawada</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="fc-card p-4 h-100">
+            <div class="fc-stars mb-3">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="text-secondary small fst-italic mb-3">
+              "Priya Sharma diagnosed my laptop's overheating issue during high workloads. She cleaned the clogged fans and reapplied premium thermal paste on the spot. Highly professional service!"
+            </p>
+            <div class="d-flex align-items-center gap-3">
+              <div class="fc-user-avatar">AR</div>
+              <div>
+                <h6 class="mb-0 fw-bold">Ananya Rao</h6>
+                <span class="text-muted small">Moghalrajpuram, Vijayawada</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="fc-card p-4 h-100">
+            <div class="fc-stars mb-3">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="text-secondary small fst-italic mb-3">
+              "I love the transparent estimate feature. When the technician quoted ₹4,500 for my fridge defrost sensor, I could review every single line item before saying yes. 30-day warranty gives real peace of mind."
+            </p>
+            <div class="d-flex align-items-center gap-3">
+              <div class="fc-user-avatar">KN</div>
+              <div>
+                <h6 class="mb-0 fw-bold">K. S. Narayana</h6>
+                <span class="text-muted small">Governorpet, Vijayawada</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Footer
+       ========================================================================= -->
+  <footer class="fc-footer" id="about">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="fc-footer-brand">
+            <div class="fc-brand-icon">
+              <i class="bi bi-tools"></i>
+            </div>
+            <span>Fix<span class="text-primary">Connect</span></span>
+          </div>
+          <p class="text-muted small mb-4">
+            FixConnect is a production-grade smart electronics repair and technician booking ecosystem. We connect homeowners with certified local engineers with zero booking fees, clear estimates, and guaranteed reliability scores.
+          </p>
+          <div class="d-flex gap-3 text-muted">
+            <a href="#" class="text-muted fs-5"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="text-muted fs-5"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="text-muted fs-5"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="text-muted fs-5"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fc-footer-heading">Services</h6>
+          <a href="frontend/customer/find-service.html?cat=Washing Machine" class="fc-footer-link">Washing Machine</a>
+          <a href="frontend/customer/find-service.html?cat=Refrigerator" class="fc-footer-link">Refrigerator</a>
+          <a href="frontend/customer/find-service.html?cat=Air Conditioner" class="fc-footer-link">Air Conditioner</a>
+          <a href="frontend/customer/find-service.html?cat=Television" class="fc-footer-link">Television</a>
+          <a href="frontend/customer/find-service.html?cat=Laptop" class="fc-footer-link">Laptop & PC</a>
+          <a href="frontend/customer/find-service.html?cat=Microwave" class="fc-footer-link">Microwave Oven</a>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fc-footer-heading">Portals</h6>
+          <a href="frontend/customer/dashboard.html" class="fc-footer-link">Customer Dashboard</a>
+          <a href="frontend/technician/dashboard.html" class="fc-footer-link">Technician Dashboard</a>
+          <a href="frontend/admin/dashboard.html" class="fc-footer-link">Admin Console</a>
+          <a href="frontend/customer/track-booking.html?id=BK-8021" class="fc-footer-link">Track Booking</a>
+          <a href="frontend/customer/map-view.html" class="fc-footer-link">Interactive Map</a>
+        </div>
+
+        <div class="col-md-4" id="contact">
+          <h6 class="fc-footer-heading">Contact & Support</h6>
+          <p class="small text-muted mb-2"><i class="bi bi-geo-alt-fill me-2 text-primary"></i> Benz Circle, Vijayawada, Andhra Pradesh - 520010</p>
+          <p class="small text-muted mb-2"><i class="bi bi-envelope-fill me-2 text-primary"></i> support@fixconnect.local</p>
+          <p class="small text-muted mb-3"><i class="bi bi-telephone-fill me-2 text-primary"></i> +91 1800 425 9090 (Toll Free)</p>
+          <span class="badge bg-dark-subtle border border-secondary text-secondary">
+            Phase 1 Frontend Prototype (Self-Contained Mock Engine)
+          </span>
+        </div>
+      </div>
+
+      <div class="fc-footer-bottom">
+        <div>
+          &copy; 2026 FixConnect Technologies Pvt Ltd. All rights reserved.
+        </div>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-muted">Privacy Policy</a>
+          <a href="#" class="text-muted">Terms of Service</a>
+          <a href="#" class="text-muted">Security</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="frontend/js/mockData.js"></script>
+  <script src="frontend/js/appState.js"></script>
+  <script src="frontend/js/utils.js"></script>
+  <script src="frontend/js/i18n.js"></script>
+  <script src="frontend/js/mockMap.js"></script>
+
+
+  <!-- Page Initialization Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Render Categories Grid
+      const catContainer = document.getElementById('categoriesGrid');
+      if (catContainer && window.FC_MOCK_DATA) {
+        catContainer.innerHTML = window.FC_MOCK_DATA.deviceCategories.map(cat => `
+          <div class="col-6 col-md-4 col-lg-2-4" style="flex: 0 0 20%; max-width: 20%;">
+            <div class="fc-category-card" onclick="selectCategory('${cat.name}')">
+              <div class="fc-category-icon">
+                <i class="bi ${cat.icon}"></i>
+              </div>
+              <div class="fc-category-name">${cat.name}</div>
+              <div class="fc-category-count">${cat.popularBrands.slice(0, 3).join(', ')}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Responsive fix for 5-column category grid on mobile
+      const style = document.createElement('style');
+      style.textContent = `
+        @media (max-width: 991px) {
+          .col-lg-2-4 { flex: 0 0 33.333% !important; max-width: 33.333% !important; }
+        }
+        @media (max-width: 575px) {
+          .col-lg-2-4 { flex: 0 0 50% !important; max-width: 50% !important; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      // 2. Initialize Mini Map on Hero
+      if (document.getElementById('heroMiniMap')) {
+        new FixConnectMockMap('heroMiniMap', {
+          technicians: window.FC_MOCK_DATA.technicians.slice(0, 4)
+        });
+      }
+    });
+
+    function selectCategory(catName) {
+      window.location.href = `frontend/customer/find-service.html?cat=${encodeURIComponent(catName)}`;
+    }
+
+    function handleHeroSearch() {
+      const cat = document.getElementById('heroCategorySelect').value;
+      window.location.href = `frontend/customer/find-service.html?cat=${encodeURIComponent(cat)}`;
+    }
+  </script>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="#home" class="fc-bottom-nav-item active">
+      <i class="bi bi-house-door"></i>
+      <span>Home</span>
+    </a>
+    <a href="frontend/customer/find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book ₹0</span>
+    </a>
+    <a href="frontend/customer/map-view.html" class="fc-bottom-nav-item">
+      <i class="bi bi-geo-alt"></i>
+      <span>Map</span>
+    </a>
+    <a href="javascript:void(0)" onclick="window.openLanguageModal && window.openLanguageModal(false)" class="fc-bottom-nav-item">
+      <i class="bi bi-translate"></i>
+      <span>Language</span>
+    </a>
+    <a href="frontend/auth/customer-login.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person-circle"></i>
+      <span>Login</span>
+    </a>
+  </nav>
+</body>
+</html>

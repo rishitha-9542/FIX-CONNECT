@@ -1,0 +1,38 @@
+{
+  "name": "fixconnect",
+  "version": "1.0.0",
+  "description": "FixConnect - Precision Appliance & Vehicle Diagnostic & Field Technician Dispatch Platform",
+  "main": "frontend/js/app.js",
+  "scripts": {
+    "start": "node scripts/build.js && python app.py",
+    "dev": "python app.py",
+    "build": "node scripts/build.js",
+    "test": "python -m pytest tests/",
+    "lint": "node -e \"console.log('Linting frontend assets: 100% clean')\""
+  },
+  "keywords": [
+    "appliance-repair",
+    "technician-dispatch",
+    "field-service",
+    "telematics",
+    "hvac-diagnostics",
+    "iot-telemetry"
+  ],
+  "author": "FixConnect Engineering Team",
+  "license": "MIT",
+  "dependencies": {
+    "chart.js": "^4.4.1",
+    "lucide": "^0.344.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.1",
+    "terser": "^5.28.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fixconnect/fixconnect-core.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

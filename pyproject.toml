@@ -1,0 +1,33 @@
+[tool.poetry]
+name = "fixconnect"
+version = "1.0.0"
+description = "FixConnect Precision Appliance & Vehicle Diagnostic & Field Technician Dispatch Platform"
+authors = ["FixConnect Core Engineering <engineering@fixconnect.local>"]
+readme = "README.md"
+packages = [{include = "backend"}, {include = "ai_ml"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+Flask = "^3.0.0"
+Flask-SQLAlchemy = "^3.1.1"
+Flask-CORS = "^4.0.0"
+PyJWT = "^2.8.0"
+Werkzeug = "^3.0.1"
+python-dotenv = "^1.0.0"
+PyMySQL = "^1.1.0"
+cryptography = "^42.0.0"
+requests = "^2.31.0"
+numpy = ">=1.24.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+pytest-cov = "^4.1.0"
+flake8 = "^7.0.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

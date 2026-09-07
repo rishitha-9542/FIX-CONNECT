@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fixconnect_app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=fixconnect-super-secret-production-key-2026
+      - MYSQL_USER=fixconnect_user
+      - MYSQL_PASSWORD=fixconnect_secure_pwd_2026
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+      - MYSQL_DB=fixconnect_db
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fixconnect_net
+
+  db:
+    image: mysql:8.0
+    container_name: fixconnect_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secure_password_2026
+      MYSQL_DATABASE: fixconnect_db
+      MYSQL_USER: fixconnect_user
+      MYSQL_PASSWORD: fixconnect_secure_pwd_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secure_password_2026"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fixconnect_net
+
+networks:
+  fixconnect_net:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
