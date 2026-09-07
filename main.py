@@ -13,7 +13,15 @@ if PROJECT_ROOT not in sys.path:
 
 from backend.app import create_app
 from database.init_db import init_database
-from backend.database import db_health_check
+from backend.extensions import db
+
+
+def db_health_check():
+    try:
+        db.session.execute(db.text("SELECT 1"))
+        return True, "Database connection operational"
+    except Exception as e:
+        return False, str(e)
 
 
 def parse_args():
