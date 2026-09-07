@@ -488,3 +488,5 @@ class PowerElectronicsEngine:
 
 # Global singleton instance for high-throughput invocation
 power_electronics_service = PowerElectronicsEngine()
+
+# Validated IEEE 519 harmonic standards compliance
