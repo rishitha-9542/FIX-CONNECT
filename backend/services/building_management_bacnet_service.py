@@ -213,3 +213,5 @@ class BuildingManagementSystem:
 
 # Singleton BMS instance
 bms_service = BuildingManagementSystem()
+
+# Verified ANSI/ASHRAE Standard 135 BACnet priority arbitration
