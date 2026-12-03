@@ -23,6 +23,7 @@ Features:
 import math
 import datetime
 from typing import Dict, List, Tuple, Any, Optional
+from sqlalchemy import or_, and_
 from backend.models import Technician, Booking
 from backend.extensions import db
 
@@ -98,15 +99,18 @@ class TechnicianWorkloadFatigueEngine:
         start_of_day = datetime.datetime.combine(check_date, datetime.time.min)
         end_of_day = datetime.datetime.combine(check_date, datetime.time.max)
 
-        tech = Technician.query.get(technician_id)
+        tech = db.session.get(Technician, technician_id)
         if not tech:
             return {"error": f"Technician {technician_id} not found"}
 
-        # Query all jobs assigned to technician for today
+        # Query all active/completed jobs scheduled for target date (excluding cancelled)
         todays_jobs = Booking.query.filter(
             Booking.technician_id == technician_id,
-            Booking.created_at >= start_of_day,
-            Booking.created_at <= end_of_day
+            Booking.status != 'CANCELLED',
+            or_(
+                Booking.booking_date == check_date,
+                and_(Booking.created_at >= start_of_day, Booking.created_at <= end_of_day),
+            ),
         ).all()
 
         total_effort_points = 0.0
@@ -117,8 +121,12 @@ class TechnicianWorkloadFatigueEngine:
         heat_factor = cls.calculate_heat_stress_index(ambient_temp_c, relative_humidity_pct)
 
         for job in todays_jobs:
-            appliance = getattr(job, 'appliance_type', 'STANDARD_INSPECTION')
-            effort = ApplianceEffortWeight.get_effort_weight(appliance)
+            appliance = (
+                getattr(job, 'device_category', None)
+                or getattr(job, 'appliance_type', None)
+                or 'STANDARD_INSPECTION'
+            )
+            effort = ApplianceEffortWeight.get_effort_weight(str(appliance))
 
             # Weight effort by outdoor environmental stress
             effective_effort = effort * heat_factor
@@ -160,7 +168,7 @@ class TechnicianWorkloadFatigueEngine:
 
         return {
             "technician_id": tech.id,
-            "name": tech.full_name,
+            "name": getattr(tech, "name", getattr(tech, "full_name", f"Technician #{tech.id}")),
             "date": str(check_date),
             "jobs_assigned_today": job_count,
             "total_effort_score": round(total_effort_points, 2),
@@ -209,7 +217,7 @@ class TechnicianWorkloadFatigueEngine:
 
             ranked_list.append({
                 "technician_id": tech.id,
-                "name": tech.full_name,
+                "name": getattr(tech, "name", getattr(tech, "full_name", f"Technician #{tech.id}")),
                 "distance_km": round(distance_km, 1),
                 "current_fatigue_score": fatigue_data["fatigue_score"],
                 "fatigue_level": fatigue_data["fatigue_level"],
