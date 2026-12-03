@@ -168,9 +168,6 @@
                 <button type="submit" class="fc-btn fc-btn-primary flex-grow-1 py-2">
                   <i class="bi bi-check2-circle"></i> Create Customer Account
                 </button>
-                <button type="button" class="fc-btn fc-btn-outline" onclick="fillQuickSample()">
-                  Fill Sample
-                </button>
               </div>
             </form>
 
@@ -211,21 +208,6 @@
   <script src="../js/api.js"></script>
   <script src="../js/i18n.js"></script>
   <script>
-    function fillQuickSample() {
-      document.getElementById('regName').value = 'Rishi';
-      document.getElementById('regEmail').value = 'rishi@example.com';
-      document.getElementById('regPhone').value = '9848022334';
-      document.getElementById('regPassword').value = 'secret123';
-      document.getElementById('regConfirmPassword').value = 'secret123';
-      document.getElementById('regAddress').value = 'Flat 402, Sri Krishna Heights, Benz Circle';
-      document.getElementById('regArea').value = 'Benz Circle';
-      document.getElementById('regCity').value = 'Vijayawada';
-      document.getElementById('regDistrict').value = 'Krishna';
-      document.getElementById('regState').value = 'Andhra Pradesh';
-      document.getElementById('regPincode').value = '520010';
-      FCUtils.showToast('Sample registration data filled (Rishi)', 'info');
-    }
-
     async function handleRegistration(e) {
       e.preventDefault();
       

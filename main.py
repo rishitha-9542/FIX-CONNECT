@@ -28,7 +28,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="FixConnect Production Platform Engine")
     parser.add_argument('--init-db', action='store_true', help="Initialize and seed database schema")
     parser.add_argument('--health-check', action='store_true', help="Run database connectivity check")
-    parser.add_argument('--host', default='0.0.0.0', help="Bind host address (default: 0.0.0.0)")
+    parser.add_argument('--host', default='127.0.0.1', help="Bind host address (default: 127.0.0.1)")
     parser.add_argument('--port', type=int, default=5000, help="Bind port number (default: 5000)")
     parser.add_argument('--debug', action='store_true', help="Enable debug mode")
     return parser.parse_args()
