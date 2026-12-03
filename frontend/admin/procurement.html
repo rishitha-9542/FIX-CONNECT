@@ -11,12 +11,13 @@
         .procure-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
         .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
         .status-issued { background: #dbeafe; color: #1e40af; }
+        .status-acknowledged { background: #e0e7ff; color: #3730a3; }
         .status-transit { background: #fef3c7; color: #92400e; }
-        .status-passed { background: #dcfce7; color: #15803d; }
+        .status-received { background: #ede9fe; color: #5b21b6; }
+        .status-passed, .status-stocked { background: #dcfce7; color: #15803d; }
     </style>
 </head>
 <body class="bg-light">
-    <!-- Header -->
     <header class="navbar bg-white border-bottom shadow-sm">
         <div class="container d-flex justify-content-between align-items-center py-2">
             <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Admin Cockpit</a>
@@ -28,43 +29,86 @@
     </header>
 
     <main class="procure-container">
-        <!-- Title -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1 class="h3 fw-bold text-dark">Procurement & EOQ Inventory Optimization</h1>
                 <p class="text-muted mb-0">Manage Andhra Pradesh distributor purchase orders, buffer safety stock, and Wilson-Harris EOQ models.</p>
             </div>
-            <button class="btn btn-primary" onclick="alert('Creating New PO Draft...')">+ Draft Purchase Order</button>
+            <button id="btnToggleNewPoForm" class="btn btn-primary">+ Draft Purchase Order</button>
         </div>
 
-        <!-- Quick Summary Cards -->
+        <div id="procureFeedbackAlert" style="display: none;" class="alert mb-3"></div>
+
+        <!-- Inline Purchase Order Creation Form -->
+        <div id="newPoFormCard" class="procure-card shadow-sm" style="display: none;">
+            <h2 class="h5 fw-bold mb-3">Create New Distributor Purchase Order (18% GST)</h2>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Approved Distributor</label>
+                    <select id="selPoDistributor" class="form-select">
+                        <option value="DIST_VJA_01">Auto Nagar Spares & Electricals Co.</option>
+                        <option value="DIST_VJA_02">MG Road HVAC Distributors Ltd.</option>
+                        <option value="DIST_GNT_01">Amaravati Electronic Spares Hub</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Destination Hub</label>
+                    <select id="selPoHub" class="form-select">
+                        <option value="Auto Nagar Central Hub">Auto Nagar Central Hub</option>
+                        <option value="Governorpet Transit Point">Governorpet Transit Point</option>
+                        <option value="One Town West Depot">One Town West Depot</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">SKU Code</label>
+                    <input type="text" id="txtPoSku" class="form-control" value="SKU-CAP-45-5">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Part Description</label>
+                    <input type="text" id="txtPoDesc" class="form-control" value="Dual Run Capacitor 45/5 uF (440V)">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold">Quantity</label>
+                    <input type="number" id="txtPoQty" class="form-control" value="25" min="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold">Unit Rate (₹ Excl. GST)</label>
+                    <input type="number" id="txtPoRate" class="form-control" value="420" min="1" step="0.01">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button id="btnSubmitPo" class="btn btn-success w-100 fw-bold">Issue PO</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live KPI Summary Cards -->
         <div class="row g-3 mb-4">
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Active Purchase Orders</span>
-                    <span class="fs-4 fw-bold text-primary mt-1">12 Orders</span>
-                    <span class="small text-muted">₹3,48,200 committed</span>
+                    <span id="kpiActiveOrdersCount" class="fs-4 fw-bold text-primary mt-1">--</span>
+                    <span id="kpiCommittedValue" class="small text-muted">Loading...</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Low Stock Reorder Alerts</span>
-                    <span class="fs-4 fw-bold text-danger mt-1">4 SKUs</span>
-                    <span class="small text-danger">Below Reorder Point (ROP)</span>
+                    <span id="kpiLowStockCount" class="fs-4 fw-bold text-danger mt-1">--</span>
+                    <span class="small text-danger">Threshold &le; 5 units</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Average Supplier Lead Time</span>
-                    <span class="fs-4 fw-bold text-success mt-1">1.2 Days</span>
-                    <span class="small text-success">Same-day Auto Nagar hub</span>
+                    <span id="kpiAvgLeadTime" class="fs-4 fw-bold text-success mt-1">--</span>
+                    <span class="small text-success">Regional AP network</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Total Stock Value</span>
-                    <span class="fs-4 fw-bold text-dark mt-1">₹14,92,450</span>
-                    <span class="small text-muted">Central Hub + 2 Warehouses</span>
+                    <span id="kpiTotalStockValue" class="fs-4 fw-bold text-dark mt-1">--</span>
+                    <span id="kpiCatalogSkus" class="small text-muted">Loading catalog...</span>
                 </div>
             </div>
         </div>
@@ -75,67 +119,43 @@
             <div class="row g-3 align-items-center">
                 <div class="col-md-3">
                     <label class="form-label text-muted small fw-bold">Annual Demand (D) Units</label>
-                    <input type="number" id="txtEoqDemand" class="form-control" value="1200">
+                    <input type="number" id="txtEoqDemand" class="form-control" value="1200" min="1">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label text-muted small fw-bold">Cost per Purchase Order (S)</label>
-                    <input type="number" id="txtEoqOrderCost" class="form-control" value="250">
+                    <input type="number" id="txtEoqOrderCost" class="form-control" value="250" min="1">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label text-muted small fw-bold">Annual Holding Cost / Unit (H)</label>
-                    <input type="number" id="txtEoqHolding" class="form-control" value="45">
+                    <input type="number" id="txtEoqHolding" class="form-control" value="45" min="1">
                 </div>
                 <div class="col-md-3 text-center bg-light p-3 rounded">
                     <div class="text-muted small fw-bold">Optimal Order Size (EOQ)</div>
                     <div id="lblEoqResult" class="fs-3 fw-bold text-primary">115 Units</div>
-                    <div class="small text-muted">~10.4 orders / year</div>
+                    <div id="lblEoqOrdersPerYear" class="small text-muted">~10.4 orders / year</div>
                 </div>
             </div>
         </div>
 
-        <!-- Purchase Orders Table -->
+        <!-- Persisted Purchase Orders Table -->
         <div class="procure-card shadow-sm">
-            <h2 class="h5 fw-bold mb-3">Active Purchase Orders Lifecycle Tracking</h2>
+            <h2 class="h5 fw-bold mb-3">Purchase Orders Lifecycle Tracking</h2>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th>PO Number</th>
                             <th>Distributor / Vendor</th>
-                            <th>Destination Warehouse</th>
+                            <th>Destination Hub</th>
                             <th>Line Items</th>
                             <th>Total (inc. GST)</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="poTableBody">
                         <tr>
-                            <td class="fw-bold">PO-VJA-2026-081</td>
-                            <td>Auto Nagar Spares & Electricals Co.</td>
-                            <td>Auto Nagar Central Hub</td>
-                            <td>Dual Capacitors 45/5 uF (100 qty)</td>
-                            <td>₹48,000.00</td>
-                            <td><span class="status-badge status-passed">QC_PASSED</span></td>
-                            <td><button class="btn btn-sm btn-outline-primary" onclick="alert('Stocked into warehouse inventory!')">Stock In</button></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">PO-VJA-2026-082</td>
-                            <td>MG Road HVAC Distributors Ltd.</td>
-                            <td>Governorpet Hub</td>
-                            <td>R32 Refrigerant Cylinders (15 cans)</td>
-                            <td>₹64,500.00</td>
-                            <td><span class="status-badge status-transit">IN_TRANSIT</span></td>
-                            <td><button class="btn btn-sm btn-outline-success" onclick="alert('Marked as received!')">Receive</button></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">PO-VJA-2026-083</td>
-                            <td>Amaravati Electronic Spares Hub</td>
-                            <td>One Town Branch</td>
-                            <td>Front Load Drain Pumps (30 units)</td>
-                            <td>₹27,000.00</td>
-                            <td><span class="status-badge status-issued">ISSUED</span></td>
-                            <td><button class="btn btn-sm btn-outline-secondary" onclick="alert('Awaiting dispatch acknowledgment')">Track</button></td>
+                            <td colspan="7" class="text-center text-muted py-4">Loading purchase orders from procurement ledger...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -144,20 +164,6 @@
     </main>
 
     <script src="/js/i18n.js"></script>
-    <script>
-        // Inline EOQ interactive calculator
-        function recalculateEOQ() {
-            const D = parseFloat(document.getElementById('txtEoqDemand').value) || 0;
-            const S = parseFloat(document.getElementById('txtEoqOrderCost').value) || 0;
-            const H = parseFloat(document.getElementById('txtEoqHolding').value) || 0;
-            if (D > 0 && S > 0 && H > 0) {
-                const eoq = Math.round(Math.sqrt((2 * D * S) / H));
-                document.getElementById('lblEoqResult').textContent = `${eoq} Units`;
-            }
-        }
-        document.getElementById('txtEoqDemand').addEventListener('input', recalculateEOQ);
-        document.getElementById('txtEoqOrderCost').addEventListener('input', recalculateEOQ);
-        document.getElementById('txtEoqHolding').addEventListener('input', recalculateEOQ);
-    </script>
+    <script src="/js/admin-procurement.js"></script>
 </body>
 </html>

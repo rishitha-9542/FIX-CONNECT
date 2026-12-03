@@ -7,8 +7,10 @@ Manages inventory transfers between Vijayawada service centers:
 Tracks transfer manifest states: REQUESTED -> DISPATCHED -> IN_TRANSIT -> RECEIVED -> RECONCILED.
 """
 
+import json
 from datetime import datetime, date
 from typing import Dict, List, Any, Optional, Tuple
+from flask import has_app_context
 
 
 class MultiWarehouseTransferService:
@@ -26,6 +28,64 @@ class MultiWarehouseTransferService:
     def __init__(self):
         self.transfer_manifests: Dict[str, Dict[str, Any]] = {}
         self.transit_loss_logs: List[Dict[str, Any]] = []
+
+    def _persist_manifest(
+        self,
+        manifest: Dict[str, Any],
+        source_wh_id: str,
+        target_wh_id: str,
+        created_by_user_id: Optional[int] = None,
+    ) -> None:
+        if not has_app_context():
+            return
+        from backend.extensions import db
+        from backend.models.inventory_operations import WarehouseTransferManifest
+
+        row = db.session.get(WarehouseTransferManifest, manifest["manifest_id"])
+        if row is None:
+            row = WarehouseTransferManifest(
+                manifest_id=manifest["manifest_id"],
+                source_warehouse_id=source_wh_id,
+                source_warehouse_name=manifest["source_warehouse"],
+                target_warehouse_id=target_wh_id,
+                target_warehouse_name=manifest["target_warehouse"],
+                status=manifest["status"],
+                carrier=manifest["carrier"],
+                items_json=json.dumps(manifest["items"]),
+                total_quantity=manifest["total_quantity"],
+                total_value_inr=manifest["total_value_inr"],
+                transit_losses_json=json.dumps(manifest.get("transit_losses", [])),
+                dispatched_at=manifest.get("dispatched_at"),
+                received_at=manifest.get("received_at"),
+                created_by_user_id=created_by_user_id,
+            )
+            db.session.add(row)
+        else:
+            row.status = manifest["status"]
+            row.transit_losses_json = json.dumps(manifest.get("transit_losses", []))
+            row.dispatched_at = manifest.get("dispatched_at")
+            row.received_at = manifest.get("received_at")
+        db.session.commit()
+
+    def _load_manifest_if_present(self, manifest_id: str) -> Optional[Dict[str, Any]]:
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.inventory_operations import WarehouseTransferManifest
+
+            row = db.session.get(WarehouseTransferManifest, manifest_id)
+            if row is not None:
+                manifest = row.to_dict()
+                self.transfer_manifests[manifest_id] = manifest
+                return manifest
+            return None
+        return self.transfer_manifests.get(manifest_id)
+
+    def list_manifests(self) -> List[Dict[str, Any]]:
+        if has_app_context():
+            from backend.models.inventory_operations import WarehouseTransferManifest
+            rows = WarehouseTransferManifest.query.order_by(WarehouseTransferManifest.created_at.desc()).all()
+            return [r.to_dict() for r in rows]
+        return list(self.transfer_manifests.values())
 
     def create_transfer_manifest(
         self,
@@ -48,7 +108,9 @@ class MultiWarehouseTransferService:
 
         manifest = {
             "manifest_id": manifest_id,
+            "source_warehouse_id": source_wh_id,
             "source_warehouse": self.WAREHOUSE_NODES[source_wh_id]["name"],
+            "target_warehouse_id": target_wh_id,
             "target_warehouse": self.WAREHOUSE_NODES[target_wh_id]["name"],
             "status": "REQUESTED",
             "items": items,
@@ -61,11 +123,12 @@ class MultiWarehouseTransferService:
         }
 
         self.transfer_manifests[manifest_id] = manifest
+        self._persist_manifest(manifest, source_wh_id, target_wh_id)
         return {"success": True, "manifest": manifest}
 
     def dispatch_manifest(self, manifest_id: str) -> Dict[str, Any]:
         """Marks manifest as in transit."""
-        manifest = self.transfer_manifests.get(manifest_id)
+        manifest = self._load_manifest_if_present(manifest_id)
         if not manifest:
             return {"success": False, "error": f"Manifest {manifest_id} not found"}
         if manifest["status"] != "REQUESTED":
@@ -73,6 +136,11 @@ class MultiWarehouseTransferService:
 
         manifest["status"] = "IN_TRANSIT"
         manifest["dispatched_at"] = datetime.now().isoformat()
+        self._persist_manifest(
+            manifest,
+            manifest.get("source_warehouse_id", "WH_AUTONAGAR"),
+            manifest.get("target_warehouse_id", "WH_GOVERNORPET"),
+        )
         return {"success": True, "status": manifest["status"], "dispatched_at": manifest["dispatched_at"]}
 
     def receive_and_reconcile_manifest(
@@ -85,7 +153,7 @@ class MultiWarehouseTransferService:
         Receives goods at destination and audits physical count against original manifest.
         Any discrepancies are logged to the statutory inventory loss register.
         """
-        manifest = self.transfer_manifests.get(manifest_id)
+        manifest = self._load_manifest_if_present(manifest_id)
         if not manifest:
             return {"success": False, "error": f"Manifest {manifest_id} not found"}
         if manifest["status"] != "IN_TRANSIT":
@@ -105,6 +173,12 @@ class MultiWarehouseTransferService:
                 "losses": losses
             }
             self.transit_loss_logs.append(loss_entry)
+
+        self._persist_manifest(
+            manifest,
+            manifest.get("source_warehouse_id", "WH_AUTONAGAR"),
+            manifest.get("target_warehouse_id", "WH_GOVERNORPET"),
+        )
 
         return {
             "success": True,
