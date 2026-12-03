@@ -3,10 +3,13 @@ FIXCONNECT - Spare Parts Inventory Routes (/api/inventory)
 Exposes endpoints for catalog browsing, brand/model compatibility verification, and stock reservation.
 """
 
-from flask import Blueprint, request
+from flask import Blueprint, request, g
+from backend.extensions import db
+from backend.models import Booking
 from backend.services.inventory_service import InventoryService
+from backend.utils.authz import resolve_technician_id
 from backend.utils.response import api_success, api_error
-from backend.middleware.auth_middleware import login_required
+from backend.middleware.auth_middleware import roles_required
 
 inventory_bp = Blueprint('inventory', __name__, url_prefix='/api/inventory')
 
@@ -47,15 +50,24 @@ def check_compatibility(part_id):
 
 
 @inventory_bp.route('/reserve', methods=['POST'])
-@login_required
+@roles_required('TECHNICIAN', 'ADMIN')
 def reserve_part():
     data = request.get_json() or {}
     booking_id = data.get('booking_id')
     part_id = data.get('part_id')
-    quantity = int(data.get('quantity', 1))
+    try:
+        quantity = int(data.get('quantity', 1))
+    except (TypeError, ValueError):
+        return api_error("Invalid quantity", status_code=400)
 
     if not booking_id or not part_id:
         return api_error("booking_id and part_id are required", status_code=400)
+
+    booking = db.session.get(Booking, booking_id)
+    if booking and g.current_user.role == 'TECHNICIAN':
+        tech_id = resolve_technician_id(g.current_user)
+        if booking.technician_id != tech_id:
+            return api_error("Access forbidden: You are not assigned to this booking.", status_code=403)
 
     success, msg = InventoryService.reserve_part(booking_id, part_id, quantity)
     if not success:

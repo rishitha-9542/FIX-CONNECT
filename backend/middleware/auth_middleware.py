@@ -5,19 +5,34 @@ Protects routes per role: CUSTOMER, TECHNICIAN, ADMIN.
 """
 
 from functools import wraps
-from flask import request, session, g
+from flask import request, session, g, current_app
 from backend.extensions import db
 from backend.models import User
+from backend.services.auth_service import AuthService
 from backend.utils.response import api_error
 
 
 def get_current_user():
-    """Resolves the current authenticated user from session or headers."""
-    # 1. Check Flask session
+    """
+    Resolves the current authenticated user from:
+    1. Flask session cookie
+    2. Signed JWT Bearer token in Authorization header
+    3. X-User-Id header ONLY when TESTING and ALLOW_TEST_HEADER_AUTH are both True
+    """
     user_id = session.get('user_id')
 
-    # 2. Check development/testing header override
     if not user_id:
+        auth_header = request.headers.get('Authorization', '')
+        if auth_header.startswith('Bearer '):
+            token = auth_header[7:].strip()
+            claims = AuthService.verify_access_token(token)
+            if claims and claims.get('sub'):
+                try:
+                    user_id = int(claims['sub'])
+                except (TypeError, ValueError):
+                    user_id = None
+
+    if not user_id and current_app.config.get('TESTING') is True and current_app.config.get('ALLOW_TEST_HEADER_AUTH') is True:
         test_user_id = request.headers.get('X-User-Id')
         if test_user_id:
             try:
@@ -26,7 +41,7 @@ def get_current_user():
                 pass
 
     if user_id:
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if user and user.status == 'ACTIVE':
             return user
     return None

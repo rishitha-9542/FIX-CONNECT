@@ -4,9 +4,11 @@ Manages customer disputes across 8 categories and 30-day warranty claims.
 """
 
 from flask import Blueprint, request, g
+from backend.extensions import db
 from backend.services.complaint_service import ComplaintService
 from backend.services.warranty_service import WarrantyService
 from backend.models import Complaint
+from backend.utils.authz import resolve_customer_id, resolve_technician_id
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import login_required, customer_required, admin_required
 
@@ -65,21 +67,41 @@ def report_repeat_warranty_issue():
     return api_success(data=result, message=result['message'], status_code=201)
 
 
+def _is_complaint_participant(user, complaint: Complaint) -> bool:
+    if user.role == 'ADMIN':
+        return True
+    if user.role == 'CUSTOMER':
+        return complaint.customer_id == resolve_customer_id(user)
+    if user.role == 'TECHNICIAN':
+        return complaint.technician_id == resolve_technician_id(user)
+    return False
+
+
 @complaint_bp.route('/<complaint_id>', methods=['GET'])
 @login_required
 def get_complaint_details(complaint_id):
-    complaint = Complaint.query.get(complaint_id)
+    complaint = db.session.get(Complaint, complaint_id)
     if not complaint:
         return api_error("Complaint not found", status_code=404)
+    if not _is_complaint_participant(g.current_user, complaint):
+        return api_error("Access forbidden: You are not authorized to view this complaint.", status_code=403)
     return api_success(data=complaint.to_dict())
 
 
 @complaint_bp.route('/<complaint_id>/update', methods=['POST'])
 @login_required
 def add_update(complaint_id):
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        return api_error("Complaint not found", status_code=404)
+    if not _is_complaint_participant(g.current_user, complaint):
+        return api_error("Access forbidden: You are not authorized to update this complaint.", status_code=403)
+
     data = request.get_json() or {}
     message = data.get('message', '')
     status_change = data.get('status_change')
+    if status_change and g.current_user.role != 'ADMIN':
+        return api_error("Access forbidden: Only administrators may change complaint status.", status_code=403)
 
     if not message:
         return api_error("Message is required", status_code=400)
