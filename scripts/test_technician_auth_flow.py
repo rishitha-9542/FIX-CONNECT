@@ -36,20 +36,20 @@ def run_verification():
     assert data['user']['name'] == 'Ravi Kumar'
     print(f"PASS: Logged in as {data['profile']['name']}, user.name={data['user']['name']}")
 
-    # 1b. Test with demo password techpass123
+    # 1b. Verify legacy backdoor password 'techpass123' is strictly rejected
     res_demo = client.post('/api/auth/login', json={
         'email': 'ravi.kumar@fixconnect.pro',
         'password': 'techpass123',
         'role': 'TECHNICIAN'
     })
-    assert res_demo.status_code == 200, f"Expected 200 with techpass123, got {res_demo.status_code}"
-    print("PASS: Alternate demo password 'techpass123' accepted")
+    assert res_demo.status_code == 401, f"Expected 401 with legacy backdoor, got {res_demo.status_code}"
+    print("PASS: Legacy backdoor password 'techpass123' rejected")
 
     # 2. Existing seeded technician login (Suresh Babu)
     print("\n--- Test 2: Another Seeded Technician Login (Suresh Babu) ---")
     res2 = client.post('/api/auth/login', json={
         'email': 'suresh.babu@fixconnect.pro',
-        'password': 'techpass123',
+        'password': 'password123',
         'role': 'TECHNICIAN'
     })
     assert res2.status_code == 200
@@ -103,7 +103,7 @@ def run_verification():
             client.post('/api/auth/logout')
             res_sai = client.post('/api/auth/login', json={
                 'email': 'sairam123@gmail.com',
-                'password': 'techpass123',
+                'password': 'password123',
                 'role': 'TECHNICIAN'
             })
             assert res_sai.status_code == 200
