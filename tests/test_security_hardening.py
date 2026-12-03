@@ -172,3 +172,69 @@ def test_audit_service_isolated_from_workspace():
     assert AuditService._storage_path is not None
     norm_path = os.path.normpath(AuditService._storage_path).lower()
     assert os.path.join('database', 'audit_logs') not in norm_path
+
+
+def test_health_endpoint_and_advanced_diagnostics_rbac(client):
+    """Health check is public; diagnostics require tech/admin; escrow requires admin."""
+    health = client.get('/api/health')
+    assert health.status_code == 200
+    assert health.get_json()['data']['status'] == 'ok'
+
+    # Unauthenticated rejected
+    assert client.post('/api/diagnostics/power-electronics/dc-bus', json={}).status_code == 401
+    assert client.get('/api/diagnostics/escrow/trial-balance').status_code == 401
+
+    # Customer rejected
+    cust_headers = {'X-User-Id': '1'}
+    assert client.post('/api/diagnostics/power-electronics/dc-bus', json={}, headers=cust_headers).status_code == 403
+    assert client.get('/api/diagnostics/escrow/trial-balance', headers=cust_headers).status_code == 403
+
+    # Technician allowed on technical diagnostics, forbidden on escrow ledger
+    tech_headers = {'X-User-Id': '4'}
+    assert client.post('/api/diagnostics/power-electronics/dc-bus', json={}, headers=tech_headers).status_code == 200
+    assert client.get('/api/diagnostics/escrow/trial-balance', headers=tech_headers).status_code == 403
+
+    # Admin allowed on escrow ledger
+    admin_headers = {'X-User-Id': '8'}
+    assert client.get('/api/diagnostics/escrow/trial-balance', headers=admin_headers).status_code == 200
+
+
+def test_scheduler_and_i18n_jwt_authorization(client):
+    """Scheduler reserve enforces booking ownership and i18n supports JWT Bearer auth."""
+    # Priya (user 2) cannot reserve slot for Vivek's BK-1001
+    res = client.post('/api/scheduler/reserve', json={
+        'technician_id': 1,
+        'date': '2026-12-20',
+        'time_slot': 'MORNING',
+        'booking_id': 'BK-1001',
+    }, headers={'X-User-Id': '2'})
+    assert res.status_code == 403
+
+    # Login via JWT and set i18n preference without session cookie
+    login_res = client.post('/api/auth/login', json={
+        'email': 'vivek@fixconnect.local',
+        'password': 'password123'
+    })
+    token = login_res.get_json()['data']['access_token']
+    client.post('/api/auth/logout')
+
+    pref_res = client.post(
+        '/api/i18n/preference',
+        json={'language_code': 'hi'},
+        headers={'Authorization': f'Bearer {token}'}
+    )
+    assert pref_res.status_code == 200
+    assert pref_res.get_json()['data']['language_code'] == 'hi'
+
+
+def test_no_hardcoded_secrets_in_compose_or_auth_html():
+    """Verify docker-compose and frontend auth HTML files contain no hardcoded secrets."""
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    compose_txt = open(os.path.join(project_root, 'docker-compose.yml'), encoding='utf-8').read()
+    for leaked in ['fixconnect-super-secret-production-key-2026', 'fixconnect_secure_pwd_2026', 'root_secure_password_2026']:
+        assert leaked not in compose_txt
+
+    for fname in ['admin-login.html', 'technician-login.html', 'customer-login.html', 'customer-register.html']:
+        html_txt = open(os.path.join(project_root, 'frontend', 'auth', fname), encoding='utf-8').read()
+        for pwd in ['adminsecret2026', 'techpass123', 'secret123', 'password123']:
+            assert pwd not in html_txt, f"Found hardcoded password '{pwd}' in {fname}"

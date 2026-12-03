@@ -5,10 +5,11 @@ and users only have access to their own private bookings and profile data.
 STRICT ZERO MOCK NAMES.
 """
 
+from datetime import date, timedelta
 import pytest
 from backend.app import create_app
-from backend.extensions import db
-from backend.models import User, Customer, Booking
+from backend.extensions import db, password_hasher
+from backend.models import User, Technician, Customer, Booking
 
 
 @pytest.fixture
@@ -16,6 +17,26 @@ def app_instance():
     app = create_app('testing')
     with app.app_context():
         db.create_all()
+        tech_user = User(
+            email='tech_iso@fixconnect.local',
+            password_hash=password_hasher.hash_password('TechSecure123'),
+            role='TECHNICIAN',
+            phone='9848099001',
+            status='ACTIVE'
+        )
+        db.session.add(tech_user)
+        db.session.flush()
+        db.session.add(Technician(
+            user_id=tech_user.id,
+            name='Ravi Kumar',
+            specialty='Washing Machine',
+            base_area='Benz Circle',
+            city='Vijayawada',
+            status='ACTIVE',
+            availability='AVAILABLE',
+            is_verified=True
+        ))
+        db.session.commit()
         yield app
         db.session.remove()
         db.drop_all()
@@ -107,15 +128,16 @@ def test_customer_data_isolation(client, app_instance):
         'phone': '9848033333'
     })
     # Create booking for Anjali
-    client.post('/api/bookings', json={
+    book_res = client.post('/api/bookings', json={
         'device_type': 'Washing Machine',
         'category': 'Washing Machine',
         'symptom': 'Water not draining',
-        'booking_date': '2026-09-10',
+        'booking_date': (date.today() + timedelta(days=2)).isoformat(),
         'time_slot': '09:00 AM - 11:00 AM',
         'address': 'Benz Circle',
         'pincode': '520010'
     })
+    assert book_res.status_code == 201
 
     dash_anjali = client.get('/api/customer/dashboard').get_json()['data']
     assert dash_anjali['kpis']['active_bookings_count'] == 1
