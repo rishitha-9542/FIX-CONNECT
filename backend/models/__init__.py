@@ -4,6 +4,7 @@ Exports all SQLAlchemy models for easy importing.
 """
 
 from backend.models.user import User, Customer, Technician, Admin, TechnicianVerification
+from backend.models.auth_security import PasswordResetToken, RevokedToken
 from backend.models.device import Skill, DeviceCategory, Device, ProblemCategory, Problem, Solution, technician_skills
 from backend.models.location import ServiceArea
 from backend.models.booking import Booking, BookingStatusHistory
@@ -33,6 +34,8 @@ __all__ = [
     'Technician',
     'Admin',
     'TechnicianVerification',
+    'PasswordResetToken',
+    'RevokedToken',
     'Skill',
     'DeviceCategory',
     'Device',

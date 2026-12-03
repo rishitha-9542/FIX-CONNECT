@@ -86,6 +86,14 @@ def create_app(config_name=None):
 
         return api_error(f"Resource '{subpath}' not found", status_code=404)
 
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('Permissions-Policy', 'geolocation=(self)')
+        return response
+
     # ------------------------------------------------------------------------
     # Global Error Handlers
     # ------------------------------------------------------------------------
@@ -101,18 +109,22 @@ def create_app(config_name=None):
     def method_not_allowed_error(e):
         return api_error("HTTP method not allowed for this endpoint", status_code=405)
 
+    @app.errorhandler(429)
+    def too_many_requests_error(e):
+        return api_error("Too many requests. Please try again later.", status_code=429)
+
     @app.errorhandler(500)
     def internal_server_error(e):
         return api_error("Internal server error. Please try again later.", status_code=500)
 
     # ------------------------------------------------------------------------
-    # Auto-initialize DB tables on startup if empty
+    # Auto-initialize DB tables on startup if empty (never auto-seed in production)
     # ------------------------------------------------------------------------
     with app.app_context():
         try:
             db.create_all()
             from backend.models import User
-            if not User.query.first():
+            if config_name != 'production' and not User.query.first():
                 from database.init_db import seed_via_models
                 print("Database tables empty. Seeding initial development data...")
                 seed_via_models(app)
