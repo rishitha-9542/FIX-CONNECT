@@ -11,12 +11,14 @@ services:
       - "5000:5000"
     environment:
       - FLASK_ENV=production
-      - SECRET_KEY=fixconnect-super-secret-production-key-2026
-      - MYSQL_USER=fixconnect_user
-      - MYSQL_PASSWORD=fixconnect_secure_pwd_2026
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in .env}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5000,http://127.0.0.1:5000}
+      - MYSQL_USER=${MYSQL_USER:-fixconnect_user}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       - MYSQL_HOST=db
       - MYSQL_PORT=3306
-      - MYSQL_DB=fixconnect_db
+      - MYSQL_DB=${MYSQL_DB:-fixconnect_db}
     depends_on:
       db:
         condition: service_healthy
@@ -28,18 +30,18 @@ services:
     container_name: fixconnect_mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_secure_password_2026
-      MYSQL_DATABASE: fixconnect_db
-      MYSQL_USER: fixconnect_user
-      MYSQL_PASSWORD: fixconnect_secure_pwd_2026
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fixconnect_db}
+      MYSQL_USER: ${MYSQL_USER:-fixconnect_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - db_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secure_password_2026"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root --password=\"$$MYSQL_ROOT_PASSWORD\""]
       interval: 10s
       timeout: 5s
       retries: 5

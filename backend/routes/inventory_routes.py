@@ -9,6 +9,7 @@ import uuid
 from flask import Blueprint, request, g
 
 from backend.extensions import db
+from backend.models import Booking
 from backend.models.inventory_operations import (
     PurchaseOrder,
     WarehouseTransferManifest,
@@ -19,6 +20,7 @@ from backend.models.inventory_operations import (
 from backend.services.inventory_service import InventoryService
 from backend.services.inventory_procurement_service import inventory_procurement_service
 from backend.services.multi_warehouse_transfer_service import multi_warehouse_transfer_service
+from backend.utils.authz import resolve_technician_id
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import login_required, roles_required
 
@@ -61,7 +63,7 @@ def check_compatibility(part_id):
 
 
 @inventory_bp.route('/reserve', methods=['POST'])
-@login_required
+@roles_required('TECHNICIAN', 'ADMIN')
 def reserve_part():
     data = request.get_json(silent=True) or {}
     booking_id = data.get('booking_id')
@@ -69,10 +71,16 @@ def reserve_part():
     try:
         quantity = int(data.get('quantity', 1))
     except (TypeError, ValueError):
-        return api_error("quantity must be an integer", status_code=400)
+        return api_error("Invalid quantity", status_code=400)
 
     if not booking_id or not part_id:
         return api_error("booking_id and part_id are required", status_code=400)
+
+    booking = db.session.get(Booking, booking_id)
+    if booking and g.current_user.role == 'TECHNICIAN':
+        tech_id = resolve_technician_id(g.current_user)
+        if booking.technician_id != tech_id:
+            return api_error("Access forbidden: You are not assigned to this booking.", status_code=403)
 
     user_id = g.current_user.id if g.current_user else None
     success, msg = InventoryService.reserve_part(booking_id, part_id, quantity, user_id=user_id)

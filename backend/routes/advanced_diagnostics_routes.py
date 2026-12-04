@@ -7,6 +7,7 @@ and escrow ledger calculations.
 """
 
 from flask import Blueprint, request, jsonify
+from backend.middleware.auth_middleware import admin_required, roles_required
 from backend.services.power_electronics_service import power_electronics_service
 from backend.services.hvac_thermodynamic_engine import hvac_thermodynamic_engine
 from backend.services.appliance_firmware_diagnostics import appliance_firmware_diagnostics
@@ -23,6 +24,7 @@ advanced_diagnostics_bp = Blueprint('advanced_diagnostics', __name__, url_prefix
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/power-electronics/dc-bus', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def diagnose_dc_bus():
     """Calculate DC bus voltage, ripple percentage, and capacitor health."""
     data = request.get_json() or {}
@@ -39,6 +41,7 @@ def diagnose_dc_bus():
 
 
 @advanced_diagnostics_bp.route('/power-electronics/inverter-thermal', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def evaluate_inverter_thermal():
     """Evaluate 3-phase inverter bridge losses and junction temperature."""
     data = request.get_json() or {}
@@ -59,6 +62,7 @@ def evaluate_inverter_thermal():
 
 
 @advanced_diagnostics_bp.route('/power-electronics/smps-pwm', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def diagnose_smps_pwm():
     """Diagnose SMPS feedback, Vcc rail, snubber, and optocoupler health."""
     data = request.get_json() or {}
@@ -75,6 +79,7 @@ def diagnose_smps_pwm():
 
 
 @advanced_diagnostics_bp.route('/power-electronics/bldc-winding', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def analyze_bldc_winding():
     """Analyze BLDC motor stator winding symmetry and Megger insulation resistance."""
     data = request.get_json() or {}
@@ -94,6 +99,7 @@ def analyze_bldc_winding():
 
 
 @advanced_diagnostics_bp.route('/power-electronics/fault/<code_id>', methods=['GET'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def lookup_electronic_fault(code_id):
     """Lookup standardized root cause and test steps for electronic error code."""
     result = power_electronics_service.lookup_hardware_fault_code(code_id)
@@ -105,6 +111,7 @@ def lookup_electronic_fault(code_id):
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/hvac/cycle-analysis', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def analyze_hvac_cycle():
     """Perform thermodynamic vapor-compression cycle analysis."""
     data = request.get_json() or {}
@@ -126,6 +133,7 @@ def analyze_hvac_cycle():
 
 
 @advanced_diagnostics_bp.route('/hvac/psychrometrics', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def compute_psychrometrics():
     """Calculate psychrometric enthalpy, dew point, wet-bulb, and humidity ratio."""
     data = request.get_json() or {}
@@ -141,6 +149,7 @@ def compute_psychrometrics():
 
 
 @advanced_diagnostics_bp.route('/hvac/capacity', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def compute_cooling_capacity():
     """Calculate evaporator sensible, latent, and total heat removal capacity."""
     data = request.get_json() or {}
@@ -164,6 +173,7 @@ def compute_cooling_capacity():
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/firmware/decode-frame', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def decode_firmware_frame():
     """Decode raw appliance serial telemetry hexadecimal packet."""
     data = request.get_json() or {}
@@ -176,6 +186,7 @@ def decode_firmware_frame():
 
 
 @advanced_diagnostics_bp.route('/firmware/ntc-eval', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def evaluate_ntc_probe():
     """Evaluate NTC thermistor resistance against Steinhart-Hart curve."""
     data = request.get_json() or {}
@@ -190,6 +201,7 @@ def evaluate_ntc_probe():
 
 
 @advanced_diagnostics_bp.route('/firmware/service-mode/<appliance_type>', methods=['GET'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def get_service_mode_guide(appliance_type):
     """Retrieve OEM technician key combo and test sequence."""
     result = appliance_firmware_diagnostics.get_service_mode_guide(appliance_type)
@@ -201,6 +213,7 @@ def get_service_mode_guide(appliance_type):
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/fleet/optimize-route', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def optimize_fleet_route():
     """Optimize multi-job technician daily route itinerary with 2-opt."""
     data = request.get_json() or {}
@@ -219,6 +232,7 @@ def optimize_fleet_route():
 
 
 @advanced_diagnostics_bp.route('/fleet/match-urgent-ticket', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def match_urgent_ticket():
     """Evaluate and rank technicians for an urgent dispatch ticket."""
     data = request.get_json() or {}
@@ -233,6 +247,7 @@ def match_urgent_ticket():
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/acoustic/classify', methods=['POST'])
+@roles_required('TECHNICIAN', 'ADMIN')
 def classify_audio_telemetry():
     """Analyze audio PCM samples for mechanical anomalies, bearing wear, and cavitation."""
     data = request.get_json() or {}
@@ -247,6 +262,7 @@ def classify_audio_telemetry():
 # --------------------------------------------------------------------------
 
 @advanced_diagnostics_bp.route('/escrow/invoice-breakdown', methods=['POST'])
+@admin_required
 def calculate_invoice_breakdown():
     """Calculate GST tax, platform commission, and technician net disbursement."""
     data = request.get_json() or {}
@@ -263,6 +279,7 @@ def calculate_invoice_breakdown():
 
 
 @advanced_diagnostics_bp.route('/escrow/trial-balance', methods=['GET'])
+@admin_required
 def get_escrow_trial_balance():
     """Retrieve current double-entry general ledger trial balance."""
     result = escrow_accounting_ledger.get_trial_balance()
