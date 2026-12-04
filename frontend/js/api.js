@@ -24,9 +24,13 @@ class ApiClient {
 
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}${endpoint}`;
+    const token = (typeof sessionStorage !== 'undefined')
+      ? sessionStorage.getItem('fixconnect_access_token')
+      : null;
     const headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...(options.headers || {})
     };
 
@@ -79,6 +83,9 @@ class ApiClient {
     login: async (email, password, role) => {
       const res = await this.post('/auth/login', { email, password, role });
       if (res && res.data && res.data.user) {
+        if (res.data.access_token && typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('fixconnect_access_token', res.data.access_token);
+        }
         localStorage.setItem('fixconnect_user', JSON.stringify(res.data.user));
         if (res.data.profile) {
           localStorage.setItem('fixconnect_profile', JSON.stringify(res.data.profile));
@@ -90,6 +97,9 @@ class ApiClient {
     registerCustomer: async (data) => {
       const res = await this.post('/auth/register/customer', data);
       if (res && res.data && res.data.user) {
+        if (res.data.access_token && typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('fixconnect_access_token', res.data.access_token);
+        }
         localStorage.setItem('fixconnect_user', JSON.stringify(res.data.user));
         const prof = res.data.profile || res.data.customer;
         if (prof) {
@@ -102,6 +112,9 @@ class ApiClient {
     registerTechnician: async (data) => {
       const res = await this.post('/auth/register/technician', data);
       if (res && res.data && res.data.user) {
+        if (res.data.access_token && typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('fixconnect_access_token', res.data.access_token);
+        }
         localStorage.setItem('fixconnect_user', JSON.stringify(res.data.user));
         const prof = res.data.profile || res.data.technician;
         if (prof) {
@@ -117,6 +130,9 @@ class ApiClient {
       } catch (e) {
         console.warn('Logout API error:', e);
       } finally {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('fixconnect_access_token');
+        }
         localStorage.removeItem('fixconnect_user');
         localStorage.removeItem('fixconnect_profile');
       }
@@ -132,6 +148,12 @@ class ApiClient {
         window.location.href = '../auth/customer-login.html';
       }
     },
+
+    forgotPassword: (identifier) => this.post('/auth/forgot-password', { identifier }),
+
+    verifyResetToken: (token) => this.post('/auth/verify-reset-token', { token }),
+
+    resetPassword: (token, newPassword) => this.post('/auth/reset-password', { token, new_password: newPassword }),
 
     getMe: async () => {
       const res = await this.get('/auth/me');

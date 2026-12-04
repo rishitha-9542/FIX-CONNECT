@@ -42,10 +42,18 @@ def login():
     email = data.get('email', '')
     password = data.get('password', '')
     expected_role = data.get('role')
+    client_ip = request.remote_addr or '127.0.0.1'
 
-    success, result = AuthService.authenticate_user(email, password, expected_role)
+    if AuthService.is_login_rate_limited(email, client_ip):
+        return api_error(
+            message="Too many failed login attempts. Please try again in 5 minutes.",
+            status_code=429
+        )
+
+    success, result = AuthService.authenticate_user(email, password, expected_role, ip_address=client_ip)
     if not success:
-        return api_error(message=result, status_code=401)
+        status = 429 if "Too many failed" in str(result) else 401
+        return api_error(message=result, status_code=status)
 
     # Store in session
     session['user_id'] = result['user']['id']
@@ -55,6 +63,9 @@ def login():
 
 @auth_bp.route('/logout', methods=['POST'])
 def logout():
+    auth_header = request.headers.get('Authorization', '')
+    if auth_header.startswith('Bearer '):
+        AuthService.revoke_access_token(auth_header[7:].strip())
     session.clear()
     return api_success(message="Logged out successfully")
 
@@ -85,5 +96,36 @@ def change_password():
     new_pwd = data.get('new_password', '')
     success, msg = AuthService.change_password(g.current_user.id, old_pwd, new_pwd)
     if not success:
+        return api_error(message=msg, status_code=400)
+    return api_success(message=msg)
+
+
+@auth_bp.route('/forgot-password', methods=['POST'])
+def forgot_password():
+    data = request.get_json() or {}
+    identifier = data.get('identifier') or data.get('email') or data.get('phone') or ''
+    if not str(identifier).strip():
+        return api_error(message="Email or phone number is required", status_code=400)
+    _, payload = AuthService.request_password_reset(str(identifier))
+    return api_success(data=payload, message=payload['message'])
+
+
+@auth_bp.route('/verify-reset-token', methods=['POST'])
+def verify_reset_token():
+    data = request.get_json() or {}
+    token = data.get('token', '')
+    ok, msg = AuthService.verify_reset_token(token)
+    if not ok:
+        return api_error(message=msg, status_code=400)
+    return api_success(data={'valid': True}, message=msg)
+
+
+@auth_bp.route('/reset-password', methods=['POST'])
+def reset_password():
+    data = request.get_json() or {}
+    token = data.get('token', '')
+    new_pwd = data.get('new_password', '')
+    ok, msg = AuthService.reset_password(token, new_pwd)
+    if not ok:
         return api_error(message=msg, status_code=400)
     return api_success(message=msg)

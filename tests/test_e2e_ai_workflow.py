@@ -13,6 +13,7 @@ Verifies the complete real-world system flow across:
 Strictly zero external APIs.
 """
 
+from datetime import date, timedelta
 import pytest
 from backend.services.ai_service import AiService
 from backend.services.recommendation_service import RecommendationService
@@ -66,7 +67,7 @@ class TestEndToEndCustomerAIJourney:
             'customer_id': 1,
             'technician_id': top_pro['id'],
             'service_id': 1,
-            'booking_date': '2026-09-10',
+            'booking_date': (date.today() + timedelta(days=3)).isoformat(),
             'time_slot': '10:00 AM - 12:00 PM',
             'address_line': 'Door 40-1-1, Benz Circle, Vijayawada',
             'latitude': 16.5062,
@@ -151,7 +152,7 @@ class TestEndToEndCustomerAIJourney:
             'customer_id': 1,
             'technician_id': 3,
             'service_id': 3,
-            'booking_date': '2026-09-12',
+            'booking_date': (date.today() + timedelta(days=4)).isoformat(),
             'time_slot': '02:00 PM - 04:00 PM',
             'address_line': 'Flat 204, Moghalrajpuram, Vijayawada',
             'latitude': 16.5080,
@@ -212,7 +213,7 @@ class TestEndToEndCustomerAIJourney:
             'customer_id': 1,
             'technician_id': 4,
             'service_id': 1,
-            'booking_date': '2026-09-08',
+            'booking_date': (date.today() + timedelta(days=2)).isoformat(),
             'time_slot': '09:00 AM - 11:00 AM',
             'address_line': 'Governorpet, Vijayawada',
             'latitude': 16.5140,

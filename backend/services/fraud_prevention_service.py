@@ -14,6 +14,11 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone, timedelta
 from enum import Enum
+import json
+import uuid
+from flask import has_app_context
+from backend.extensions import db
+from backend.models.ops_monitoring import FraudWatchdogIncident
 from backend.services.vijayawada_geo_service import VijayawadaGeoService
 
 
@@ -49,6 +54,48 @@ class FraudPreventionService:
     MAX_DAILY_CANCELLATIONS_PER_USER = 3
 
     @classmethod
+    def _record_incident(
+        cls,
+        prefix: str,
+        risk_level: FraudRiskLevel,
+        rule_triggered: str,
+        actor_id: str,
+        actor_role: str,
+        booking_id: Optional[str],
+        details: Dict[str, Any],
+        action_taken: str,
+    ) -> None:
+        if has_app_context():
+            inc_id = f"{prefix}-{uuid.uuid4().hex[:8].upper()}"
+            row = FraudWatchdogIncident(
+                id=inc_id,
+                risk_level=risk_level.value,
+                rule_triggered=rule_triggered,
+                actor_id=str(actor_id),
+                actor_role=actor_role,
+                booking_id=booking_id,
+                action_taken=action_taken,
+                details_json=json.dumps(details),
+                review_status='OPEN',
+            )
+            db.session.add(row)
+            db.session.commit()
+            return
+
+        inc = SecurityIncident(
+            incident_id=f"{prefix}-{len(cls._incidents)+1:04d}",
+            risk_level=risk_level,
+            rule_triggered=rule_triggered,
+            actor_id=str(actor_id),
+            actor_role=actor_role,
+            booking_id=booking_id,
+            details=details,
+            action_taken=action_taken,
+            timestamp=datetime.now(timezone.utc).isoformat()
+        )
+        cls._incidents.append(inc)
+
+    @classmethod
     def verify_transit_velocity(
         cls,
         technician_id: int,
@@ -77,8 +124,8 @@ class FraudPreventionService:
         is_suspicious = calc_speed_kmh > cls.MAX_URBAN_SPEED_KMH
 
         if is_suspicious:
-            inc = SecurityIncident(
-                incident_id=f"FRD-VEL-{len(cls._incidents)+1:04d}",
+            cls._record_incident(
+                prefix="FRD-VEL",
                 risk_level=FraudRiskLevel.HIGH,
                 rule_triggered="IMPOSSIBLE_TRANSIT_VELOCITY",
                 actor_id=str(technician_id),
@@ -91,9 +138,7 @@ class FraudPreventionService:
                     "max_threshold_kmh": cls.MAX_URBAN_SPEED_KMH
                 },
                 action_taken="LOCATION_PING_QUARANTINED_FOR_REVIEW",
-                timestamp=datetime.now(timezone.utc).isoformat()
             )
-            cls._incidents.append(inc)
 
         return {
             "is_valid": not is_suspicious,
@@ -125,8 +170,8 @@ class FraudPreventionService:
         is_unverified = not has_otp_verified
 
         if is_too_fast and is_unverified:
-            inc = SecurityIncident(
-                incident_id=f"FRD-DUR-{len(cls._incidents)+1:04d}",
+            cls._record_incident(
+                prefix="FRD-DUR",
                 risk_level=FraudRiskLevel.CRITICAL_BLOCK,
                 rule_triggered="RAPID_UNVERIFIED_COMPLETION",
                 actor_id=str(technician_id),
@@ -138,9 +183,7 @@ class FraudPreventionService:
                     "otp_verified": has_otp_verified
                 },
                 action_taken="PAYOUT_ESCROW_FROZEN",
-                timestamp=datetime.now(timezone.utc).isoformat()
             )
-            cls._incidents.append(inc)
             return {
                 "is_valid": False,
                 "duration_minutes": round(duration_mins, 1),
@@ -170,8 +213,8 @@ class FraudPreventionService:
         markup_percent = ((quoted_price - catalog_base_price) / max(1.0, catalog_base_price)) * 100.0
 
         if markup_percent > cls.MAX_PART_MARKUP_PERCENT:
-            inc = SecurityIncident(
-                incident_id=f"FRD-PRC-{len(cls._incidents)+1:04d}",
+            cls._record_incident(
+                prefix="FRD-PRC",
                 risk_level=FraudRiskLevel.HIGH,
                 rule_triggered="EXCESSIVE_PART_MARKUP",
                 actor_id=str(technician_id),
@@ -185,9 +228,7 @@ class FraudPreventionService:
                     "allowed_max_percent": cls.MAX_PART_MARKUP_PERCENT
                 },
                 action_taken="ESTIMATE_REJECTED_AUTO_CAPPED",
-                timestamp=datetime.now(timezone.utc).isoformat()
             )
-            cls._incidents.append(inc)
             return {
                 "is_approved": False,
                 "markup_percent": round(markup_percent, 1),
@@ -203,4 +244,27 @@ class FraudPreventionService:
 
     @classmethod
     def list_recent_incidents(cls) -> List[Dict[str, Any]]:
+        if has_app_context():
+            rows = (
+                FraudWatchdogIncident.query
+                .order_by(FraudWatchdogIncident.created_at.desc())
+                .limit(50)
+                .all()
+            )
+            return [r.to_dict() for r in rows]
         return [asdict(i) for i in reversed(cls._incidents[-50:])]
+
+    @classmethod
+    def review_incident(cls, incident_id: str, review_status: str, admin_id: int) -> Tuple[bool, Any]:
+        if not has_app_context():
+            return False, "Application context required"
+        row = db.session.get(FraudWatchdogIncident, incident_id)
+        if not row:
+            return False, f"Fraud incident '{incident_id}' not found"
+        normalized = (review_status or '').strip().upper()
+        if normalized not in ('OPEN', 'CLEARED', 'CONFIRMED_BLOCK'):
+            return False, f"Invalid review status '{review_status}'"
+        row.review_status = normalized
+        row.reviewed_by_admin_id = admin_id
+        db.session.commit()
+        return True, row.to_dict()
