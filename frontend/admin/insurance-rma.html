@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insurance Adjudication &amp; OEM RMA Desk - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/finance-reconciliation.html">Finance Recon</a>
+        <a href="/admin/insurance-rma.html" class="active">Insurance &amp; OEM RMA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Insurance Underwriting, Claims Adjudication &amp; OEM RMA</h1>
+      <p>Adjudicate appliance protection claims with depreciation/risk checks and reconcile defective spare returns with OEM credit notes.</p>
+    </div>
+
+    <div id="adminInsAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-3" id="insRmaKpis">
+      <div class="fc-card"><h3>Active Policies</h3><p id="kpiActivePolicies">-</p></div>
+      <div class="fc-card"><h3>Pending Claims</h3><p id="kpiPendingClaims">-</p></div>
+      <div class="fc-card"><h3>OEM Recovery %</h3><p id="kpiOemRecovery">-</p></div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Claims Adjudication Queue</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Type</th>
+              <th>Claimed</th>
+              <th>Dep / Deductible</th>
+              <th>Computed Payout</th>
+              <th>Risk Score</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminClaimsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Log OEM RMA Return Order</h2>
+        <form id="rmaOrderForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="oemVendorName">OEM / Vendor</label>
+              <input id="oemVendorName" type="text" placeholder="Daikin India OEM" required />
+            </div>
+            <div class="fc-field">
+              <label for="sparePartSku">Spare Part SKU</label>
+              <input id="sparePartSku" type="text" placeholder="COMP-INV-15T" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="partDescription">Part Description</label>
+            <input id="partDescription" type="text" placeholder="1.5T Inverter Rotary Compressor" required />
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="serialOrBatch">Serial / Batch</label>
+              <input id="serialOrBatch" type="text" placeholder="BATCH-2026-884" required />
+            </div>
+            <div class="fc-field">
+              <label for="faultCode">Fault Code</label>
+              <select id="faultCode">
+                <option value="DOA_DEFECTIVE">DOA Defective</option>
+                <option value="EARLY_FAILURE_30D">Early Failure (&lt;30d)</option>
+                <option value="TRANSIT_DAMAGE">Transit Damage</option>
+                <option value="RECALLED_BATCH">Recalled Batch</option>
+                <option value="CORE_EXCHANGE">Core Exchange</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="rmaQty">Quantity</label>
+              <input id="rmaQty" type="number" min="1" value="1" required />
+            </div>
+            <div class="fc-field">
+              <label for="rmaUnitCost">Unit Cost (INR)</label>
+              <input id="rmaUnitCost" type="number" min="1" step="0.01" value="6500" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Create OEM RMA</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>OEM RMA Pipeline &amp; Credits</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>RMA #</th>
+                <th>Vendor / SKU</th>
+                <th>Value</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminRmaBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/insurance_rma/insurance-rma-admin.js"></script>
+</body>
+</html>

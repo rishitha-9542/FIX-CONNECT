@@ -76,6 +76,12 @@ from backend.domains.finance_reconciliation.models import (
     GatewayChargebackCase,
     BankStatementMatch,
 )
+from backend.domains.insurance_rma.models import (
+    ProtectionPolicy,
+    InsuranceClaim,
+    RMAReturnOrder,
+    VendorRMACreditNote,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -171,6 +177,10 @@ __all__ = [
     'RefundDisbursementBatch',
     'GatewayChargebackCase',
     'BankStatementMatch',
+    'ProtectionPolicy',
+    'InsuranceClaim',
+    'RMAReturnOrder',
+    'VendorRMACreditNote',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

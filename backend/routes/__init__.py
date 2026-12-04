@@ -35,6 +35,7 @@ from backend.domains.b2b_facilities.routes import b2b_facilities_bp
 from backend.domains.quality_ops.routes import quality_ops_bp
 from backend.domains.appliance_passport.routes import appliance_passport_bp
 from backend.domains.finance_reconciliation.routes import finance_recon_bp
+from backend.domains.insurance_rma.routes import insurance_rma_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -68,7 +69,8 @@ ALL_BLUEPRINTS = [
     b2b_facilities_bp,
     quality_ops_bp,
     appliance_passport_bp,
-    finance_recon_bp
+    finance_recon_bp,
+    insurance_rma_bp
 ]
 
 

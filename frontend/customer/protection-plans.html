@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appliance Protection Plans - FixConnect</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/customer/dashboard.html">FixConnect Customer</a>
+      <nav class="fc-nav">
+        <a href="/customer/dashboard.html">Dashboard</a>
+        <a href="/customer/protection-plans.html" class="active">Protection Plans</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Appliance Protection Plans &amp; Claims</h1>
+      <p>Quote coverage for household appliances, bind active protection policies, and track claim settlements.</p>
+    </div>
+
+    <div id="protectionAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Instant Quote &amp; Policy Bind</h2>
+        <form id="policyQuoteForm" class="fc-form">
+          <div class="fc-field">
+            <label for="applianceCategory">Appliance Category</label>
+            <select id="applianceCategory" required>
+              <option value="AC">Split / Inverter AC</option>
+              <option value="REFRIGERATOR">Refrigerator</option>
+              <option value="WASHING_MACHINE">Washing Machine</option>
+              <option value="TV">LED / OLED TV</option>
+              <option value="RO_PURIFIER">RO Water Purifier</option>
+              <option value="MICROWAVE">Microwave</option>
+              <option value="LAPTOP">Laptop</option>
+              <option value="GEYSER">Geyser</option>
+            </select>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="brandName">Brand</label>
+              <input id="brandName" type="text" placeholder="LG / Daikin / Samsung" required />
+            </div>
+            <div class="fc-field">
+              <label for="modelNumber">Model Number</label>
+              <input id="modelNumber" type="text" placeholder="INV-15T-2025" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="serialNumber">Serial Number</label>
+              <input id="serialNumber" type="text" placeholder="SN-AC-90812" required />
+            </div>
+            <div class="fc-field">
+              <label for="invoiceValue">Invoice Value (INR)</label>
+              <input id="invoiceValue" type="number" min="500" step="100" value="42000" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="purchaseDate">Purchase Date</label>
+              <input id="purchaseDate" type="date" required />
+            </div>
+            <div class="fc-field">
+              <label for="coverageTier">Protection Tier</label>
+              <select id="coverageTier">
+                <option value="STANDARD_EXTENDED">Standard Extended</option>
+                <option value="COMPREHENSIVE_ADP">Comprehensive + ADP</option>
+                <option value="ZERO_DEP_VIP">Zero-Dep VIP</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-actions">
+            <button type="button" id="previewQuoteBtn" class="fc-btn fc-btn-secondary">Calculate Quote</button>
+            <button type="submit" class="fc-btn fc-btn-primary">Bind Policy</button>
+          </div>
+        </form>
+        <div id="quotePreviewBox" class="fc-muted" style="margin-top:12px;"></div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Submit Protection Claim</h2>
+        <form id="claimSubmitForm" class="fc-form">
+          <div class="fc-field">
+            <label for="claimPolicySelect">Select Active Policy</label>
+            <select id="claimPolicySelect" required></select>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="claimType">Claim Type</label>
+              <select id="claimType">
+                <option value="MECHANICAL_BREAKDOWN">Mechanical Breakdown</option>
+                <option value="ELECTRICAL_SURGE">Electrical Surge</option>
+                <option value="COMPRESSOR_FAILURE">Compressor Failure</option>
+                <option value="BOARD_REPLACEMENT">PCB / Board Replacement</option>
+                <option value="ACCIDENTAL_DAMAGE">Accidental Damage</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="incidentDate">Incident Date</label>
+              <input id="incidentDate" type="date" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="claimedAmount">Estimated Repair Amount (INR)</label>
+            <input id="claimedAmount" type="number" min="100" step="50" value="4800" required />
+          </div>
+          <div class="fc-field">
+            <label for="claimDescription">Failure / Incident Description</label>
+            <textarea id="claimDescription" rows="3" placeholder="Describe symptoms, error code, or technician observation" required></textarea>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Submit Claim</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>My Protection Policies</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Policy #</th>
+              <th>Appliance</th>
+              <th>Serial</th>
+              <th>Tier</th>
+              <th>Remaining Limit</th>
+              <th>Period</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="customerPoliciesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>My Claims Tracker</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Type</th>
+              <th>Incident</th>
+              <th>Claimed</th>
+              <th>Approved Payout</th>
+              <th>Risk</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="customerClaimsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/insurance_rma/protection-plans.js"></script>
+</body>
+</html>
