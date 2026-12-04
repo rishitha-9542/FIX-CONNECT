@@ -70,6 +70,12 @@ from backend.domains.appliance_passport.models import (
     ApplianceOwnershipTransfer,
     EWasteTradeInQuote,
 )
+from backend.domains.finance_reconciliation.models import (
+    CreditDebitNote,
+    RefundDisbursementBatch,
+    GatewayChargebackCase,
+    BankStatementMatch,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -161,6 +167,10 @@ __all__ = [
     'ApplianceServiceEvent',
     'ApplianceOwnershipTransfer',
     'EWasteTradeInQuote',
+    'CreditDebitNote',
+    'RefundDisbursementBatch',
+    'GatewayChargebackCase',
+    'BankStatementMatch',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
