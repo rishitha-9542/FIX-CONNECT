@@ -133,6 +133,12 @@ from backend.domains.incentives_payroll.models import (
     TechnicianAdjustmentEntry,
     MonthlyPayoutSlip,
 )
+from backend.domains.customer_loyalty.models import (
+    LoyaltyWallet,
+    CoinLedgerTransaction,
+    ReferralAttribution,
+    RewardVoucher,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -265,6 +271,10 @@ __all__ = [
     'IncentiveRuleTier',
     'TechnicianAdjustmentEntry',
     'MonthlyPayoutSlip',
+    'LoyaltyWallet',
+    'CoinLedgerTransaction',
+    'ReferralAttribution',
+    'RewardVoucher',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
