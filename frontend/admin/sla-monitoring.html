@@ -3,169 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FixConnect Admin - Live SLA Clock & Dispatch Escalation Room</title>
+    <title>FixConnect Admin - Live SLA Clock &amp; Watchdog Room</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/main.css">
     <link rel="stylesheet" href="/css/dashboard.css">
-    <style>
-        .sla-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
-        .sla-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.5rem; margin-bottom: 1.5rem; }
-        .milestone-stepper { display: flex; align-items: center; justify-content: space-between; margin: 1.5rem 0; position: relative; }
-        .stepper-step { text-align: center; flex: 1; position: relative; z-index: 2; }
-        .step-icon { width: 36px; height: 36px; border-radius: 50%; background: #e2e8f0; color: #64748b; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 6px; }
-        .step-icon.done { background: #10b981; color: #ffffff; }
-        .step-icon.active { background: #2563eb; color: #ffffff; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
-        .stepper-line { position: absolute; top: 18px; left: 10%; right: 10%; height: 3px; background: #e2e8f0; z-index: 1; }
-        .stepper-progress { position: absolute; top: 18px; left: 10%; width: 65%; height: 3px; background: #10b981; z-index: 1; }
-    </style>
 </head>
 <body class="bg-light">
-    <!-- Header -->
     <header class="navbar bg-white border-bottom shadow-sm">
         <div class="container d-flex justify-content-between align-items-center py-2">
-            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect SLA Command Center</a>
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect SLA Command Center</a>
             <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-success px-3 py-2">● Real-Time SLA Monitor Online</span>
+                <span class="badge bg-success px-3 py-2">Real-Time SLA Monitor Online</span>
+                <a href="/admin/reports.html" class="btn btn-outline-primary btn-sm">Reports</a>
                 <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
             </div>
         </div>
     </header>
 
-    <main class="sla-container">
-        <!-- Title -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <main class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h1 class="h3 fw-bold text-dark">Live Service Level Agreement (SLA) & Milestone Clock</h1>
-                <p class="text-muted mb-0">Enforce statutory 15m assignment, 45m arrival, and automated customer delay compensation.</p>
+                <h1 class="h3 fw-bold text-dark">Live SLA &amp; Fraud Watchdog Room</h1>
+                <p class="text-muted mb-0">Enforce 15-minute assignment, 45-minute arrival SLAs, automated delay credits, and fraud incident review.</p>
             </div>
-            <span class="badge bg-primary fs-6 px-3 py-2">VMC 35 Wards Monitored</span>
+            <span class="badge bg-primary fs-6 px-3 py-2">API-Backed Enforcement</span>
         </div>
 
-        <!-- Quick Summary Cards -->
         <div class="row g-3 mb-4">
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Overall SLA Compliance</span>
-                    <span class="fs-4 fw-bold text-success mt-1">96.8%</span>
-                    <span class="small text-success">Target &gt; 95.0%</span>
+                    <span class="fs-4 fw-bold text-success mt-1" id="slaCompliancePct">100%</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
-                    <span class="text-muted small text-uppercase fw-bold">Avg Arrival Time</span>
-                    <span class="fs-4 fw-bold text-primary mt-1">28.4 Mins</span>
-                    <span class="small text-muted">Across all Vijayawada wards</span>
+                    <span class="text-muted small text-uppercase fw-bold">Avg Recorded Delay</span>
+                    <span class="fs-4 fw-bold text-primary mt-1" id="slaAvgDelay">0 mins</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
-                    <span class="text-muted small text-uppercase fw-bold">Active Late Alerts (&gt;20m)</span>
-                    <span class="fs-4 fw-bold text-warning mt-1">2 Dispatches</span>
-                    <span class="small text-warning">Traffic bridge delay</span>
+                    <span class="text-muted small text-uppercase fw-bold">Open SLA Alerts</span>
+                    <span class="fs-4 fw-bold text-warning mt-1" id="slaOpenAlerts">0</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card p-3 border-0 shadow-sm">
                     <span class="text-muted small text-uppercase fw-bold">Delay Credits Disbursed</span>
-                    <span class="fs-4 fw-bold text-danger mt-1">₹400.00</span>
-                    <span class="small text-muted">4 vouchers @ ₹100 auto-credited</span>
+                    <span class="fs-4 fw-bold text-danger mt-1" id="slaCreditsTotal">INR 0.00</span>
                 </div>
             </div>
         </div>
 
-        <!-- Active Monitored Booking Case Study -->
-        <div class="sla-card shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                <div>
-                    <span class="badge bg-danger me-2">P0 EMERGENCY</span>
-                    <span class="fw-bold fs-5">Booking #BK-99120: Gas Odor / Cooling Loss (Split AC)</span>
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3">Record Dispatch Delay / Evaluate SLA Breach</h5>
+            <form id="logDelayForm" class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Booking ID</label>
+                    <input type="text" class="form-control form-control-sm" id="delayBookingId" placeholder="BK-1001" required>
                 </div>
-                <div class="text-end">
-                    <span class="text-muted small">Customer: Rishi (Ward 18 - Benz Circle)</span>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Tech ID</label>
+                    <input type="number" class="form-control form-control-sm" id="delayTechId" value="1" required>
                 </div>
-            </div>
-
-            <!-- Milestone Stepper -->
-            <div class="milestone-stepper">
-                <div class="stepper-line"></div>
-                <div class="stepper-progress"></div>
-
-                <div class="stepper-step">
-                    <div class="step-icon done">✓</div>
-                    <div class="small fw-bold">Booked</div>
-                    <div class="small text-muted">14:00 (0m)</div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Customer ID</label>
+                    <input type="number" class="form-control form-control-sm" id="delayCustomerId" value="1" required>
                 </div>
-                <div class="stepper-step">
-                    <div class="step-icon done">✓</div>
-                    <div class="small fw-bold">Tech Assigned</div>
-                    <div class="small text-muted">14:08 (8m / limit 15m)</div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Delay (mins)</label>
+                    <input type="number" class="form-control form-control-sm" id="delayMinutes" value="22" required>
                 </div>
-                <div class="stepper-step">
-                    <div class="step-icon done">✓</div>
-                    <div class="small fw-bold">En Route</div>
-                    <div class="small text-muted">14:18 (10m)</div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Reason</label>
+                    <input type="text" class="form-control form-control-sm" id="delayReason" placeholder="Traffic congestion">
                 </div>
-                <div class="stepper-step">
-                    <div class="step-icon active">⏳</div>
-                    <div class="small fw-bold text-primary">Arrival Imminent</div>
-                    <div class="small text-primary fw-bold">14:34 (In Transit)</div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-sm btn-primary w-100">Log</button>
                 </div>
-                <div class="stepper-step">
-                    <div class="step-icon">○</div>
-                    <div class="small text-muted">Completed</div>
-                    <div class="small text-muted">Target 15:30</div>
-                </div>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded mt-3">
-                <div>
-                    <span class="fw-bold">Assigned Field Specialist:</span>
-                    <span>K. Venkat Rao (RAC NCVT) | +91 9848011221</span>
-                </div>
-                <span class="badge bg-success">On Schedule (Arrival ETA: 6 mins)</span>
-            </div>
+            </form>
         </div>
 
-        <!-- Delay Compensation Rule Card -->
-        <div class="sla-card shadow-sm">
-            <h2 class="h5 fw-bold mb-3">Automated Customer Delay Compensation Policy</h2>
-            <p class="text-muted small mb-3">
-                If a FixConnect technician arrives more than 30 minutes after the agreed scheduled appointment window without prior rescheduled mutual consent, an instant ₹100 FixConnect Wallet Credit is automatically granted to the customer's account.
-            </p>
+        <div class="card border-0 shadow-sm p-0 overflow-hidden mb-4">
+            <div class="p-3 border-bottom bg-white fw-bold">SLA Incident Feed</div>
             <div class="table-responsive">
-                <table class="table table-bordered align-middle small mb-0">
+                <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Milestone</th>
-                            <th>Target SLA Window</th>
-                            <th>Escalation Alert Threshold</th>
-                            <th>Customer Guarantee</th>
+                            <th>Incident ID</th>
+                            <th>Booking</th>
+                            <th>Technician</th>
+                            <th>Delay</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="slaIncidentsTbody">
+                        <tr><td colspan="7" class="text-center py-4 text-muted">Loading SLA incidents...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-0 overflow-hidden">
+            <div class="p-3 border-bottom bg-white fw-bold">Fraud Watchdog Anomalies</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
                         <tr>
-                            <td>Technician Assignment</td>
-                            <td>&lt; 15 Minutes</td>
-                            <td>12 Minutes (Reroute to secondary ward)</td>
-                            <td>Instant notification confirmation</td>
+                            <th>Alert ID</th>
+                            <th>Risk</th>
+                            <th>Rule Triggered</th>
+                            <th>Reference</th>
+                            <th>Status</th>
+                            <th class="text-end">Review</th>
                         </tr>
-                        <tr>
-                            <td>Travel & Arrival</td>
-                            <td>&lt; 45 Minutes</td>
-                            <td>35 Minutes (Supervisor alert)</td>
-                            <td>₹100 Wallet Credit if &gt; 30m overdue</td>
-                        </tr>
-                        <tr>
-                            <td>Repair & Testing</td>
-                            <td>&lt; 120 Minutes</td>
-                            <td>90 Minutes</td>
-                            <td>30-Day Free Revisit Guarantee</td>
-                        </tr>
+                    </thead>
+                    <tbody id="fraudIncidentsTbody">
+                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading fraud anomalies...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/sla-monitoring.js"></script>
     <script src="/js/i18n.js"></script>
 </body>
 </html>

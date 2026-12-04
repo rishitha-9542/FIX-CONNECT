@@ -42,10 +42,22 @@ yarn-debug.log*
 yarn-error.log*
 
 # Environment & OS
-.env.local
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Runtime databases, audit logs, uploads & instance state
+*.db
+*.sqlite
+*.sqlite3
+database/fixconnect.db
+database/audit_logs/
+uploads/
+instance/
+logs/
 
 # Scratch temporary testing scripts
 scratch/

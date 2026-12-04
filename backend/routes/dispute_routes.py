@@ -4,15 +4,30 @@ Exposes endpoints for customer claim filing, evidence uploads, technician counte
 """
 
 from flask import Blueprint, request, g
+from backend.extensions import db
+from backend.models import Booking
 from backend.services.dispute_service import DisputeService
+from backend.utils.authz import is_booking_participant, resolve_customer_id, resolve_technician_id
 from backend.utils.response import api_success, api_error
-from backend.middleware.auth_middleware import login_required, admin_required
+from backend.middleware.auth_middleware import login_required, admin_required, customer_required
 
 dispute_bp = Blueprint('disputes', __name__, url_prefix='/api/disputes')
 
 
+def _is_dispute_participant(user, dispute: dict) -> bool:
+    if user.role == 'ADMIN':
+        return True
+    if user.role == 'CUSTOMER':
+        cust_id = resolve_customer_id(user)
+        return cust_id is not None and dispute.get('customer_id') == cust_id
+    if user.role == 'TECHNICIAN':
+        tech_id = resolve_technician_id(user)
+        return tech_id is not None and dispute.get('technician_id') == tech_id
+    return False
+
+
 @dispute_bp.route('', methods=['POST'])
-@login_required
+@customer_required
 def file_dispute():
     data = request.get_json() or {}
     booking_id = data.get('booking_id')
@@ -24,9 +39,19 @@ def file_dispute():
     severity = data.get('severity', 'MEDIUM')
     initial_evidence = data.get('evidence', [])
 
+    cust_id = resolve_customer_id(g.current_user)
+    if cust_id is None:
+        return api_error("Customer profile not found", status_code=404)
+
+    booking = db.session.get(Booking, booking_id) if booking_id else None
+    if booking:
+        if not is_booking_participant(g.current_user, booking):
+            return api_error("Unauthorized: You can only file disputes for your own bookings.", status_code=403)
+        technician_id = booking.technician_id
+
     success, result = DisputeService.file_dispute(
         booking_id=booking_id,
-        customer_id=g.current_user.id,
+        customer_id=cust_id,
         technician_id=technician_id,
         dispute_type=dispute_type,
         title=title,
@@ -47,13 +72,8 @@ def get_dispute(dispute_id):
     if not dispute:
         return api_error("Dispute record not found", status_code=404)
 
-    # Multi-tenant access check: must be the customer, the technician, or admin
-    user = g.current_user
-    if user.role != 'ADMIN':
-        if user.role == 'CUSTOMER' and dispute['customer_id'] != user.id:
-            return api_error("Unauthorized access to this dispute", status_code=403)
-        if user.role == 'TECHNICIAN' and dispute['technician_id'] != user.id:
-            return api_error("Unauthorized access to this dispute", status_code=403)
+    if not _is_dispute_participant(g.current_user, dispute):
+        return api_error("Unauthorized access to this dispute", status_code=403)
 
     return api_success(data=dispute)
 
@@ -61,11 +81,22 @@ def get_dispute(dispute_id):
 @dispute_bp.route('/<dispute_id>/evidence', methods=['POST'])
 @login_required
 def add_dispute_evidence(dispute_id):
+    dispute = DisputeService.get_dispute(dispute_id)
+    if not dispute:
+        return api_error("Dispute record not found", status_code=404)
+    if not _is_dispute_participant(g.current_user, dispute):
+        return api_error("Unauthorized access to attach evidence to this dispute", status_code=403)
+
+    uploader_id = (
+        resolve_customer_id(g.current_user)
+        if g.current_user.role == 'CUSTOMER'
+        else resolve_technician_id(g.current_user) or g.current_user.id
+    )
     data = request.get_json() or {}
     success, result = DisputeService.add_evidence(
         dispute_id=dispute_id,
         uploader_role=g.current_user.role,
-        uploader_id=g.current_user.id,
+        uploader_id=uploader_id,
         evidence_type=data.get('evidence_type', 'PHOTO'),
         title=data.get('title', 'Evidence Document'),
         file_path_or_url=data.get('uri', ''),
@@ -79,21 +110,30 @@ def add_dispute_evidence(dispute_id):
 @dispute_bp.route('/<dispute_id>/messages', methods=['POST'])
 @login_required
 def add_dispute_message(dispute_id):
+    dispute = DisputeService.get_dispute(dispute_id)
+    if not dispute:
+        return api_error("Dispute record not found", status_code=404)
+    if not _is_dispute_participant(g.current_user, dispute):
+        return api_error("Unauthorized access to post messages in this dispute", status_code=403)
+
     data = request.get_json() or {}
     message = data.get('message', '').strip()
     if not message:
         return api_error("Message content is required", status_code=400)
 
     sender_name = g.current_user.email
+    sender_id = g.current_user.id
     if g.current_user.customer_profile:
         sender_name = g.current_user.customer_profile.name
+        sender_id = g.current_user.customer_profile.id
     elif g.current_user.technician_profile:
         sender_name = g.current_user.technician_profile.name
+        sender_id = g.current_user.technician_profile.id
 
     success, result = DisputeService.add_message(
         dispute_id=dispute_id,
         sender_role=g.current_user.role,
-        sender_id=g.current_user.id,
+        sender_id=sender_id,
         sender_name=sender_name,
         message=message
     )
@@ -134,9 +174,11 @@ def list_disputes():
     if user.role == 'ADMIN':
         disputes = DisputeService.list_disputes(status=status, dispute_type=dispute_type)
     elif user.role == 'CUSTOMER':
-        disputes = DisputeService.list_disputes(customer_id=user.id, status=status, dispute_type=dispute_type)
+        cust_id = resolve_customer_id(user)
+        disputes = DisputeService.list_disputes(customer_id=cust_id, status=status, dispute_type=dispute_type) if cust_id is not None else []
     elif user.role == 'TECHNICIAN':
-        disputes = DisputeService.list_disputes(technician_id=user.id, status=status, dispute_type=dispute_type)
+        tech_id = resolve_technician_id(user)
+        disputes = DisputeService.list_disputes(technician_id=tech_id, status=status, dispute_type=dispute_type) if tech_id is not None else []
     else:
         disputes = []
 

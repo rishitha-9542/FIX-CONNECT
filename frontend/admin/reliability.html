@@ -83,87 +83,7 @@
                 </tr>
               </thead>
               <tbody id="adminRelTableBody">
-                <tr id="rel-row-1">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
-                      <strong class="text-dark">Ravi Kumar</strong>
-                    </div>
-                  </td>
-                  <td><strong class="text-warning">4.8 ★</strong></td>
-                  <td>342</td>
-                  <td><span class="badge bg-success-subtle text-success">1</span></td>
-                  <td>1.2%</td>
-                  <td><strong>96%</strong></td>
-                  <td><strong class="text-success">94%</strong></td>
-                  <td>
-                    <span class="badge bg-primary text-white fs-6 fw-bold" id="score-t1">92 / 100</span>
-                  </td>
-                  <td class="text-end">
-                    <!-- Actions: Warning, Reduce Reliability, Suspend, Review, Block (Requirement 29) -->
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-warning" onclick="actionWarning('Ravi Kumar')">Warning</button>
-                      <button type="button" class="btn btn-outline-danger" onclick="reduceReliability('t1', 5)">-5 Pts</button>
-                      <button type="button" class="btn btn-outline-secondary" onclick="actionSuspend('Ravi Kumar')">Suspend</button>
-                      <button type="button" class="btn btn-outline-info" onclick="actionReview('Ravi Kumar')">Review</button>
-                      <button type="button" class="btn btn-outline-dark" onclick="actionBlock('Ravi Kumar')">Block</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr id="rel-row-2">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
-                      <strong class="text-dark">Suresh Babu</strong>
-                    </div>
-                  </td>
-                  <td><strong class="text-warning">4.5 ★</strong></td>
-                  <td>289</td>
-                  <td><span class="badge bg-warning text-dark">2</span></td>
-                  <td>2.4%</td>
-                  <td>92%</td>
-                  <td>91%</td>
-                  <td>
-                    <span class="badge bg-primary-subtle text-primary fs-6 fw-bold" id="score-t2">88 / 100</span>
-                  </td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-warning" onclick="actionWarning('Suresh Babu')">Warning</button>
-                      <button type="button" class="btn btn-outline-danger" onclick="reduceReliability('t2', 5)">-5 Pts</button>
-                      <button type="button" class="btn btn-outline-secondary" onclick="actionSuspend('Suresh Babu')">Suspend</button>
-                      <button type="button" class="btn btn-outline-info" onclick="actionReview('Suresh Babu')">Review</button>
-                      <button type="button" class="btn btn-outline-dark" onclick="actionBlock('Suresh Babu')">Block</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr id="rel-row-3">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
-                      <strong class="text-dark">Imran Khan</strong>
-                    </div>
-                  </td>
-                  <td><strong class="text-warning">4.3 ★</strong></td>
-                  <td>195</td>
-                  <td><span class="badge bg-danger text-white">3</span></td>
-                  <td>4.8%</td>
-                  <td>88%</td>
-                  <td>89%</td>
-                  <td>
-                    <span class="badge bg-warning text-dark fs-6 fw-bold" id="score-t3">82 / 100</span>
-                  </td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-warning" onclick="actionWarning('Imran Khan')">Warning</button>
-                      <button type="button" class="btn btn-outline-danger" onclick="reduceReliability('t3', 5)">-5 Pts</button>
-                      <button type="button" class="btn btn-outline-secondary" onclick="actionSuspend('Imran Khan')">Suspend</button>
-                      <button type="button" class="btn btn-outline-info" onclick="actionReview('Imran Khan')">Review</button>
-                      <button type="button" class="btn btn-outline-dark" onclick="actionBlock('Imran Khan')">Block</button>
-                    </div>
-                  </td>
-                </tr>
+                <tr><td colspan="9" class="text-center py-4 text-muted">Loading technician reliability ledger...</td></tr>
               </tbody>
             </table>
           </div>
@@ -173,36 +93,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    function actionWarning(name) {
-      FCUtils.showToast(`Official SLA Warning letter issued to ${name}.`, 'warning');
-    }
-
-    function reduceReliability(id, pts) {
-      const el = document.getElementById('score-' + id);
-      let cur = parseInt(el.textContent) || 90;
-      cur = Math.max(0, cur - pts);
-      el.textContent = cur + ' / 100';
-      FCUtils.showToast(`Deducted ${pts} reliability points. New score: ${cur}/100`, 'danger');
-    }
-
-    function actionSuspend(name) {
-      FCUtils.showToast(`${name} has been temporarily placed on dispatch suspension.`, 'danger');
-    }
-
-    function actionReview(name) {
-      FCUtils.showToast(`Opening complete audit dossier and customer feedback transcripts for ${name}...`, 'info');
-    }
-
-    function actionBlock(name) {
-      if (confirm(`Block ${name} permanently from the FixConnect ecosystem?`)) {
-        FCUtils.showToast(`${name} has been blacklisted and blocked.`, 'danger');
-      }
-    }
-  </script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>
