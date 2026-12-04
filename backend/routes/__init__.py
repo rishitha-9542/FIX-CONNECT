@@ -29,6 +29,7 @@ from backend.routes.advanced_diagnostics_routes import advanced_diagnostics_bp
 from backend.routes.pricing_routes import pricing_bp
 from backend.routes.tax_withholding_routes import tax_withholding_bp
 from backend.domains.support_desk.routes import support_desk_bp
+from backend.domains.branch_ops.routes import branch_ops_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -56,7 +57,8 @@ ALL_BLUEPRINTS = [
     advanced_diagnostics_bp,
     pricing_bp,
     tax_withholding_bp,
-    support_desk_bp
+    support_desk_bp,
+    branch_ops_bp
 ]
 
 

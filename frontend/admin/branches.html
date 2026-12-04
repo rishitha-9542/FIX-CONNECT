@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Multi-Branch &amp; Franchise Hub Console</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .branch-shell { max-width: 1320px; margin: 1.5rem auto; padding: 0 1rem; }
+        .branch-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.2rem; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem; }
+        .kpi-tile { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.95rem 1.1rem; }
+        .branch-layout { display: grid; grid-template-columns: 420px 1fr; gap: 1.2rem; align-items: start; }
+        @media (max-width: 1024px) { .branch-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Multi-Branch Console</a>
+            <div class="d-flex gap-2">
+                <a href="/admin/branch-royalties.html" class="btn btn-outline-success btn-sm">Franchise Royalties</a>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="branch-shell">
+        <div id="branchAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="kpi-grid" aria-label="Network KPIs">
+            <div class="kpi-tile"><div class="small text-muted">Total Branches</div><div id="kpiBranchesTotal" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">Active Staffing</div><div id="kpiActiveStaff" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">Avg Utilization</div><div id="kpiAvgUtil" class="h4 fw-bold mb-0">0%</div></div>
+            <div class="kpi-tile"><div class="small text-muted">At-Risk Hubs</div><div id="kpiAtRisk" class="h4 fw-bold text-danger mb-0">0</div></div>
+        </section>
+
+        <section class="branch-layout">
+            <div>
+                <div class="branch-card shadow-sm">
+                    <h1 class="h5 fw-bold mb-3">Onboard Service Branch</h1>
+                    <form id="branchCreateForm">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="txtBranchCode">Branch Code</label>
+                                <input id="txtBranchCode" type="text" class="form-control form-control-sm" required placeholder="VJA-HUB-01">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="selBranchType">Type</label>
+                                <select id="selBranchType" class="form-select form-select-sm">
+                                    <option value="FRANCHISE">FRANCHISE</option>
+                                    <option value="COMPANY_HUB">COMPANY_HUB</option>
+                                    <option value="EXPRESS_KIOSK">EXPRESS_KIOSK</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold" for="txtBranchName">Hub Name</label>
+                            <input id="txtBranchName" type="text" class="form-control form-control-sm" required placeholder="Vijayawada Central Hub">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-5">
+                                <label class="form-label small fw-bold" for="txtCity">City</label>
+                                <input id="txtCity" type="text" class="form-control form-control-sm" required value="Vijayawada">
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small fw-bold" for="txtStateCode">State</label>
+                                <input id="txtStateCode" type="text" class="form-control form-control-sm" required value="37" maxlength="4">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-bold" for="txtPincode">PIN Code</label>
+                                <input id="txtPincode" type="text" class="form-control form-control-sm" required value="520010" maxlength="6">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold" for="txtGstin">15-Char GSTIN</label>
+                            <input id="txtGstin" type="text" class="form-control form-control-sm" required maxlength="15" placeholder="37AABCU9603R1Z5">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small fw-bold" for="numLat">Latitude</label>
+                                <input id="numLat" type="number" step="0.0001" class="form-control form-control-sm" required value="16.5062">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-bold" for="numLon">Longitude</label>
+                                <input id="numLon" type="number" step="0.0001" class="form-control form-control-sm" required value="80.6480">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-bold" for="numBays">Daily Bays</label>
+                                <input id="numBays" type="number" min="1" max="500" class="form-control form-control-sm" required value="12">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Create Branch</button>
+                    </form>
+                </div>
+
+                <div class="branch-card shadow-sm">
+                    <h2 class="h6 fw-bold mb-2">Nearest Branch Routing Check</h2>
+                    <div class="input-group input-group-sm mb-2">
+                        <input id="txtLookupPin" type="text" class="form-control" maxlength="6" placeholder="Customer 6-digit PIN">
+                        <button id="btnNearestLookup" type="button" class="btn btn-outline-primary">Find Nearest</button>
+                    </div>
+                    <div id="nearestResults" class="small text-muted">Enter a PIN code to test routing.</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="branch-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h2 class="h5 fw-bold mb-0">Registered Service Branches</h2>
+                        <select id="selBranchFilterStatus" class="form-select form-select-sm" style="width:auto;">
+                            <option value="">All Statuses</option>
+                            <option value="ONBOARDING">ONBOARDING</option>
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="SUSPENDED">SUSPENDED</option>
+                            <option value="CLOSED">CLOSED</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Branch</th>
+                                    <th>City / PIN</th>
+                                    <th>Status</th>
+                                    <th>Bays</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="branchTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="branch-card shadow-sm" id="capacitySection" style="display:none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Bay Capacity &amp; Escalations: <span id="selectedBranchTitle"></span></h2>
+                        <span id="selectedBranchHealth" class="badge bg-secondary"></span>
+                    </div>
+
+                    <form id="capacityForm" class="row g-2 align-items-end mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold" for="txtCapDate">Window Date</label>
+                            <input id="txtCapDate" type="date" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold" for="selCapSlot">Slot</label>
+                            <select id="selCapSlot" class="form-select form-select-sm">
+                                <option value="MORNING">MORNING</option>
+                                <option value="AFTERNOON">AFTERNOON</option>
+                                <option value="EVENING">EVENING</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold" for="numCapTotal">Total Bays</label>
+                            <input id="numCapTotal" type="number" min="1" class="form-control form-control-sm" value="6" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-bold" for="numCapBlocked">Blocked</label>
+                            <input id="numCapBlocked" type="number" min="0" class="form-control form-control-sm" value="0" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Save Window</button>
+                        </div>
+                    </form>
+
+                    <div id="forecastContainer" class="small text-muted mb-3"></div>
+
+                    <h3 class="h6 fw-bold mb-2">Request Inter-Branch Escalation Transfer</h3>
+                    <form id="escalationForm" class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <input id="txtEscBooking" type="text" class="form-control form-control-sm" required placeholder="Booking ID">
+                        </div>
+                        <div class="col-md-3">
+                            <input id="numEscToBranch" type="number" min="1" class="form-control form-control-sm" required placeholder="Target Branch ID">
+                        </div>
+                        <div class="col-md-4">
+                            <input id="txtEscReason" type="text" class="form-control form-control-sm" required placeholder="Overload / Specialist required">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Escalate</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/branch_ops/branch-registry.js"></script>
+    <script src="/js/branch_ops/branch-capacity.js"></script>
+</body>
+</html>

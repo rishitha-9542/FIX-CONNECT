@@ -38,6 +38,13 @@ from backend.domains.support_desk.models import (
     SupportCannedResponse,
     SupportTicketAuditEvent,
 )
+from backend.domains.branch_ops.models import (
+    ServiceBranch,
+    BranchStaffAssignment,
+    BranchCapacityWindow,
+    BranchRoyaltySettlement,
+    BranchEscalationTransfer,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -107,6 +114,11 @@ __all__ = [
     'SupportTicketComment',
     'SupportCannedResponse',
     'SupportTicketAuditEvent',
+    'ServiceBranch',
+    'BranchStaffAssignment',
+    'BranchCapacityWindow',
+    'BranchRoyaltySettlement',
+    'BranchEscalationTransfer',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
