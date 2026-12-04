@@ -54,8 +54,8 @@
             <h1 class="fc-page-title">Completed Repair Log</h1>
             <p class="fc-page-subtitle">Track your repair history, parts warranties, and customer receipts.</p>
           </div>
-          <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold">
-            All-Time Completed: 342 Repairs
+          <span class="badge bg-success-subtle text-success p-2 px-3 fw-bold" id="completedJobsCountBadge">
+            Completed Repairs: 0
           </span>
         </div>
 
@@ -73,52 +73,8 @@
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td class="font-monospace fw-bold text-primary">BK-7992</td>
-                  <td>
-                    <strong>Vivek Kumar</strong>
-                    <div class="text-muted small">Benz Circle, Vijayawada</div>
-                  </td>
-                  <td>
-                    <strong>LG Refrigerator</strong>
-                    <div class="text-muted small">Defrost sensor & tube leak</div>
-                  </td>
-                  <td>10 Aug 2026</td>
-                  <td class="fw-bold text-dark">₹4,500</td>
-                  <td><span class="badge bg-success text-white">Active (30 Days)</span></td>
-                  <td><span class="badge bg-success-subtle text-success">Settled</span></td>
-                </tr>
-                <tr>
-                  <td class="font-monospace fw-bold text-primary">BK-7940</td>
-                  <td>
-                    <strong>Ananya Rao</strong>
-                    <div class="text-muted small">Moghalrajpuram</div>
-                  </td>
-                  <td>
-                    <strong>IFB Front Load Washer</strong>
-                    <div class="text-muted small">Door interlock replacement</div>
-                  </td>
-                  <td>02 Aug 2026</td>
-                  <td class="fw-bold text-dark">₹2,800</td>
-                  <td><span class="badge bg-secondary text-white">Expired</span></td>
-                  <td><span class="badge bg-success-subtle text-success">Settled</span></td>
-                </tr>
-                <tr>
-                  <td class="font-monospace fw-bold text-primary">BK-7890</td>
-                  <td>
-                    <strong>K. S. Narayana</strong>
-                    <div class="text-muted small">Governorpet</div>
-                  </td>
-                  <td>
-                    <strong>Samsung Top Load</strong>
-                    <div class="text-muted small">Drain valve motor swap</div>
-                  </td>
-                  <td>25 Jul 2026</td>
-                  <td class="fw-bold text-dark">₹3,400</td>
-                  <td><span class="badge bg-secondary text-white">Expired</span></td>
-                  <td><span class="badge bg-success-subtle text-success">Settled</span></td>
-                </tr>
+              <tbody id="completedJobsTbody">
+                <tr><td colspan="7" class="text-center py-4 text-muted">Loading completed repair records...</td></tr>
               </tbody>
             </table>
           </div>
@@ -128,9 +84,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
+  <script src="../js/technician-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>

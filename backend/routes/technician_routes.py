@@ -5,10 +5,12 @@ Powers technician dashboard, incoming request dispatch, active job, and statemen
 
 from datetime import date, datetime
 from flask import Blueprint, request, g
-from backend.models import Technician, Booking, BookingStatusHistory
+from backend.models import Technician, Booking, BookingStatusHistory, RepairRecord, Review, Skill
 from backend.models.technician_dispatch import TechnicianShiftLog, DispatchAssignmentLog  # noqa: F401
 from backend.services.earnings_service import EarningsService
+from backend.services.notification_service import NotificationService
 from backend.services.reliability_service import ReliabilityService
+from backend.services.review_service import ReviewService
 from backend.services.technician_workload_fatigue_engine import workload_fatigue_service
 from backend.services.fleet_dispatch_optimizer import fleet_dispatch_optimizer
 from backend.utils.response import api_success, api_error
@@ -70,7 +72,7 @@ def get_booking_requests():
 @technician_required
 def accept_booking(booking_id):
     tech = g.current_user.technician_profile
-    booking = Booking.query.get(booking_id)
+    booking = db.session.get(Booking, booking_id)
     if not booking:
         return api_error("Booking not found", status_code=404)
 
@@ -91,6 +93,15 @@ def accept_booking(booking_id):
     db.session.add(history)
     db.session.commit()
 
+    if booking.customer and booking.customer.user_id:
+        NotificationService.send_notification(
+            user_id=booking.customer.user_id,
+            title=f"Booking #{booking.id} Accepted",
+            message=f"{tech.name} confirmed your repair slot ({booking.time_slot}).",
+            notification_type="BOOKING_ACCEPTED",
+            link_url=f"/customer/track-booking.html?id={booking.id}",
+        )
+
     return api_success(data=booking.to_dict(), message="Booking accepted successfully")
 
 
@@ -101,7 +112,7 @@ def reject_booking(booking_id):
     data = request.get_json() or {}
     reason = data.get('reason', 'Technician unavailable')
 
-    booking = Booking.query.get(booking_id)
+    booking = db.session.get(Booking, booking_id)
     if not booking:
         return api_error("Booking not found", status_code=404)
 
@@ -125,6 +136,16 @@ def reject_booking(booking_id):
     ReliabilityService.recalculate_score(tech.id)
 
     db.session.commit()
+
+    if booking.customer and booking.customer.user_id:
+        NotificationService.send_notification(
+            user_id=booking.customer.user_id,
+            title=f"Booking #{booking.id} Update",
+            message=f"Selected technician could not take this slot ({reason}). Please pick another specialist.",
+            notification_type="BOOKING_REJECTED",
+            link_url="/customer/find-service.html",
+        )
+
     return api_success(message="Booking request declined")
 
 
@@ -324,4 +345,153 @@ def get_technician_route_plan():
         departure_hour=departure_hour,
     )
     return api_success(data=optimized)
+
+
+@technician_bp.route('/completed-jobs', methods=['GET'])
+@technician_required
+def get_technician_completed_jobs():
+    """Returns completed repair history and repair records for the technician."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    completed = (
+        Booking.query
+        .filter_by(technician_id=tech.id, status='COMPLETED')
+        .order_by(Booking.updated_at.desc())
+        .limit(100)
+        .all()
+    )
+    records = {
+        r.booking_id: r.to_dict()
+        for r in RepairRecord.query.filter_by(technician_id=tech.id).all()
+    }
+    items = []
+    for b in completed:
+        entry = b.to_dict()
+        rec = records.get(b.id)
+        entry['repair_record'] = rec
+        entry['total_amount'] = (
+            rec['total_amount']
+            if rec
+            else (float(b.estimate.total_amount) if getattr(b, 'estimate', None) and b.estimate.total_amount is not None else 0.0)
+        )
+        items.append(entry)
+
+    return api_success(data={'completed_jobs': items, 'total': len(items)})
+
+
+@technician_bp.route('/reviews', methods=['GET'])
+@technician_required
+def get_technician_received_reviews():
+    """Returns customer ratings and testimonials received by this technician."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    reviews = ReviewService.get_technician_reviews(tech.id)
+    return api_success(data={
+        'average_rating': float(tech.rating or 5.0),
+        'reviews_count': len(reviews),
+        'reviews': reviews,
+    })
+
+
+def _extract_radius_km(tech):
+    """Reads technician service radius from model attribute or shift metadata."""
+    direct = getattr(tech, 'service_radius_km', None)
+    if direct is not None:
+        return float(direct)
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    if shift and shift.shift_note:
+        for token in shift.shift_note.split('|'):
+            part = token.strip()
+            if part.startswith('radius:'):
+                try:
+                    return max(1.0, float(part.split(':', 1)[1]))
+                except (ValueError, TypeError):
+                    pass
+    return 10.0
+
+
+def _persist_radius_km(tech, radius_km):
+    """Persists service radius cleanly onto TechnicianShiftLog without breaking existing shift notes."""
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    if not shift:
+        shift = TechnicianShiftLog(
+            technician_id=tech.id,
+            availability=tech.availability or 'AVAILABLE',
+            current_lat=float(tech.latitude or 16.5062),
+            current_lon=float(tech.longitude or 80.6480),
+        )
+        db.session.add(shift)
+
+    existing_parts = []
+    if shift.shift_note:
+        existing_parts = [
+            part.strip()
+            for part in shift.shift_note.split('|')
+            if part.strip() and not part.strip().startswith('radius:')
+        ]
+    existing_parts.append(f"radius:{radius_km:.1f}")
+    shift.shift_note = ' | '.join(existing_parts)[:255]
+
+
+@technician_bp.route('/service-areas', methods=['GET', 'PUT'])
+@technician_required
+def manage_technician_service_areas():
+    """Gets or updates technician operating zone, radius, and device category skills."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    if request.method == 'GET':
+        return api_success(data={
+            'base_area': tech.base_area,
+            'city': tech.city,
+            'service_radius_km': _extract_radius_km(tech),
+            'specialty': tech.specialty,
+            'inspection_fee': float(tech.inspection_fee or 199.0),
+            'skills': [s.name for s in tech.skills],
+        })
+
+    data = request.get_json() or {}
+    if 'base_area' in data and str(data['base_area']).strip():
+        tech.base_area = str(data['base_area']).strip()
+    if 'city' in data and str(data['city']).strip():
+        tech.city = str(data['city']).strip()
+    if 'service_radius_km' in data:
+        try:
+            radius_val = max(1.0, float(data['service_radius_km']))
+            _persist_radius_km(tech, radius_val)
+        except (ValueError, TypeError):
+            return api_error("service_radius_km must be numeric", status_code=400)
+    if 'skills' in data and isinstance(data['skills'], list):
+        resolved_skills = []
+        for raw_name in data['skills']:
+            clean = str(raw_name).strip()
+            if not clean:
+                continue
+            skill = Skill.query.filter_by(name=clean).first()
+            if not skill:
+                skill = Skill(
+                    name=clean[:100],
+                    category=clean[:100],
+                    description=f"{clean} repair specialization",
+                )
+                db.session.add(skill)
+                db.session.flush()
+            resolved_skills.append(skill)
+        tech.skills = resolved_skills
+
+    db.session.commit()
+    return api_success(
+        data={
+            'base_area': tech.base_area,
+            'city': tech.city,
+            'service_radius_km': _extract_radius_km(tech),
+            'skills': [s.name for s in tech.skills],
+        },
+        message="Coverage areas and skills saved successfully",
+    )
 

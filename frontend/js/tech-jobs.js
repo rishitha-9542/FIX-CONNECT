@@ -24,36 +24,30 @@ class TechJobsController {
         this.activeJob = res.data || null;
       }
     } catch (e) {
-      console.warn('[TechJobs] Using sample active job fallback');
-      this.activeJob = {
-        id: 'BK-8021',
-        customer_name: 'Vivek Kumar',
-        customer_phone: '+91 98480 22334',
-        customer_address: 'Flat 402, Sri Krishna Heights, Benz Circle, Vijayawada',
-        device: 'Samsung 8.0 Kg Front Load Washing Machine',
-        symptom: 'Water not entering drum & error code 4C',
-        status: 'ON_THE_WAY',
-        inspection_fee: 199.0,
-        booking_date: 'Today',
-        time_slot: '02:30 PM - 04:30 PM'
-      };
+      console.warn('[TechJobs] Failed to load active job:', e);
+      this.activeJob = null;
     }
   }
 
   renderJobDetails() {
-    if (!this.activeJob) return;
+    const emptyEl = document.getElementById('noActiveJobBanner');
+    if (!this.activeJob) {
+      if (emptyEl) emptyEl.classList.remove('d-none');
+      return;
+    }
+    if (emptyEl) emptyEl.classList.add('d-none');
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = val;
+      if (el) el.textContent = val || '-';
     };
 
     setTxt('jobBookingId', this.activeJob.id);
     setTxt('jobCustomerName', this.activeJob.customer_name);
     setTxt('jobCustomerAddress', this.activeJob.customer_address);
     setTxt('jobCustomerPhone', this.activeJob.customer_phone);
-    setTxt('jobDevice', this.activeJob.device);
-    setTxt('jobSymptom', this.activeJob.symptom);
+    setTxt('jobDevice', `${this.activeJob.device_category || 'Appliance'} ${this.activeJob.device_model || ''}`.trim());
+    setTxt('jobSymptom', this.activeJob.problem_description);
 
     const badgeEl = document.getElementById('jobStatusBadge');
     if (badgeEl && window.FCUtils) {
