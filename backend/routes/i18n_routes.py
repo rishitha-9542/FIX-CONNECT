@@ -6,6 +6,7 @@ Zero external translation APIs.
 """
 
 from flask import Blueprint, request, session
+from backend.middleware.auth_middleware import get_current_user
 from backend.services.i18n_service import I18nService
 from backend.utils.response import ApiResponse
 
@@ -35,7 +36,8 @@ def handle_language_preference():
     GET: Returns the language preference for current session / user.
     POST: Updates language preference for current user. Payload: { "language_code": "te" }
     """
-    user_id = session.get('user_id')
+    current_user = get_current_user()
+    user_id = current_user.id if current_user else None
 
     if request.method == 'GET':
         lang = session.get('language_code')

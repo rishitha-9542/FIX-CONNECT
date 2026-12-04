@@ -9,6 +9,7 @@ from backend.services.complaint_service import ComplaintService
 from backend.services.complaint_sla_escalation_engine import complaint_sla_engine
 from backend.services.warranty_service import WarrantyService
 from backend.models import Complaint, ComplaintEscalationLog, ComplaintCompensationVoucher
+from backend.utils.authz import resolve_customer_id, resolve_technician_id
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import login_required, customer_required, admin_required
 
@@ -92,13 +93,23 @@ def report_repeat_warranty_issue():
     return api_success(data=result, message=result['message'], status_code=201)
 
 
+def _is_complaint_participant(user, complaint: Complaint) -> bool:
+    if user.role == 'ADMIN':
+        return True
+    if user.role == 'CUSTOMER':
+        return complaint.customer_id == resolve_customer_id(user)
+    if user.role == 'TECHNICIAN':
+        return complaint.technician_id == resolve_technician_id(user)
+    return False
+
+
 @complaint_bp.route('/<complaint_id>', methods=['GET'])
 @login_required
 def get_complaint_details(complaint_id):
     complaint = db.session.get(Complaint, complaint_id)
     if not complaint:
         return api_error("Complaint not found", status_code=404)
-    if not ComplaintService.can_access_complaint(complaint, g.current_user):
+    if not ComplaintService.can_access_complaint(complaint, g.current_user) and not _is_complaint_participant(g.current_user, complaint):
         return api_error("Not authorized to access this complaint", status_code=403)
 
     payload = complaint.to_dict()
@@ -136,13 +147,12 @@ def add_update(complaint_id):
     complaint = db.session.get(Complaint, complaint_id)
     if not complaint:
         return api_error("Complaint not found", status_code=404)
-    if not ComplaintService.can_access_complaint(complaint, g.current_user):
+    if not ComplaintService.can_access_complaint(complaint, g.current_user) and not _is_complaint_participant(g.current_user, complaint):
         return api_error("Not authorized to update this complaint", status_code=403)
 
     data = request.get_json() or {}
     message = data.get('message', '')
     status_change = data.get('status_change')
-
     if status_change and getattr(g.current_user, 'role', None) != 'ADMIN':
         return api_error("Only administrators can change complaint status directly", status_code=403)
 

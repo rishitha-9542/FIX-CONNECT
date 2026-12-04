@@ -7,8 +7,9 @@ from flask import Blueprint, request, g
 from backend.extensions import db
 from backend.models import Booking, WarrantyCertificate
 from backend.services.warranty_service import WarrantyService
+from backend.utils.authz import is_booking_participant, resolve_customer_id
 from backend.utils.response import api_success, api_error
-from backend.middleware.auth_middleware import login_required, admin_required
+from backend.middleware.auth_middleware import login_required, customer_required, admin_required
 
 warranty_bp = Blueprint('warranty', __name__, url_prefix='/api/warranty')
 
@@ -23,8 +24,12 @@ def check_status():
 
 
 @warranty_bp.route('/claims', methods=['POST'])
-@login_required
+@customer_required
 def file_claim():
+    cust_id = resolve_customer_id(g.current_user)
+    if cust_id is None:
+        return api_error("Customer profile not found", status_code=404)
+
     data = request.get_json() or {}
     orig_booking = data.get('original_booking_id')
     tech_id = data.get('technician_id', 1)
@@ -35,9 +40,15 @@ def file_claim():
     if not orig_booking or not symptom:
         return api_error("original_booking_id and symptom are required", status_code=400)
 
+    booking = db.session.get(Booking, orig_booking)
+    if booking:
+        if not is_booking_participant(g.current_user, booking):
+            return api_error("Unauthorized: You can only file warranty claims for your own bookings.", status_code=403)
+        tech_id = booking.technician_id
+
     success, result = WarrantyService.file_warranty_claim(
         original_booking_id=orig_booking,
-        customer_id=g.current_user.id,
+        customer_id=cust_id,
         technician_id=tech_id,
         symptom=symptom,
         description=desc,
@@ -49,9 +60,9 @@ def file_claim():
 
 
 @warranty_bp.route('/my-claims', methods=['GET'])
-@login_required
+@customer_required
 def get_my_claims():
-    cid = g.current_user.customer_profile.id if g.current_user.customer_profile else g.current_user.id
+    cid = resolve_customer_id(g.current_user) or g.current_user.id
     claims = WarrantyService.list_claims_for_customer(cid)
     if cid != g.current_user.id:
         legacy_claims = WarrantyService.list_claims_for_customer(g.current_user.id)
