@@ -37,6 +37,7 @@ from backend.domains.appliance_passport.routes import appliance_passport_bp
 from backend.domains.finance_reconciliation.routes import finance_recon_bp
 from backend.domains.insurance_rma.routes import insurance_rma_bp
 from backend.domains.academy_ops.routes import academy_ops_bp
+from backend.domains.integrations_hub.routes import integrations_hub_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -72,7 +73,8 @@ ALL_BLUEPRINTS = [
     appliance_passport_bp,
     finance_recon_bp,
     insurance_rma_bp,
-    academy_ops_bp
+    academy_ops_bp,
+    integrations_hub_bp
 ]
 
 

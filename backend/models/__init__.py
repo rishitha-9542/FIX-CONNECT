@@ -89,6 +89,12 @@ from backend.domains.academy_ops.models import (
     ToolkitAsset,
     ToolkitCalibrationLog,
 )
+from backend.domains.integrations_hub.models import (
+    PartnerIntegrationClient,
+    WebhookEndpoint,
+    WebhookDeliveryLog,
+    ERPSyncJob,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -193,6 +199,10 @@ __all__ = [
     'PracticalSignoff',
     'ToolkitAsset',
     'ToolkitCalibrationLog',
+    'PartnerIntegrationClient',
+    'WebhookEndpoint',
+    'WebhookDeliveryLog',
+    'ERPSyncJob',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
