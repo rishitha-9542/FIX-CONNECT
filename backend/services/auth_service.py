@@ -4,15 +4,56 @@ Handles customer, technician, and admin authentication, profile management, and 
 """
 
 from datetime import datetime, timedelta, timezone
+import hashlib
+import secrets
+import time
+import uuid
 import jwt
-from flask import current_app
+from flask import current_app, has_app_context
 from backend.config import Config
 from backend.extensions import db, password_hasher
-from backend.models import User, Customer, Technician, Admin, Reliability, Skill
+from backend.models import User, Customer, Technician, Admin, Reliability, Skill, PasswordResetToken, RevokedToken
+from backend.services.audit_service import AuditService, AuditCategory, AuditSeverity
 from backend.validators.input_validators import validate_email, validate_phone, validate_password_strength
 
 
 class AuthService:
+
+    MAX_FAILED_LOGIN_ATTEMPTS = 5
+    LOCKOUT_WINDOW_SECONDS = 300
+    RESET_TOKEN_TTL_MINUTES = 15
+    _login_failures: dict[str, list[float]] = {}
+
+    @staticmethod
+    def _hash_reset_token(raw_token: str) -> str:
+        return hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def clear_rate_limits(cls) -> None:
+        cls._login_failures.clear()
+
+    @classmethod
+    def _rate_limit_key(cls, email: str, ip_address: str) -> str:
+        return f"{(email or '').strip().lower()}|{ip_address or '127.0.0.1'}"
+
+    @classmethod
+    def is_login_rate_limited(cls, email: str, ip_address: str = '127.0.0.1') -> bool:
+        key = cls._rate_limit_key(email, ip_address)
+        now = time.time()
+        attempts = [t for t in cls._login_failures.get(key, []) if now - t < cls.LOCKOUT_WINDOW_SECONDS]
+        if attempts:
+            cls._login_failures[key] = attempts
+        else:
+            cls._login_failures.pop(key, None)
+        return len(attempts) >= cls.MAX_FAILED_LOGIN_ATTEMPTS
+
+    @classmethod
+    def _record_failed_attempt(cls, email: str, ip_address: str) -> None:
+        key = cls._rate_limit_key(email, ip_address)
+        now = time.time()
+        attempts = [t for t in cls._login_failures.get(key, []) if now - t < cls.LOCKOUT_WINDOW_SECONDS]
+        attempts.append(now)
+        cls._login_failures[key] = attempts
 
     @staticmethod
     def _get_jwt_secret() -> str:
@@ -23,7 +64,7 @@ class AuthService:
 
     @classmethod
     def generate_access_token(cls, user: User) -> str:
-        """Generates a signed HS256 JWT access token for an authenticated user."""
+        """Generates a signed HS256 JWT access token with unique jti for revocation."""
         now = datetime.now(timezone.utc)
         try:
             exp_delta = current_app.config.get('JWT_ACCESS_TOKEN_EXPIRES', timedelta(hours=24))
@@ -34,6 +75,7 @@ class AuthService:
             'sub': str(user.id),
             'role': user.role,
             'email': user.email,
+            'jti': uuid.uuid4().hex,
             'iat': now,
             'exp': now + exp_delta,
         }
@@ -41,13 +83,40 @@ class AuthService:
 
     @classmethod
     def verify_access_token(cls, token: str) -> dict | None:
-        """Verifies a Bearer JWT token and returns decoded claims, or None if invalid."""
+        """Verifies a Bearer JWT token and checks revocation status."""
         if not token:
             return None
         try:
-            return jwt.decode(token, cls._get_jwt_secret(), algorithms=['HS256'])
+            claims = jwt.decode(token, cls._get_jwt_secret(), algorithms=['HS256'])
         except jwt.PyJWTError:
             return None
+
+        jti = claims.get('jti')
+        if jti and has_app_context():
+            try:
+                if RevokedToken.query.filter_by(jti=jti).first():
+                    return None
+            except Exception:
+                pass
+        return claims
+
+    @classmethod
+    def revoke_access_token(cls, token: str) -> bool:
+        """Records a JWT's jti in revoked_tokens so logged-out tokens are rejected."""
+        claims = cls.verify_access_token(token)
+        if not claims or not claims.get('jti'):
+            return False
+        jti = claims['jti']
+        if not has_app_context():
+            return False
+        if RevokedToken.query.filter_by(jti=jti).first():
+            return True
+        exp_ts = claims.get('exp')
+        exp_dt = datetime.fromtimestamp(exp_ts, tz=timezone.utc) if isinstance(exp_ts, (int, float)) else None
+        user_id = int(claims['sub']) if str(claims.get('sub', '')).isdigit() else None
+        db.session.add(RevokedToken(jti=jti, user_id=user_id, expires_at=exp_dt))
+        db.session.commit()
+        return True
 
     @staticmethod
     def register_customer(data: dict) -> tuple[bool, dict | str]:
@@ -195,15 +264,41 @@ class AuthService:
             'access_token': AuthService.generate_access_token(user),
         }
 
-    @staticmethod
-    def authenticate_user(email: str, password: str, expected_role: str = None) -> tuple[bool, dict | str]:
-        """Authenticates user with email and secure password hash verification."""
+    @classmethod
+    def authenticate_user(
+        cls,
+        email: str,
+        password: str,
+        expected_role: str = None,
+        ip_address: str = '127.0.0.1'
+    ) -> tuple[bool, dict | str]:
+        """Authenticates user with strict password hash verification and brute-force lockout."""
         email = email.strip().lower() if email else ''
         if not email or not password:
             return False, "Email and password are required"
 
+        if cls.is_login_rate_limited(email, ip_address):
+            AuditService.log_event(
+                action="USER_LOGIN_RATE_LIMITED",
+                category=AuditCategory.AUTHENTICATION,
+                resource_type="USER_ACCOUNT",
+                user_email=email,
+                ip_address=ip_address,
+                severity=AuditSeverity.WARNING,
+            )
+            return False, "Too many failed login attempts. Please try again in 5 minutes."
+
         user = User.query.filter_by(email=email).first()
         if not user:
+            cls._record_failed_attempt(email, ip_address)
+            AuditService.log_event(
+                action="USER_LOGIN_FAILED",
+                category=AuditCategory.AUTHENTICATION,
+                resource_type="USER_ACCOUNT",
+                user_email=email,
+                ip_address=ip_address,
+                severity=AuditSeverity.WARNING,
+            )
             return False, "Invalid email or password"
 
         if user.status != 'ACTIVE':
@@ -211,10 +306,24 @@ class AuthService:
 
         is_valid_pwd = password_hasher.verify_password(password, user.password_hash)
         if not is_valid_pwd:
+            cls._record_failed_attempt(email, ip_address)
+            AuditService.log_event(
+                action="USER_LOGIN_FAILED",
+                category=AuditCategory.AUTHENTICATION,
+                resource_type="USER_ACCOUNT",
+                user_id=user.id,
+                user_email=user.email,
+                user_role=user.role,
+                ip_address=ip_address,
+                severity=AuditSeverity.WARNING,
+            )
             return False, "Invalid email or password"
 
         if expected_role and user.role != expected_role:
             return False, f"Unauthorized portal access for role '{user.role}'"
+
+        # Clear failed attempts on successful login
+        cls._login_failures.pop(cls._rate_limit_key(email, ip_address), None)
 
         # Build user payload
         profile = None
@@ -228,13 +337,13 @@ class AuthService:
         return True, {
             'user': user.to_dict(),
             'profile': profile,
-            'access_token': AuthService.generate_access_token(user),
+            'access_token': cls.generate_access_token(user),
         }
 
     @staticmethod
     def change_password(user_id: int, old_password: str, new_password: str) -> tuple[bool, str]:
         """Changes password after verifying old password."""
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if not user:
             return False, "User not found"
 
@@ -248,3 +357,113 @@ class AuthService:
         user.password_hash = password_hasher.hash_password(new_password)
         db.session.commit()
         return True, "Password updated successfully"
+
+    @classmethod
+    def request_password_reset(cls, identifier: str) -> tuple[bool, dict]:
+        """
+        Generates a single-use SHA-256 hashed password reset token for a matching email or phone.
+        Always returns a non-enumerating success payload.
+        """
+        raw_ident = (identifier or '').strip()
+        payload: dict[str, str] = {
+            'message': 'If an account matches those details, a password reset token has been generated.'
+        }
+        if not raw_ident:
+            return True, payload
+
+        user = (
+            User.query.filter_by(email=raw_ident.lower()).first()
+            or User.query.filter_by(phone=raw_ident).first()
+        )
+        if not user or user.status != 'ACTIVE':
+            return True, payload
+
+        now = datetime.now(timezone.utc)
+        # Invalidate any prior unused reset tokens for this user
+        PasswordResetToken.query.filter(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None)
+        ).update({'used_at': now})
+
+        raw_token = f"FC-{secrets.token_urlsafe(24)}"
+        token_row = PasswordResetToken(
+            user_id=user.id,
+            token_hash=cls._hash_reset_token(raw_token),
+            expires_at=now + timedelta(minutes=cls.RESET_TOKEN_TTL_MINUTES),
+        )
+        db.session.add(token_row)
+        db.session.commit()
+
+        try:
+            from backend.services.notification_service import NotificationService
+            NotificationService.send_notification(
+                user_id=user.id,
+                title="Password Reset Requested",
+                message="A password reset was requested for your FixConnect account (expires in 15 minutes).",
+                notification_type="SECURITY_ALERT",
+                link_url="/auth/reset-password.html"
+            )
+        except Exception:
+            pass
+
+        AuditService.log_event(
+            action="PASSWORD_RESET_REQUESTED",
+            category=AuditCategory.AUTHENTICATION,
+            resource_type="USER_ACCOUNT",
+            resource_id=str(user.id),
+            user_id=user.id,
+            user_email=user.email,
+            user_role=user.role,
+            severity=AuditSeverity.NOTICE,
+        )
+
+        # Expose reset_token only during isolated testing / local debug
+        if has_app_context() and (current_app.config.get('TESTING') or current_app.config.get('DEBUG')):
+            payload['reset_token'] = raw_token
+        return True, payload
+
+    @classmethod
+    def verify_reset_token(cls, raw_token: str) -> tuple[bool, str]:
+        """Validates whether a password reset token exists, is unused, and has not expired."""
+        token_clean = (raw_token or '').strip()
+        if not token_clean:
+            return False, "Reset token is required"
+        row = PasswordResetToken.query.filter_by(token_hash=cls._hash_reset_token(token_clean)).first()
+        if not row or not row.is_valid():
+            return False, "Invalid or expired reset token"
+        return True, "Reset token is valid"
+
+    @classmethod
+    def reset_password(cls, raw_token: str, new_password: str) -> tuple[bool, str]:
+        """Validates reset token and updates the user's password."""
+        token_clean = (raw_token or '').strip()
+        if not token_clean:
+            return False, "Reset token is required"
+
+        row = PasswordResetToken.query.filter_by(token_hash=cls._hash_reset_token(token_clean)).first()
+        if not row or not row.is_valid():
+            return False, "Invalid or expired reset token"
+
+        is_ok, msg = validate_password_strength(new_password)
+        if not is_ok:
+            return False, msg
+
+        user = db.session.get(User, row.user_id)
+        if not user or user.status != 'ACTIVE':
+            return False, "Account unavailable for password reset"
+
+        user.password_hash = password_hasher.hash_password(new_password)
+        row.used_at = datetime.now(timezone.utc)
+        db.session.commit()
+
+        AuditService.log_event(
+            action="PASSWORD_RESET_COMPLETED",
+            category=AuditCategory.AUTHENTICATION,
+            resource_type="USER_ACCOUNT",
+            resource_id=str(user.id),
+            user_id=user.id,
+            user_email=user.email,
+            user_role=user.role,
+            severity=AuditSeverity.NOTICE,
+        )
+        return True, "Password reset successfully. You may now sign in."
