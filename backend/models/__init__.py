@@ -168,6 +168,11 @@ from backend.domains.scheduled_exports.models import (
     ScheduledBriefingJob,
     AsyncExportArtifact,
 )
+from backend.domains.bi_cohorts.models import (
+    CustomerCohortSnapshot,
+    CategoryMarginWaterfall,
+    TechnicianUnitEconomics,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -321,6 +326,9 @@ __all__ = [
     'SavedReportFilter',
     'ScheduledBriefingJob',
     'AsyncExportArtifact',
+    'CustomerCohortSnapshot',
+    'CategoryMarginWaterfall',
+    'TechnicianUnitEconomics',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

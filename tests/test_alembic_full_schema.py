@@ -136,6 +136,9 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "exp_saved_filters",
         "exp_scheduled_jobs",
         "exp_export_artifacts",
+        "bi_customer_cohorts",
+        "bi_margin_waterfalls",
+        "bi_tech_economics",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -202,4 +205,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_24"
+    assert alembic_rev == "20261205_25"
