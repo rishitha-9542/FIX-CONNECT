@@ -256,7 +256,7 @@ class ComplaintSLAEngine:
                 "booking_id": booking.id,
                 "device_category": getattr(booking, 'device_category', 'General Appliance'),
                 "device_brand": getattr(booking, 'device_brand', ''),
-                "issue_description": getattr(booking, 'issue_description', ''),
+                "problem_description": getattr(booking, 'problem_description', ''),
                 "status": booking.status,
                 "total_cost": estimate_total,
                 "booking_date": str(booking.booking_date) if getattr(booking, 'booking_date', None) else None,
