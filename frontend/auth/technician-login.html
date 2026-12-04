@@ -48,7 +48,7 @@
                 <label class="fc-label" for="techEmail">Pro ID or Registered Phone</label>
                 <div class="input-group">
                   <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person-badge"></i></span>
-                  <input type="text" class="form-control fc-input border-start-0 ps-0" id="techEmail" value="ravi.kumar@fixconnect.pro" required>
+                  <input type="text" class="form-control fc-input border-start-0 ps-0" id="techEmail" value="" placeholder="name@example.com" required>
                 </div>
               </div>
 
@@ -59,28 +59,13 @@
                 </div>
                 <div class="input-group">
                   <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
-                  <input type="password" class="form-control fc-input border-start-0 ps-0" id="techPassword" value="techpass123" required>
+                  <input type="password" class="form-control fc-input border-start-0 ps-0" id="techPassword" value="" placeholder="Enter your password" required>
                 </div>
               </div>
 
-              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-3" style="background-color: #f59e0b; border-color: #f59e0b;">
+              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-2" style="background-color: #f59e0b; border-color: #f59e0b;">
                 <i class="bi bi-box-arrow-in-right"></i> Open Technician Dashboard
               </button>
-
-              <div class="dropdown">
-                <button class="fc-btn fc-btn-outline w-100 py-2 small dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                  <i class="bi bi-people text-warning me-1"></i> Quick Fill Registered Technicians
-                </button>
-                <ul class="dropdown-menu w-100 shadow border-0 p-2">
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('ravi.kumar@fixconnect.pro', 'techpass123', 'Ravi Kumar')"><i class="bi bi-person-fill text-warning me-2"></i><strong>Ravi Kumar</strong> (Washing Machine Pro)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('suresh.babu@fixconnect.pro', 'techpass123', 'Suresh Babu')"><i class="bi bi-person-fill text-primary me-2"></i><strong>Suresh Babu</strong> (AC & Refrigerator)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('imran.khan@fixconnect.pro', 'techpass123', 'Imran Khan')"><i class="bi bi-person-fill text-info me-2"></i><strong>Imran Khan</strong> (TV & Audio Specialist)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('lakshmi.devi@fixconnect.pro', 'techpass123', 'Lakshmi Devi')"><i class="bi bi-person-fill text-success me-2"></i><strong>Lakshmi Devi</strong> (Kitchen Appliances)</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('sairam123@gmail.com', 'techpass123', 'sai')"><i class="bi bi-person text-secondary me-2"></i>sai (Registered Pro)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillTechAccount('chaitu123@gmail.com', 'techpass123', 'chaitu')"><i class="bi bi-person text-secondary me-2"></i>chaitu (Registered Pro)</a></li>
-                </ul>
-              </div>
             </form>
 
             <div class="text-center mt-4 pt-3 border-top">
@@ -104,16 +89,6 @@
   <script src="../js/api.js"></script>
   <script src="../js/i18n.js"></script>
   <script>
-    function fillTechAccount(email, pwd, name) {
-      document.getElementById('techEmail').value = email;
-      document.getElementById('techPassword').value = pwd;
-      FCUtils.showToast(`Technician credentials loaded for ${name}`, 'info');
-    }
-
-    function fillDemoTech() {
-      fillTechAccount('ravi.kumar@fixconnect.pro', 'techpass123', 'Ravi Kumar');
-    }
-
     async function handleTechLogin(e) {
       e.preventDefault();
       const email = document.getElementById('techEmail').value.trim();
