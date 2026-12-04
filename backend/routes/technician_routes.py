@@ -397,6 +397,46 @@ def get_technician_received_reviews():
     })
 
 
+def _extract_radius_km(tech):
+    """Reads technician service radius from model attribute or shift metadata."""
+    direct = getattr(tech, 'service_radius_km', None)
+    if direct is not None:
+        return float(direct)
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    if shift and shift.shift_note:
+        for token in shift.shift_note.split('|'):
+            part = token.strip()
+            if part.startswith('radius:'):
+                try:
+                    return max(1.0, float(part.split(':', 1)[1]))
+                except (ValueError, TypeError):
+                    pass
+    return 10.0
+
+
+def _persist_radius_km(tech, radius_km):
+    """Persists service radius cleanly onto TechnicianShiftLog without breaking existing shift notes."""
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    if not shift:
+        shift = TechnicianShiftLog(
+            technician_id=tech.id,
+            availability=tech.availability or 'AVAILABLE',
+            current_lat=float(tech.latitude or 16.5062),
+            current_lon=float(tech.longitude or 80.6480),
+        )
+        db.session.add(shift)
+
+    existing_parts = []
+    if shift.shift_note:
+        existing_parts = [
+            part.strip()
+            for part in shift.shift_note.split('|')
+            if part.strip() and not part.strip().startswith('radius:')
+        ]
+    existing_parts.append(f"radius:{radius_km:.1f}")
+    shift.shift_note = ' | '.join(existing_parts)[:255]
+
+
 @technician_bp.route('/service-areas', methods=['GET', 'PUT'])
 @technician_required
 def manage_technician_service_areas():
@@ -409,7 +449,7 @@ def manage_technician_service_areas():
         return api_success(data={
             'base_area': tech.base_area,
             'city': tech.city,
-            'service_radius_km': float(tech.service_radius_km or 10.0),
+            'service_radius_km': _extract_radius_km(tech),
             'specialty': tech.specialty,
             'inspection_fee': float(tech.inspection_fee or 199.0),
             'skills': [s.name for s in tech.skills],
@@ -422,7 +462,8 @@ def manage_technician_service_areas():
         tech.city = str(data['city']).strip()
     if 'service_radius_km' in data:
         try:
-            tech.service_radius_km = max(1.0, float(data['service_radius_km']))
+            radius_val = max(1.0, float(data['service_radius_km']))
+            _persist_radius_km(tech, radius_val)
         except (ValueError, TypeError):
             return api_error("service_radius_km must be numeric", status_code=400)
     if 'skills' in data and isinstance(data['skills'], list):
@@ -433,7 +474,11 @@ def manage_technician_service_areas():
                 continue
             skill = Skill.query.filter_by(name=clean).first()
             if not skill:
-                skill = Skill(name=clean, description=f"{clean} repair specialization")
+                skill = Skill(
+                    name=clean[:100],
+                    category=clean[:100],
+                    description=f"{clean} repair specialization",
+                )
                 db.session.add(skill)
                 db.session.flush()
             resolved_skills.append(skill)
@@ -444,7 +489,7 @@ def manage_technician_service_areas():
         data={
             'base_area': tech.base_area,
             'city': tech.city,
-            'service_radius_km': float(tech.service_radius_km or 10.0),
+            'service_radius_km': _extract_radius_km(tech),
             'skills': [s.name for s in tech.skills],
         },
         message="Coverage areas and skills saved successfully",
