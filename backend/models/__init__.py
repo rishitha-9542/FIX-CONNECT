@@ -139,6 +139,11 @@ from backend.domains.customer_loyalty.models import (
     ReferralAttribution,
     RewardVoucher,
 )
+from backend.domains.referral_campaigns.models import (
+    PromoCampaign,
+    CampaignCouponCode,
+    PromoRedemptionLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -275,6 +280,9 @@ __all__ = [
     'CoinLedgerTransaction',
     'ReferralAttribution',
     'RewardVoucher',
+    'PromoCampaign',
+    'CampaignCouponCode',
+    'PromoRedemptionLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
