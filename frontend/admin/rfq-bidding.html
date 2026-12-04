@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Vendor RFQ Bidding &amp; Rate Contracts - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/parts-traceability.html">Parts Traceability</a>
+        <a href="/admin/rfq-bidding.html" class="active">RFQ Bidding</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Multi-Vendor RFQ Bidding &amp; Rate Contract Locks</h1>
+      <p>Publish spare-part RFQs, score vendor quotes across price, lead-time, and OEM quality tiers, and lock rate contracts.</p>
+    </div>
+
+    <div id="rfqAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Publish Spare-Part RFQ</h2>
+        <form id="createRfqForm" class="fc-form">
+          <div class="fc-field">
+            <label for="rfqTitle">RFQ Title</label>
+            <input id="rfqTitle" type="text" placeholder="Q4 Daikin & LG Inverter Compressors" required />
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="rfqSku">Part SKU</label>
+              <input id="rfqSku" type="text" placeholder="COMP-INV-15T" required />
+            </div>
+            <div class="fc-field">
+              <label for="rfqDesc">Description</label>
+              <input id="rfqDesc" type="text" placeholder="1.5T R32 Rotary Compressor" required />
+            </div>
+          </div>
+          <div class="fc-grid-3">
+            <div class="fc-field">
+              <label for="rfqQty">Quantity</label>
+              <input id="rfqQty" type="number" min="1" value="50" required />
+            </div>
+            <div class="fc-field">
+              <label for="rfqTarget">Target Unit INR</label>
+              <input id="rfqTarget" type="number" min="1" step="0.01" value="5800" required />
+            </div>
+            <div class="fc-field">
+              <label for="rfqDeadline">Deadline</label>
+              <input id="rfqDeadline" type="date" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Open RFQ</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Active Rate Contracts</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Contract #</th>
+                <th>Vendor</th>
+                <th>SKU</th>
+                <th>Locked Rate</th>
+                <th>Valid Until</th>
+              </tr>
+            </thead>
+            <tbody id="rateContractsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Published RFQs</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>RFQ #</th>
+              <th>SKU &amp; Qty</th>
+              <th>Target Price</th>
+              <th>Bids</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rfqsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Weighted Quote Evaluation &amp; Award Matrix</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Bid #</th>
+              <th>Vendor</th>
+              <th>OEM Tier</th>
+              <th>Unit Price</th>
+              <th>Lead Days</th>
+              <th>Score</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rfqEvalBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/procurement_rfq/rfq-bidding.js"></script>
+</body>
+</html>

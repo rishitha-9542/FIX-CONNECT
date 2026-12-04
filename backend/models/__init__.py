@@ -101,6 +101,12 @@ from backend.domains.parts_serialization.models import (
     PartCustodyEvent,
     QuarantineDefectHold,
 )
+from backend.domains.procurement_rfq.models import (
+    RFQRequisition,
+    VendorRFQBid,
+    ProcurementBidAward,
+    SupplierRateContract,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -213,6 +219,10 @@ __all__ = [
     'VanTrunkAllocation',
     'PartCustodyEvent',
     'QuarantineDefectHold',
+    'RFQRequisition',
+    'VendorRFQBid',
+    'ProcurementBidAward',
+    'SupplierRateContract',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

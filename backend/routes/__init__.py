@@ -39,6 +39,7 @@ from backend.domains.insurance_rma.routes import insurance_rma_bp
 from backend.domains.academy_ops.routes import academy_ops_bp
 from backend.domains.integrations_hub.routes import integrations_hub_bp
 from backend.domains.parts_serialization.routes import parts_serial_bp
+from backend.domains.procurement_rfq.routes import procurement_rfq_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -76,7 +77,8 @@ ALL_BLUEPRINTS = [
     insurance_rma_bp,
     academy_ops_bp,
     integrations_hub_bp,
-    parts_serial_bp
+    parts_serial_bp,
+    procurement_rfq_bp
 ]
 
 
