@@ -26,14 +26,16 @@ class BookingService:
 
         # Normalize field names and defaults
         if data:
-            if 'address' not in data and 'address_line' in data:
-                data['address'] = data['address_line']
+            if 'address' not in data:
+                data['address'] = data.get('customer_address') or data.get('address_line') or ''
+            if 'area' not in data and data.get('customer_area'):
+                data['area'] = data.get('customer_area')
+            if 'pincode' not in data:
+                data['pincode'] = data.get('customer_pincode') or '520010'
             if 'device_category' not in data:
                 data['device_category'] = data.get('category') or data.get('device_type') or 'General Appliance'
             if 'problem_description' not in data:
                 data['problem_description'] = data.get('symptom') or data.get('customer_notes') or data.get('notes') or 'Appliance inspection and diagnostic request'
-            if 'pincode' not in data:
-                data['pincode'] = '520010'
             if 'time_slot' in data:
                 ts = str(data['time_slot']).upper()
                 if any(x in ts for x in ['09', '10', '11', 'MORNING', 'AM']):

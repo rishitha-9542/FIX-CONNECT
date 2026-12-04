@@ -65,29 +65,36 @@
           <div class="col-lg-7">
             <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
               <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" class="rounded-circle" style="width: 54px; height: 54px; object-fit: cover; border: 2px solid #2563eb;">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 54px; height: 54px;">PRO</div>
                 <div>
-                  <div class="text-muted small text-uppercase fw-bold">Rate Technician</div>
-                  <h5 class="fw-bold mb-0 text-dark">Ravi Kumar</h5>
-                  <span class="text-secondary small">Washing Machine Repair (BK-8021)</span>
+                  <div class="text-muted small text-uppercase fw-bold">Verified Repair Rating</div>
+                  <h5 class="fw-bold mb-0 text-dark">Submit Service Review</h5>
+                  <span class="text-secondary small">Select your completed repair job below</span>
                 </div>
               </div>
 
-              <form id="reviewForm" onsubmit="handleSubmitReview(event)">
-                <!-- 1. Overall 5-Star Rating (Requirement 20) -->
+              <form id="reviewForm">
+                <div class="mb-3">
+                  <label class="fc-label" for="revBookingSelect">Completed Booking <span class="text-danger">*</span></label>
+                  <select class="form-select fc-select" id="revBookingSelect" required>
+                    <option value="">Loading eligible repairs...</option>
+                  </select>
+                </div>
+
+                <!-- 1. Overall 5-Star Rating -->
                 <div class="mb-4 text-center p-3 bg-light rounded">
                   <label class="fc-label mb-2">Overall Experience Rating</label>
                   <div class="fc-stars fc-stars-interactive fs-2 text-warning" id="starContainer">
-                    <i class="bi bi-star-fill" onclick="setStar(1)"></i>
-                    <i class="bi bi-star-fill" onclick="setStar(2)"></i>
-                    <i class="bi bi-star-fill" onclick="setStar(3)"></i>
-                    <i class="bi bi-star-fill" onclick="setStar(4)"></i>
-                    <i class="bi bi-star-fill" onclick="setStar(5)"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
                   </div>
                   <span class="small fw-bold text-dark mt-1 d-block" id="starLabel">5.0 - Excellent Service</span>
                 </div>
 
-                <!-- 2. Detailed Multi-Factor Criteria (Requirement 20) -->
+                <!-- 2. Detailed Multi-Factor Criteria -->
                 <h6 class="fw-bold mb-3 small text-uppercase text-muted">Detailed Ratings</h6>
 
                 <div class="mb-3">
@@ -95,7 +102,7 @@
                     <span>Service Quality & Diagnosis Accuracy:</span>
                     <strong class="text-primary" id="sqVal">5 / 5</strong>
                   </div>
-                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('sqVal').textContent = this.value + ' / 5'">
+                  <input type="range" class="form-range" id="sqRange" min="1" max="5" value="5">
                 </div>
 
                 <div class="mb-3">
@@ -103,7 +110,7 @@
                     <span>Professional Behavior & Communication:</span>
                     <strong class="text-primary" id="bhVal">5 / 5</strong>
                   </div>
-                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('bhVal').textContent = this.value + ' / 5'">
+                  <input type="range" class="form-range" id="bhRange" min="1" max="5" value="5">
                 </div>
 
                 <div class="mb-4">
@@ -111,13 +118,13 @@
                     <span>Timeliness & Arrival Punctuality:</span>
                     <strong class="text-primary" id="tmVal">5 / 5</strong>
                   </div>
-                  <input type="range" class="form-range" min="1" max="5" value="5" oninput="document.getElementById('tmVal').textContent = this.value + ' / 5'">
+                  <input type="range" class="form-range" id="tmRange" min="1" max="5" value="5">
                 </div>
 
                 <!-- 3. Comment Box -->
                 <div class="fc-form-group mb-4">
                   <label class="fc-label" for="revComment">Written Review & Feedback <span class="text-danger">*</span></label>
-                  <textarea class="form-control fc-textarea" id="revComment" rows="3" required placeholder="Describe how the technician handled the repair, punctuality, honesty in pricing, etc.">Ravi arrived quickly, diagnosed the clogged inlet solenoid valve in 10 minutes, and explained the cost transparently.</textarea>
+                  <textarea class="form-control fc-textarea" id="revComment" rows="3" required placeholder="Describe how the technician handled the repair, punctuality, and transparent pricing."></textarea>
                 </div>
 
                 <button type="submit" class="fc-btn fc-btn-primary w-100 py-3 fs-6">
@@ -133,16 +140,7 @@
               <h5 class="fw-bold mb-3"><i class="bi bi-chat-heart-fill text-danger me-2"></i>Your Past Reviews</h5>
               
               <div class="d-flex flex-column gap-3" id="pastReviewsList">
-                <div class="p-3 bg-light rounded border">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <strong class="text-dark small">Suresh Babu (Refrigerator)</strong>
-                    <div class="fc-stars text-warning small">
-                      <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                    </div>
-                  </div>
-                  <p class="small text-secondary mb-1">"Fixed the low cooling and defrost drain issue in 45 minutes. Explained how to prevent frost buildup."</p>
-                  <span class="text-muted" style="font-size:0.75rem;">12 Aug 2026 • Verified Job BK-7992</span>
-                </div>
+                <div class="text-muted small">Loading your submitted reviews...</div>
               </div>
             </div>
 
@@ -160,36 +158,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    let currentRating = 5;
-
-    function setStar(n) {
-      currentRating = n;
-      const stars = document.querySelectorAll('#starContainer i');
-      stars.forEach((s, idx) => {
-        if (idx < n) {
-          s.className = 'bi bi-star-fill';
-        } else {
-          s.className = 'bi bi-star';
-        }
-      });
-
-      const labels = ['', '1.0 - Poor Experience', '2.0 - Below Average', '3.0 - Average Service', '4.0 - Good Experience', '5.0 - Excellent Service'];
-      document.getElementById('starLabel').textContent = labels[n];
-    }
-
-    function handleSubmitReview(e) {
-      e.preventDefault();
-      const comment = document.getElementById('revComment').value;
-      FCUtils.showToast('Thank you! Review submitted and reliability score updated.', 'success');
-      setTimeout(() => {
-        window.location.href = 'dashboard.html';
-      }, 1000);
-    }
-  </script>
+  <script src="../js/customer-reviews.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>

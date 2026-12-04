@@ -34,3 +34,13 @@ def submit_review():
 def get_technician_reviews(tech_id):
     reviews = ReviewService.get_technician_reviews(tech_id)
     return api_success(data=reviews)
+
+
+@review_bp.route('/my-reviews', methods=['GET'])
+@customer_required
+def get_my_reviews():
+    customer = g.current_user.customer_profile
+    if not customer:
+        return api_error("Customer profile not found", status_code=404)
+    portfolio = ReviewService.get_customer_review_portfolio(customer.id)
+    return api_success(data=portfolio)
