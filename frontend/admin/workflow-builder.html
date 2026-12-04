@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Rules &amp; Automation Builder - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/integrations-hub.html">Integrations Hub</a>
+        <a href="/admin/comms-templates.html">Comms Templates</a>
+        <a href="/admin/workflow-builder.html" class="active">Workflow Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Workflow Rules &amp; Automation Builder</h1>
+      <p>Configure deterministic AST condition rules, priority ordering with stop-on-match, dry-run simulation, and live event dispatch across FixConnect operations.</p>
+    </div>
+
+    <div id="wflAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div class="fc-kpi-title">Active Rules</div>
+        <div class="fc-kpi-value" id="kpiActiveRules">0</div>
+      </article>
+      <article class="fc-kpi-card">
+        <div class="fc-kpi-title">Total Live Executions</div>
+        <div class="fc-kpi-value" id="kpiTotalExecutions">0</div>
+      </article>
+      <article class="fc-kpi-card">
+        <div class="fc-kpi-title">Dry-Run Only Rules</div>
+        <div class="fc-kpi-value" id="kpiDryRunRules">0</div>
+      </article>
+      <article class="fc-kpi-card">
+        <div class="fc-kpi-title">Audit Runs Logged</div>
+        <div class="fc-kpi-value" id="kpiTotalRuns">0</div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 id="ruleFormTitle" style="margin:0;">Create Workflow Rule</h2>
+          <button type="button" id="resetRuleFormBtn" class="fc-btn fc-btn-sm" style="display:none;">New Rule</button>
+        </div>
+        <form id="workflowRuleForm" class="fc-form">
+          <input type="hidden" id="editingRuleId" value="" />
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="ruleCode">Rule Code (optional)</label>
+              <input id="ruleCode" type="text" placeholder="WFL-HIGH-VALUE-VIP" maxlength="48" />
+            </div>
+            <div class="fc-field">
+              <label for="rulePriority">Priority (1 = highest)</label>
+              <input id="rulePriority" type="number" min="1" max="10000" value="100" required />
+            </div>
+          </div>
+
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="ruleName">Rule Name</label>
+              <input id="ruleName" type="text" placeholder="Escalate High-Value Vijayawada Bookings" required />
+            </div>
+            <div class="fc-field">
+              <label for="ruleTriggerEvent">Trigger Event</label>
+              <select id="ruleTriggerEvent">
+                <option value="BOOKING_CREATED">BOOKING_CREATED</option>
+                <option value="ESTIMATE_SUBMITTED">ESTIMATE_SUBMITTED</option>
+                <option value="PAYMENT_FAILED">PAYMENT_FAILED</option>
+                <option value="WARRANTY_CLAIMED">WARRANTY_CLAIMED</option>
+                <option value="INVENTORY_LOW">INVENTORY_LOW</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin:8px 0 14px;">
+            <label><input type="checkbox" id="ruleStopOnMatch" /> Stop On Match</label>
+            <label><input type="checkbox" id="ruleDryRunOnly" /> Dry-Run Only</label>
+            <label><input type="checkbox" id="ruleActive" checked /> Active</label>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong>Condition Predicates (ALL must match)</strong>
+              <button type="button" id="addConditionBtn" class="fc-btn fc-btn-sm">+ Add Predicate</button>
+            </div>
+            <div id="conditionsContainer"></div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong>Action Steps (ordered)</strong>
+              <button type="button" id="addActionBtn" class="fc-btn fc-btn-sm">+ Add Action</button>
+            </div>
+            <div id="actionsContainer"></div>
+          </div>
+
+          <button type="submit" id="saveRuleBtn" class="fc-btn fc-btn-primary">Save Workflow Rule</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Event Simulator &amp; Live Dispatcher</h2>
+        <form id="eventRunnerForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="runnerTriggerEvent">Trigger Event</label>
+              <select id="runnerTriggerEvent">
+                <option value="BOOKING_CREATED">BOOKING_CREATED</option>
+                <option value="ESTIMATE_SUBMITTED">ESTIMATE_SUBMITTED</option>
+                <option value="PAYMENT_FAILED">PAYMENT_FAILED</option>
+                <option value="WARRANTY_CLAIMED">WARRANTY_CLAIMED</option>
+                <option value="INVENTORY_LOW">INVENTORY_LOW</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="runnerEntityRef">Entity Reference</label>
+              <input id="runnerEntityRef" type="text" value="BKG-2026-1042" required />
+            </div>
+          </div>
+
+          <div class="fc-field">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label for="runnerPayloadJson">Event Payload (JSON)</label>
+              <button type="button" id="loadSamplePayloadBtn" class="fc-btn fc-btn-sm">Load Sample Payload</button>
+            </div>
+            <textarea id="runnerPayloadJson" rows="7" style="font-family:monospace; width:100%;"></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="simulateBtn" class="fc-btn">Dry-Run Simulate</button>
+            <button type="submit" id="dispatchBtn" class="fc-btn fc-btn-primary">Dispatch Live</button>
+          </div>
+        </form>
+
+        <div id="runnerResultBox" style="margin-top:16px; display:none;">
+          <h3>Evaluation Result</h3>
+          <div id="runnerResultSummary" style="margin-bottom:8px;"></div>
+          <div id="runnerResultDetails"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <h2 style="margin:0;">Configured Workflow Rules</h2>
+        <select id="filterTriggerSelect">
+          <option value="">All Trigger Events</option>
+          <option value="BOOKING_CREATED">BOOKING_CREATED</option>
+          <option value="ESTIMATE_SUBMITTED">ESTIMATE_SUBMITTED</option>
+          <option value="PAYMENT_FAILED">PAYMENT_FAILED</option>
+          <option value="WARRANTY_CLAIMED">WARRANTY_CLAIMED</option>
+          <option value="INVENTORY_LOW">INVENTORY_LOW</option>
+        </select>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Trigger</th>
+              <th>Conditions / Actions</th>
+              <th>Modes</th>
+              <th>Executions</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <h2 style="margin:0;">Execution &amp; Simulation Audit History</h2>
+        <select id="filterRunStatusSelect">
+          <option value="">All Statuses</option>
+          <option value="EXECUTED">EXECUTED</option>
+          <option value="DRY_RUN_MATCHED">DRY_RUN_MATCHED</option>
+          <option value="SKIPPED_CONDITION">SKIPPED_CONDITION</option>
+          <option value="FAILED">FAILED</option>
+        </select>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Run Ref</th>
+              <th>Rule</th>
+              <th>Trigger</th>
+              <th>Entity</th>
+              <th>Dry Run</th>
+              <th>Status</th>
+              <th>Duration</th>
+              <th>Dispatched Actions</th>
+              <th>Executed At</th>
+            </tr>
+          </thead>
+          <tbody id="runsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/workflow_rules/workflow-builder.js"></script>
+</body>
+</html>

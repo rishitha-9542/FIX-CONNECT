@@ -159,6 +159,10 @@ from backend.domains.sla_automation.models import (
     SlaEscalationEvent,
     SlaBreachWaiver,
 )
+from backend.domains.workflow_rules.models import (
+    WorkflowRuleDefinition,
+    WorkflowExecutionRun,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -307,6 +311,8 @@ __all__ = [
     'SlaPolicyRule',
     'SlaEscalationEvent',
     'SlaBreachWaiver',
+    'WorkflowRuleDefinition',
+    'WorkflowExecutionRun',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

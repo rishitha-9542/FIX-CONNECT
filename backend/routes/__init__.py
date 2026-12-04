@@ -50,6 +50,7 @@ from backend.domains.referral_campaigns.routes import referral_campaigns_bp
 from backend.domains.customer_prefs.routes import customer_prefs_bp
 from backend.domains.comms_templates.routes import comms_templates_bp
 from backend.domains.sla_automation.routes import sla_automation_bp
+from backend.domains.workflow_rules.routes import workflow_rules_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -98,7 +99,8 @@ ALL_BLUEPRINTS = [
     referral_campaigns_bp,
     customer_prefs_bp,
     comms_templates_bp,
-    sla_automation_bp
+    sla_automation_bp,
+    workflow_rules_bp
 ]
 
 
