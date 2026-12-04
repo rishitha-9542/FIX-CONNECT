@@ -91,6 +91,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "hub_webhook_endpoints",
         "hub_webhook_deliveries",
         "hub_erp_sync_jobs",
+        "parts_serialized_units",
+        "parts_van_trunk_allocations",
+        "parts_custody_events",
+        "parts_quarantine_holds",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -157,4 +161,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_10"
+    assert alembic_rev == "20261205_11"

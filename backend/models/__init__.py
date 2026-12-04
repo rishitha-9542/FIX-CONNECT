@@ -95,6 +95,12 @@ from backend.domains.integrations_hub.models import (
     WebhookDeliveryLog,
     ERPSyncJob,
 )
+from backend.domains.parts_serialization.models import (
+    SerializedPartUnit,
+    VanTrunkAllocation,
+    PartCustodyEvent,
+    QuarantineDefectHold,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -203,6 +209,10 @@ __all__ = [
     'WebhookEndpoint',
     'WebhookDeliveryLog',
     'ERPSyncJob',
+    'SerializedPartUnit',
+    'VanTrunkAllocation',
+    'PartCustodyEvent',
+    'QuarantineDefectHold',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
