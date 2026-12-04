@@ -25,29 +25,8 @@ class AdminPanelController {
         this.technicians = res.data || [];
       }
     } catch (e) {
-      console.warn('[Admin] Sample technician queue fallback');
-      this.technicians = [
-        {
-          id: 4,
-          name: 'Ravi Kumar',
-          phone: '+91 98490 55667',
-          specialty: 'Washing Machine Specialist',
-          experience_years: 8,
-          base_location: 'Governorpet, Vijayawada',
-          verification_status: 'VERIFIED',
-          reliability_score: 95
-        },
-        {
-          id: 5,
-          name: 'Suresh Babu',
-          phone: '+91 98491 11223',
-          specialty: 'Refrigerator & Cooling Pro',
-          experience_years: 6,
-          base_location: 'Benz Circle, Vijayawada',
-          verification_status: 'PENDING_APPROVAL',
-          reliability_score: 90
-        }
-      ];
+      console.error('[Admin] Failed to load live technicians:', e);
+      this.technicians = [];
     }
   }
 
@@ -114,17 +93,8 @@ class AdminPanelController {
         this.auditLogs = (res.data && res.data.events) ? res.data.events : [];
       }
     } catch (e) {
-      console.warn('[Admin] Sample audit logs fallback');
-      this.auditLogs = [
-        {
-          event_id: 'AUD-20260906-000001',
-          timestamp: new Date().toISOString(),
-          user_role: 'CUSTOMER',
-          action: 'CUSTOMER_REGISTRATION_SUCCESS',
-          resource_type: 'USER_ACCOUNT',
-          severity: 'INFO'
-        }
-      ];
+      console.error('[Admin] Failed to load live audit logs:', e);
+      this.auditLogs = [];
     }
   }
 

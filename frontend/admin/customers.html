@@ -57,7 +57,7 @@
             <p class="fc-page-subtitle">Manage registered customers across Vijayawada, review booking histories, and handle status suspensions.</p>
           </div>
           <span class="badge bg-primary text-white p-2 px-3 fw-bold">
-            Total Customers: 1,420
+            Live Customer Directory
           </span>
         </div>
 
@@ -67,23 +67,24 @@
             <div class="col-md-5">
               <div class="input-group">
                 <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control fc-input border-start-0" id="custSearchInput" placeholder="Search customer by name, email or phone..." oninput="filterCustomerTable()">
+                <input type="text" class="form-control fc-input border-start-0" id="custSearchInput" placeholder="Search customer by name, email or phone...">
               </div>
             </div>
 
             <div class="col-md-4">
               <div class="d-flex align-items-center gap-2">
                 <label class="small text-muted fw-bold text-nowrap mb-0" for="custStatusFilter">Status:</label>
-                <select class="form-select fc-select" id="custStatusFilter" onchange="filterCustomerTable()">
+                <select class="form-select fc-select" id="custStatusFilter">
                   <option value="all" selected>All Statuses</option>
-                  <option value="Active">Active Only</option>
-                  <option value="Suspended">Suspended Only</option>
+                  <option value="ACTIVE">Active Only</option>
+                  <option value="SUSPENDED">Suspended Only</option>
+                  <option value="BLOCKED">Blocked Only</option>
                 </select>
               </div>
             </div>
 
             <div class="col-md-3 text-md-end">
-              <span class="text-muted small" id="custCountText">Showing 4 registered accounts</span>
+              <span class="text-muted small" id="custCountText">Loading customer accounts...</span>
             </div>
           </div>
         </div>
@@ -103,89 +104,7 @@
                 </tr>
               </thead>
               <tbody id="custTableBody">
-                <tr id="row-c1">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="fc-user-avatar">VK</div>
-                      <div>
-                        <strong class="text-dark d-block">Vivek Kumar</strong>
-                        <span class="text-muted small font-monospace">CUST-101</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="small">vivek@fixconnect.local</div>
-                    <div class="text-muted small">+91 98480 22334</div>
-                  </td>
-                  <td>
-                    <div class="small">Benz Circle</div>
-                    <div class="text-muted small">Pincode: 520010</div>
-                  </td>
-                  <td><span class="badge bg-light text-dark border">3 Bookings</span></td>
-                  <td><span class="badge bg-success-subtle text-success" id="status-c1">Active</span></td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Vivek Kumar', 'vivek@fixconnect.local', '+91 98480 22334', 'Flat 402, Benz Circle')">View</button>
-                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c1" onclick="toggleCustomerStatus('c1')">Suspend</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr id="row-c2">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="fc-user-avatar">SP</div>
-                      <div>
-                        <strong class="text-dark d-block">Sneha Patel</strong>
-                        <span class="text-muted small font-monospace">CUST-102</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="small">sneha.p@example.com</div>
-                    <div class="text-muted small">+91 97000 44551</div>
-                  </td>
-                  <td>
-                    <div class="small">Labbipet</div>
-                    <div class="text-muted small">Pincode: 520002</div>
-                  </td>
-                  <td><span class="badge bg-light text-dark border">1 Booking</span></td>
-                  <td><span class="badge bg-success-subtle text-success" id="status-c2">Active</span></td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Sneha Patel', 'sneha.p@example.com', '+91 97000 44551', 'Revenue Colony, Labbipet')">View</button>
-                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c2" onclick="toggleCustomerStatus('c2')">Suspend</button>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr id="row-c3">
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="fc-user-avatar">RV</div>
-                      <div>
-                        <strong class="text-dark d-block">Ramesh Varma</strong>
-                        <span class="text-muted small font-monospace">CUST-103</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="small">ramesh.v@example.com</div>
-                    <div class="text-muted small">+91 98491 12345</div>
-                  </td>
-                  <td>
-                    <div class="small">Patamata</div>
-                    <div class="text-muted small">Pincode: 520010</div>
-                  </td>
-                  <td><span class="badge bg-light text-dark border">1 Booking</span></td>
-                  <td><span class="badge bg-success-subtle text-success" id="status-c3">Active</span></td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-secondary" onclick="viewCustomer('Ramesh Varma', 'ramesh.v@example.com', '+91 98491 12345', 'High School Road, Patamata')">View</button>
-                      <button type="button" class="btn btn-outline-danger" id="toggleBtn-c3" onclick="toggleCustomerStatus('c3')">Suspend</button>
-                    </div>
-                  </td>
-                </tr>
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading customers...</td></tr>
               </tbody>
             </table>
           </div>
@@ -204,16 +123,16 @@
 
       <div class="p-3 bg-light rounded border mb-3 small">
         <div class="d-flex justify-content-between mb-2">
-          <span class="text-muted">Customer Name:</span> <strong id="vCustName">Vivek Kumar</strong>
+          <span class="text-muted">Customer Name:</span> <strong id="vCustName">-</strong>
         </div>
         <div class="d-flex justify-content-between mb-2">
-          <span class="text-muted">Email:</span> <span id="vCustEmail">vivek@fixconnect.local</span>
+          <span class="text-muted">Email:</span> <span id="vCustEmail">-</span>
         </div>
         <div class="d-flex justify-content-between mb-2">
-          <span class="text-muted">Phone:</span> <span id="vCustPhone">+91 98480 22334</span>
+          <span class="text-muted">Phone:</span> <span id="vCustPhone">-</span>
         </div>
         <div class="d-flex justify-content-between">
-          <span class="text-muted">Address:</span> <span id="vCustAddr">Benz Circle</span>
+          <span class="text-muted">Address:</span> <span id="vCustAddr">-</span>
         </div>
       </div>
 
@@ -224,46 +143,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    function viewCustomer(name, email, phone, addr) {
-      document.getElementById('vCustName').textContent = name;
-      document.getElementById('vCustEmail').textContent = email;
-      document.getElementById('vCustPhone').textContent = phone;
-      document.getElementById('vCustAddr').textContent = addr;
-      FCUtils.openModal('custViewModal');
-    }
-
-    function toggleCustomerStatus(id) {
-      const badge = document.getElementById('status-' + id);
-      const btn = document.getElementById('toggleBtn-' + id);
-
-      if (badge.textContent === 'Active') {
-        badge.textContent = 'Suspended';
-        badge.className = 'badge bg-danger-subtle text-danger';
-        btn.textContent = 'Activate';
-        btn.className = 'btn btn-outline-success';
-        FCUtils.showToast(`Customer account ${id} suspended.`, 'warning');
-      } else {
-        badge.textContent = 'Active';
-        badge.className = 'badge bg-success-subtle text-success';
-        btn.textContent = 'Suspend';
-        btn.className = 'btn btn-outline-danger';
-        FCUtils.showToast(`Customer account ${id} activated.`, 'success');
-      }
-    }
-
-    function filterCustomerTable() {
-      const q = (document.getElementById('custSearchInput').value || '').toLowerCase();
-      const rows = document.querySelectorAll('#custTableBody tr');
-      rows.forEach(r => {
-        const text = r.textContent.toLowerCase();
-        r.style.display = text.includes(q) ? '' : 'none';
-      });
-    }
-  </script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>
