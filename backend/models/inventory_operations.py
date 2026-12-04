@@ -83,3 +83,102 @@ class WarehouseTransferManifest(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+class SparePartRecord(db.Model):
+    __tablename__ = 'spare_parts'
+
+    part_id = db.Column(db.String(40), primary_key=True)
+    name = db.Column(db.String(180), nullable=False)
+    category = db.Column(db.String(80), nullable=False, index=True)
+    sku = db.Column(db.String(80), unique=True, nullable=False, index=True)
+    base_price = db.Column(db.Numeric(10, 2), nullable=False)
+    gst_percent = db.Column(db.Numeric(5, 2), nullable=False, default=18.0)
+    warranty_days = db.Column(db.Integer, nullable=False, default=90)
+    stock_quantity = db.Column(db.Integer, nullable=False, default=0)
+    reorder_threshold = db.Column(db.Integer, nullable=False, default=10)
+    compatible_brands_json = db.Column(db.Text, nullable=False, default='[]')
+    compatible_models_json = db.Column(db.Text, nullable=False, default='[]')
+    is_oem_certified = db.Column(db.Boolean, nullable=False, default=True)
+    description = db.Column(db.Text, default='')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        base = float(self.base_price or 0.0)
+        gst_pct = float(self.gst_percent or 18.0)
+        gst_amt = round(base * (gst_pct / 100.0), 2)
+        stock = int(self.stock_quantity or 0)
+        reorder = int(self.reorder_threshold or 10)
+        return {
+            'part_id': self.part_id,
+            'name': self.name,
+            'category': self.category,
+            'sku': self.sku,
+            'base_price': base,
+            'gst_percent': gst_pct,
+            'gst_amount': gst_amt,
+            'total_price': round(base + gst_amt, 2),
+            'warranty_days': int(self.warranty_days or 90),
+            'stock_quantity': stock,
+            'reorder_threshold': reorder,
+            'in_stock': stock > 0,
+            'low_stock': stock <= reorder,
+            'compatible_brands': json.loads(self.compatible_brands_json or '[]'),
+            'compatible_models': json.loads(self.compatible_models_json or '[]'),
+            'is_oem_certified': bool(self.is_oem_certified),
+            'description': self.description or '',
+        }
+
+
+class PartReservationRecord(db.Model):
+    __tablename__ = 'part_reservations'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    booking_id = db.Column(db.String(40), nullable=False, index=True)
+    part_id = db.Column(db.String(40), db.ForeignKey('spare_parts.part_id', ondelete='CASCADE'), nullable=False, index=True)
+    part_name = db.Column(db.String(180), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    unit_price = db.Column(db.Numeric(10, 2), nullable=False)
+    status = db.Column(db.String(30), nullable=False, default='RESERVED', index=True)
+    reserved_by_user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'booking_id': self.booking_id,
+            'part_id': self.part_id,
+            'name': self.part_name,
+            'quantity': int(self.quantity or 1),
+            'unit_price': float(self.unit_price or 0.0),
+            'status': self.status,
+            'reserved_by_user_id': self.reserved_by_user_id,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class InventoryAdjustmentLog(db.Model):
+    __tablename__ = 'inventory_adjustment_logs'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    part_id = db.Column(db.String(40), db.ForeignKey('spare_parts.part_id', ondelete='CASCADE'), nullable=False, index=True)
+    delta_quantity = db.Column(db.Integer, nullable=False)
+    previous_quantity = db.Column(db.Integer, nullable=False)
+    new_quantity = db.Column(db.Integer, nullable=False)
+    reason = db.Column(db.String(255), nullable=False)
+    actor_user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'part_id': self.part_id,
+            'delta_quantity': self.delta_quantity,
+            'previous_quantity': self.previous_quantity,
+            'new_quantity': self.new_quantity,
+            'reason': self.reason,
+            'actor_user_id': self.actor_user_id,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }

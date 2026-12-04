@@ -5,8 +5,10 @@ real-time warehouse stock allocation, warranty terms, and transparent pricing in
 STRICT ZERO EXTERNAL API DEPENDENCY.
 """
 
+import json
 import re
 from typing import Dict, List, Optional, Tuple, Any
+from flask import has_app_context
 
 
 class SparePart:
@@ -247,10 +249,50 @@ class InventoryService:
         for p in parts_data:
             cls._catalog[p.part_id] = p
 
+        cls._ensure_catalog_synced_to_db(parts_data)
+
     @classmethod
-    def get_part(cls, part_id: str) -> Optional[Dict[str, Any]]:
+    def _ensure_catalog_synced_to_db(cls, default_parts: List[SparePart]) -> None:
+        if not has_app_context():
+            return
+        from backend.extensions import db
+        from backend.models.inventory_operations import SparePartRecord
+
+        if SparePartRecord.query.count() > 0:
+            return
+        for p in default_parts:
+            db.session.add(SparePartRecord(
+                part_id=p.part_id,
+                name=p.name,
+                category=p.category,
+                sku=p.sku,
+                base_price=p.base_price,
+                gst_percent=p.gst_percent,
+                warranty_days=p.warranty_days,
+                stock_quantity=p.stock_quantity,
+                reorder_threshold=10,
+                compatible_brands_json=json.dumps(p.compatible_brands),
+                compatible_models_json=json.dumps(p.compatible_models),
+                is_oem_certified=p.is_oem_certified,
+                description=p.description,
+            ))
+        db.session.commit()
+
+    @classmethod
+    def _ensure_ready(cls) -> None:
         if not cls._catalog:
             cls.initialize_catalog()
+        elif has_app_context():
+            cls._ensure_catalog_synced_to_db(list(cls._catalog.values()))
+
+    @classmethod
+    def get_part(cls, part_id: str) -> Optional[Dict[str, Any]]:
+        cls._ensure_ready()
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.inventory_operations import SparePartRecord
+            row = db.session.get(SparePartRecord, part_id)
+            return row.to_dict() if row else None
         part = cls._catalog.get(part_id)
         return part.to_dict() if part else None
 
@@ -262,46 +304,49 @@ class InventoryService:
         in_stock_only: bool = False,
         query: Optional[str] = None
     ) -> List[Dict[str, Any]]:
-        if not cls._catalog:
-            cls.initialize_catalog()
-
-        results = list(cls._catalog.values())
+        cls._ensure_ready()
+        if has_app_context():
+            from backend.models.inventory_operations import SparePartRecord
+            results = [r.to_dict() for r in SparePartRecord.query.order_by(SparePartRecord.part_id.asc()).all()]
+        else:
+            results = [p.to_dict() for p in cls._catalog.values()]
 
         if category:
             cat_clean = category.lower().strip()
-            results = [p for p in results if cat_clean in p.category.lower()]
+            results = [p for p in results if cat_clean in p['category'].lower()]
 
         if brand:
             brand_clean = brand.lower().strip()
-            results = [p for p in results if any(brand_clean in b.lower() for b in p.compatible_brands)]
+            results = [
+                p for p in results
+                if any(brand_clean in b.lower() for b in p['compatible_brands'])
+            ]
 
         if in_stock_only:
-            results = [p for p in results if p.stock_quantity > 0]
+            results = [p for p in results if int(p['stock_quantity']) > 0]
 
         if query:
             q = query.lower().strip()
             results = [
                 p for p in results
-                if q in p.name.lower() or q in p.sku.lower() or q in p.description.lower()
+                if q in p['name'].lower() or q in p['sku'].lower() or q in p['description'].lower()
             ]
 
-        return [p.to_dict() for p in results]
+        return results
 
     @classmethod
     def check_compatibility(cls, part_id: str, brand: str, model: str = "") -> Dict[str, Any]:
         """Checks if a specified spare part is verified compatible with customer's device."""
-        if not cls._catalog:
-            cls.initialize_catalog()
-
-        part = cls._catalog.get(part_id)
+        part = cls.get_part(part_id)
         if not part:
             return {"compatible": False, "reason": "Part not found"}
 
         brand_clean = brand.lower().strip()
-        brand_match = any(brand_clean in b.lower() for b in part.compatible_brands)
+        brand_match = any(brand_clean in b.lower() for b in part['compatible_brands'])
 
         model_match = True
-        if model and part.compatible_models:
+        compat_models = part['compatible_models']
+        if model and compat_models:
             model_clean = model.lower().strip()
             model_words = [w for w in re.findall(r'[a-zA-Z0-9]+', model_clean) if len(w) >= 3]
             model_match = any(
@@ -310,14 +355,14 @@ class InventoryService:
                 any(w in m.lower() for w in model_words) or
                 "all" in m.lower() or
                 "universal" in m.lower()
-                for m in part.compatible_models
-            ) or len(part.compatible_models) == 0
+                for m in compat_models
+            ) or len(compat_models) == 0
 
         is_compatible = brand_match and (model_match or not model)
 
         return {
-            "part_id": part.part_id,
-            "part_name": part.name,
+            "part_id": part['part_id'],
+            "part_name": part['name'],
             "target_brand": brand,
             "target_model": model,
             "is_compatible": is_compatible,
@@ -326,10 +371,45 @@ class InventoryService:
         }
 
     @classmethod
-    def reserve_part(cls, booking_id: str, part_id: str, quantity: int = 1) -> Tuple[bool, str]:
+    def reserve_part(cls, booking_id: str, part_id: str, quantity: int = 1, user_id: Optional[int] = None) -> Tuple[bool, str]:
         """Reserves a spare part from warehouse stock for an ongoing repair job."""
-        if not cls._catalog:
-            cls.initialize_catalog()
+        cls._ensure_ready()
+        if quantity <= 0:
+            return False, "Reservation quantity must be at least 1"
+
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.inventory_operations import SparePartRecord, PartReservationRecord, InventoryAdjustmentLog
+
+            row = db.session.get(SparePartRecord, part_id)
+            if not row:
+                return False, f"Part '{part_id}' not found"
+            if row.stock_quantity < quantity:
+                return False, f"Insufficient stock for '{row.name}'. Available: {row.stock_quantity}"
+
+            prev_qty = int(row.stock_quantity)
+            row.stock_quantity = prev_qty - quantity
+            row_dict = row.to_dict()
+
+            db.session.add(PartReservationRecord(
+                booking_id=str(booking_id),
+                part_id=row.part_id,
+                part_name=row.name,
+                quantity=quantity,
+                unit_price=row_dict['total_price'],
+                status='RESERVED',
+                reserved_by_user_id=user_id,
+            ))
+            db.session.add(InventoryAdjustmentLog(
+                part_id=row.part_id,
+                delta_quantity=-quantity,
+                previous_quantity=prev_qty,
+                new_quantity=int(row.stock_quantity),
+                reason=f"Reserved for booking {booking_id}",
+                actor_user_id=user_id,
+            ))
+            db.session.commit()
+            return True, f"Reserved {quantity}x '{row.name}' for booking {booking_id}"
 
         part = cls._catalog.get(part_id)
         if not part:
@@ -348,3 +428,129 @@ class InventoryService:
         })
 
         return True, f"Reserved {quantity}x '{part.name}' for booking {booking_id}"
+
+    @classmethod
+    def release_part_reservation(cls, booking_id: str, part_id: str, user_id: Optional[int] = None) -> Tuple[bool, str]:
+        """Releases reserved part stock back into inventory upon cancellation or job deferment."""
+        cls._ensure_ready()
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.inventory_operations import SparePartRecord, PartReservationRecord, InventoryAdjustmentLog
+
+            res_rows = PartReservationRecord.query.filter_by(
+                booking_id=str(booking_id),
+                part_id=part_id,
+                status='RESERVED',
+            ).all()
+            if not res_rows:
+                return False, f"No active reservation for part '{part_id}' on booking '{booking_id}'."
+
+            restored = sum(int(r.quantity) for r in res_rows)
+            for r in res_rows:
+                r.status = 'RELEASED'
+
+            part = db.session.get(SparePartRecord, part_id)
+            if part is not None:
+                prev_qty = int(part.stock_quantity)
+                part.stock_quantity = prev_qty + restored
+                db.session.add(InventoryAdjustmentLog(
+                    part_id=part.part_id,
+                    delta_quantity=restored,
+                    previous_quantity=prev_qty,
+                    new_quantity=int(part.stock_quantity),
+                    reason=f"Released reservation from booking {booking_id}",
+                    actor_user_id=user_id,
+                ))
+            db.session.commit()
+            return True, f"Released {restored} unit(s) of '{part_id}' back into inventory."
+
+        return False, "No active reservation found."
+
+    @classmethod
+    def get_booking_reservations(cls, booking_id: str) -> List[Dict[str, Any]]:
+        cls._ensure_ready()
+        if has_app_context():
+            from backend.models.inventory_operations import PartReservationRecord
+            rows = PartReservationRecord.query.filter_by(booking_id=str(booking_id)).all()
+            return [r.to_dict() for r in rows]
+        return list(cls._reservations.get(booking_id, []))
+
+    @classmethod
+    def adjust_stock(cls, part_id: str, delta_quantity: int, reason: str, actor_user_id: Optional[int] = None) -> Tuple[bool, Dict[str, Any] | str]:
+        """Manually restocks or adjusts spare-part stock quantity with full audit logging."""
+        cls._ensure_ready()
+        from backend.extensions import db
+        from backend.models.inventory_operations import SparePartRecord, InventoryAdjustmentLog
+
+        part = db.session.get(SparePartRecord, part_id)
+        if not part:
+            return False, f"Part '{part_id}' not found."
+        prev_qty = int(part.stock_quantity)
+        new_qty = prev_qty + int(delta_quantity)
+        if new_qty < 0:
+            return False, f"Adjustment would make stock negative ({new_qty})."
+
+        part.stock_quantity = new_qty
+        log = InventoryAdjustmentLog(
+            part_id=part.part_id,
+            delta_quantity=int(delta_quantity),
+            previous_quantity=prev_qty,
+            new_quantity=new_qty,
+            reason=reason or "Admin inventory stock adjustment",
+            actor_user_id=actor_user_id,
+        )
+        db.session.add(log)
+        db.session.commit()
+        return True, {'part': part.to_dict(), 'adjustment': log.to_dict()}
+
+    @classmethod
+    def create_part(cls, data: Dict[str, Any]) -> Tuple[bool, Dict[str, Any] | str]:
+        """Registers a new OEM spare part SKU into the SQLite catalog."""
+        cls._ensure_ready()
+        from backend.extensions import db
+        from backend.models.inventory_operations import SparePartRecord
+
+        part_id = str(data.get('part_id') or '').strip().upper()
+        sku = str(data.get('sku') or '').strip().upper()
+        name = str(data.get('name') or '').strip()
+        category = str(data.get('category') or '').strip()
+        if not part_id or not sku or not name or not category:
+            return False, "part_id, sku, name, and category are required."
+        if db.session.get(SparePartRecord, part_id) or SparePartRecord.query.filter_by(sku=sku).first():
+            return False, f"Spare part '{part_id}' or SKU '{sku}' already exists."
+
+        try:
+            base_price = float(data.get('base_price'))
+            stock_qty = int(data.get('stock_quantity', 0))
+            reorder = int(data.get('reorder_threshold', 10))
+        except (TypeError, ValueError):
+            return False, "base_price, stock_quantity, and reorder_threshold must be numeric."
+        if base_price <= 0 or stock_qty < 0 or reorder < 0:
+            return False, "base_price must be positive and stock quantities cannot be negative."
+
+        rec = SparePartRecord(
+            part_id=part_id,
+            name=name,
+            category=category,
+            sku=sku,
+            base_price=base_price,
+            gst_percent=float(data.get('gst_percent', 18.0)),
+            warranty_days=int(data.get('warranty_days', 90)),
+            stock_quantity=stock_qty,
+            reorder_threshold=reorder,
+            compatible_brands_json=json.dumps(data.get('compatible_brands') or []),
+            compatible_models_json=json.dumps(data.get('compatible_models') or []),
+            is_oem_certified=bool(data.get('is_oem_certified', True)),
+            description=str(data.get('description') or ''),
+        )
+        db.session.add(rec)
+        db.session.commit()
+        return True, rec.to_dict()
+
+    @classmethod
+    def get_low_stock_parts(cls, threshold_override: Optional[int] = None) -> List[Dict[str, Any]]:
+        """Returns spare parts at or below their Reorder Point (ROP) threshold."""
+        parts = cls.list_parts()
+        if threshold_override is not None:
+            return [p for p in parts if int(p['stock_quantity']) <= int(threshold_override)]
+        return [p for p in parts if int(p['stock_quantity']) <= int(p.get('reorder_threshold', 10))]
