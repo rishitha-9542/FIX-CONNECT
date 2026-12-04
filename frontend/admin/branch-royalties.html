@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Franchise Royalty &amp; TDS Settlement</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .royalty-shell { max-width: 1260px; margin: 1.5rem auto; padding: 0 1rem; }
+        .royalty-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.2rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/branches.html" class="navbar-brand fw-bold text-primary">FixConnect Franchise Royalty Ledger</a>
+            <div class="d-flex gap-2">
+                <a href="/admin/branches.html" class="btn btn-outline-primary btn-sm">Branch Console</a>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="royalty-shell">
+        <div id="royaltyAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="royalty-card shadow-sm">
+            <h1 class="h5 fw-bold mb-3">Preview &amp; Generate Monthly Franchise Settlement</h1>
+            <form id="settlementCreateForm" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold" for="selSettleBranch">Service Branch</label>
+                    <select id="selSettleBranch" class="form-select form-select-sm" required></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtPeriodMonth">Period (YYYY-MM)</label>
+                    <input id="txtPeriodMonth" type="text" class="form-control form-control-sm" required value="2026-12" pattern="[0-9]{4}-(0[1-9]|1[0-2])">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="numGrossRevenue">Gross Revenue (INR)</label>
+                    <input id="numGrossRevenue" type="number" step="0.01" min="0" class="form-control form-control-sm" required value="650000">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="numPartsPassthrough">Parts Passthrough</label>
+                    <input id="numPartsPassthrough" type="number" step="0.01" min="0" class="form-control form-control-sm" value="50000">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button id="btnPreviewRoyalty" type="button" class="btn btn-outline-primary btn-sm flex-fill">Preview</button>
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill">Create Draft</button>
+                </div>
+            </form>
+            <div id="royaltyPreviewBox" class="mt-3 p-3 bg-light rounded small" style="display:none;"></div>
+        </section>
+
+        <section class="royalty-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="h5 fw-bold mb-0">Settlement Ledger</h2>
+                <button id="btnExportRoyaltyCsv" type="button" class="btn btn-outline-success btn-sm">Download Quarterly CSV</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Branch</th>
+                            <th>Period</th>
+                            <th>Commissionable</th>
+                            <th>Royalty + Mkt</th>
+                            <th>GST + TDS</th>
+                            <th>Net Remittance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="settlementTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/branch_ops/royalty-settlement.js"></script>
+</body>
+</html>
