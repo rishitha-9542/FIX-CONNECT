@@ -12,9 +12,12 @@ from backend.models.estimate import Estimate, EstimateItem
 from backend.models.payment import Payment
 from backend.models.review import Review
 from backend.models.complaint import Complaint, ComplaintUpdate
+from backend.models.complaint_sla import ComplaintEscalationLog, ComplaintCompensationVoucher
 from backend.models.notification import Notification
 from backend.models.reliability import Reliability, RepairRecord
 from backend.models.ops_monitoring import SLAMonitorIncident, FraudWatchdogIncident
+from backend.models.dispute import Dispute, DisputeEvidence, DisputeMessage
+from backend.models.warranty import WarrantyClaim, WarrantyCertificate, WarrantyClaimEvent
 from backend.models.activity_log import ActivityLog
 from backend.models.ai import (
     SupportedLanguage,
@@ -51,11 +54,19 @@ __all__ = [
     'Review',
     'Complaint',
     'ComplaintUpdate',
+    'ComplaintEscalationLog',
+    'ComplaintCompensationVoucher',
     'Notification',
     'Reliability',
     'RepairRecord',
     'SLAMonitorIncident',
     'FraudWatchdogIncident',
+    'Dispute',
+    'DisputeEvidence',
+    'DisputeMessage',
+    'WarrantyClaim',
+    'WarrantyCertificate',
+    'WarrantyClaimEvent',
     'ActivityLog',
     'SupportedLanguage',
     'UserLanguagePreference',
