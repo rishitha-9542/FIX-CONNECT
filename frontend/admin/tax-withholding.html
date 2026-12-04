@@ -9,12 +9,10 @@
     <style>
         .tax-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
         .tax-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.75rem; margin-bottom: 1.5rem; }
-        .stat-badge { font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-weight: 600; }
         .code-pill { background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-family: monospace; font-size: 0.85rem; }
     </style>
 </head>
 <body class="bg-light">
-    <!-- Header -->
     <header class="navbar bg-white border-bottom shadow-sm">
         <div class="container d-flex justify-content-between align-items-center py-2">
             <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Tax Withholding Vault</a>
@@ -26,13 +24,15 @@
     </header>
 
     <main class="tax-container">
-        <!-- Title -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h1 class="h3 fw-bold text-dark">Statutory TDS Section 194C Compliance & Form 16A</h1>
-                <p class="text-muted mb-0">Automated income tax deduction at source for technician contractors (1% Individual, 2% Corporate, 20% Sec 206AA Penal).</p>
+                <h1 class="h3 fw-bold text-dark">Statutory TDS Section 194C Compliance &amp; Form 16A</h1>
+                <p class="text-muted mb-0">Live contractor PAN profiles, Section 194C/206AA/206AB calculation, booking reconciliation, and Form 26Q challans.</p>
             </div>
-            <button id="btnExportTdsQuarterly" class="btn btn-primary btn-sm">Export Form 26Q Challan</button>
+            <div class="d-flex gap-2">
+                <button id="btnReconcileBookingsTds" class="btn btn-outline-success btn-sm">Reconcile Completed Bookings</button>
+                <button id="btnExportTdsQuarterly" class="btn btn-primary btn-sm">Load Form 26Q Summary</button>
+            </div>
         </div>
 
         <div id="taxActionAlert" style="display: none;" class="alert mb-4"></div>
@@ -42,36 +42,67 @@
             <div class="col-md-3">
                 <div class="tax-card shadow-sm p-3 mb-0">
                     <span class="text-muted small d-block">TAN Registration</span>
-                    <strong class="fs-5 text-dark">VJAF01928K</strong>
+                    <strong id="lblDeductorTan" class="fs-5 text-dark">VJA-F01928K</strong>
                     <span class="badge bg-success mt-2">Active Deductor</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="tax-card shadow-sm p-3 mb-0">
                     <span class="text-muted small d-block">Threshold Single Contract</span>
-                    <strong class="fs-5 text-primary">₹30,000</strong>
+                    <strong id="lblSingleThreshold" class="fs-5 text-primary">₹30,000</strong>
                     <span class="d-block small text-muted mt-1">Section 194C(5) Limit</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="tax-card shadow-sm p-3 mb-0">
                     <span class="text-muted small d-block">Annual Aggregate Threshold</span>
-                    <strong class="fs-5 text-primary">₹1,00,000</strong>
+                    <strong id="lblAnnualThreshold" class="fs-5 text-primary">₹1,00,000</strong>
                     <span class="d-block small text-muted mt-1">Per Financial Year</span>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="tax-card shadow-sm p-3 mb-0">
                     <span class="text-muted small d-block">Active Contractors Monitored</span>
-                    <strong class="fs-5 text-dark" id="monitoredContractorsCount">3</strong>
-                    <span class="badge bg-info mt-2">100% PAN Verified</span>
+                    <strong class="fs-5 text-dark" id="monitoredContractorsCount">--</strong>
+                    <span id="lblVerifiedPanBadge" class="badge bg-info mt-2">Syncing PAN profiles...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register / Update Contractor PAN Form -->
+        <div class="tax-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Register or Verify Contractor PAN Profile</h2>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Tech ID</label>
+                    <input type="number" id="txtProfileTechId" class="form-control" placeholder="104" min="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Full Legal Name</label>
+                    <input type="text" id="txtProfileName" class="form-control" placeholder="Contractor Name">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">PAN Number</label>
+                    <input type="text" id="txtProfilePan" class="form-control text-uppercase" maxlength="10" placeholder="ABCPS1234F">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Entity Type</label>
+                    <select id="selProfileEntity" class="form-select">
+                        <option value="INDIVIDUAL">INDIVIDUAL</option>
+                        <option value="HUF">HUF</option>
+                        <option value="FIRM">FIRM</option>
+                        <option value="COMPANY">COMPANY</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button id="btnSaveTaxProfile" class="btn btn-outline-primary w-100 fw-bold">Save Profile</button>
                 </div>
             </div>
         </div>
 
         <!-- Contractor Profiles Table -->
         <div class="tax-card shadow-sm">
-            <h2 class="h5 fw-bold mb-3">Technician Contractor Tax Profiles & Section 194C Status</h2>
+            <h2 class="h5 fw-bold mb-3">Technician Contractor Tax Profiles &amp; Section 194C Status</h2>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -82,36 +113,38 @@
                             <th>Entity Type</th>
                             <th>Cumulative FY Payout</th>
                             <th>Cumulative TDS</th>
-                            <th>Rate</th>
+                            <th>Threshold</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="contractorTaxTableBody">
-                        <!-- Populated by tax-withholding-manager.js -->
+                        <tr><td colspan="8" class="text-center text-muted py-3">Loading persisted contractor profiles...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- TDS Deduction Simulation & Real-time Calculator -->
         <div class="row g-4">
             <div class="col-md-6">
                 <div class="tax-card shadow-sm">
-                    <h2 class="h5 fw-bold mb-3">TDS Deduction Calculator</h2>
+                    <h2 class="h5 fw-bold mb-3">TDS Deduction Simulator &amp; Posting</h2>
                     <form id="tdsCalcForm">
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Select Contractor</label>
-                            <select id="calcTechSelect" class="form-select" required>
-                                <option value="101">K. Satyanarayana (Individual - PAN Verified)</option>
-                                <option value="102">B. Venkateswara Rao (Individual - Threshold Exceeded)</option>
-                                <option value="103">Durga Aircon Engineering Solutions (Corporate Firm)</option>
-                            </select>
+                            <select id="calcTechSelect" class="form-select" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Booking Reference (required to post ledger entry)</label>
+                            <input type="text" id="calcBookingId" class="form-control" placeholder="e.g. BK-1001" value="BK-TDS-SIM">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Booking / Payout Gross Amount (₹)</label>
                             <input type="number" id="calcGrossAmount" class="form-control" value="12500" min="100" step="50" required>
                         </div>
-                        <button type="button" id="btnCalculateTds" class="btn btn-primary w-100">Calculate Statutory Deduction</button>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="btnCalculateTds" class="btn btn-primary flex-fill">Simulate TDS</button>
+                            <button type="button" id="btnPostTdsDeduction" class="btn btn-outline-danger flex-fill">Post Deduction</button>
+                        </div>
                     </form>
 
                     <div id="calcResultContainer" class="mt-4 p-3 bg-light rounded" style="display: none;">
@@ -122,11 +155,11 @@
                         </div>
                         <div class="d-flex justify-content-between py-1 border-bottom">
                             <span class="text-muted">TDS Deducted:</span>
-                            <strong class="text-danger" id="calcTdsDeducted">₹125.00</strong>
+                            <strong class="text-danger" id="calcTdsDeducted">₹0.00</strong>
                         </div>
                         <div class="d-flex justify-content-between py-1 border-bottom">
                             <span class="text-muted">Net Disbursed:</span>
-                            <strong class="text-success" id="calcNetPaid">₹12,375.00</strong>
+                            <strong class="text-success" id="calcNetPaid">₹0.00</strong>
                         </div>
                         <div class="d-flex justify-content-between py-1">
                             <span class="text-muted">Statutory Section:</span>
@@ -136,43 +169,37 @@
                 </div>
             </div>
 
-            <!-- Form 16A Preview Card -->
             <div class="col-md-6">
                 <div class="tax-card shadow-sm">
                     <h2 class="h5 fw-bold mb-3">Form 16A Certificate Preview</h2>
                     <div class="p-3 border rounded bg-white">
                         <div class="text-center border-bottom pb-2 mb-3">
                             <h3 class="h6 fw-bold mb-0">FORM NO. 16A</h3>
-                            <span class="small text-muted">[See rule 31(1)(b) of Income-tax Rules, 1962]</span>
+                            <span class="small text-muted" id="f16CertificateNo">Select a contractor to load certificate</span>
                             <p class="small text-muted mb-0">Certificate of deduction of tax at source under Section 203</p>
                         </div>
                         <div class="row g-2 small mb-3">
                             <div class="col-6">
                                 <strong>Deductor:</strong> FixConnect Home Services Pvt Ltd<br>
-                                <strong>TAN:</strong> VJAF01928K
+                                <strong>TAN:</strong> <span id="f16DeductorTan">VJA-F01928K</span>
                             </div>
                             <div class="col-6">
-                                <strong>Deductee:</strong> <span id="f16DeducteeName">B. Venkateswara Rao</span><br>
-                                <strong>PAN:</strong> <span id="f16DeducteePan">BPKPR5678G</span>
+                                <strong>Deductee:</strong> <span id="f16DeducteeName">--</span><br>
+                                <strong>PAN:</strong> <span id="f16DeducteePan">--</span>
                             </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered small mb-2">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Quarter</th>
-                                        <th>Gross Paid</th>
+                                        <th>Booking</th>
+                                        <th>Gross Credited</th>
                                         <th>TDS Deducted</th>
-                                        <th>Status</th>
+                                        <th>Section</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Q1 FY 2025-26</td>
-                                        <td>₹1,25,000</td>
-                                        <td>₹1,250</td>
-                                        <td><span class="badge bg-success">DEPOSITED</span></td>
-                                    </tr>
+                                <tbody id="f16BreakdownBody">
+                                    <tr><td colspan="4" class="text-center text-muted">Click "Form 16A" on any contractor above.</td></tr>
                                 </tbody>
                             </table>
                         </div>
