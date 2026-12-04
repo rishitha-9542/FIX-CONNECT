@@ -64,6 +64,12 @@ from backend.domains.quality_ops.models import (
     CAPAReworkOrder,
     TechnicianQualityHold,
 )
+from backend.domains.appliance_passport.models import (
+    CustomerAppliance,
+    ApplianceServiceEvent,
+    ApplianceOwnershipTransfer,
+    EWasteTradeInQuote,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -151,6 +157,10 @@ __all__ = [
     'QAInspectionRun',
     'CAPAReworkOrder',
     'TechnicianQualityHold',
+    'CustomerAppliance',
+    'ApplianceServiceEvent',
+    'ApplianceOwnershipTransfer',
+    'EWasteTradeInQuote',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
