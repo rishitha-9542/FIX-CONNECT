@@ -6,6 +6,7 @@ Allows technicians to create transparent estimates and customers to Approve or D
 from flask import Blueprint, request, g
 from backend.models import Estimate
 from backend.services.estimate_service import EstimateService
+from backend.utils.authz import is_booking_participant
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import login_required, technician_required, customer_required
 
@@ -55,4 +56,6 @@ def get_estimate(booking_id):
     estimate = Estimate.query.filter_by(booking_id=booking_id).first()
     if not estimate:
         return api_error("Estimate not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking_id):
+        return api_error("Access forbidden: You are not authorized to view this estimate.", status_code=403)
     return api_success(data=estimate.to_dict())
