@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - B2B Enterprise Facilities &amp; Commercial Billing</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .b2b-shell { max-width: 1320px; margin: 1.5rem auto; padding: 0 1rem; }
+        .b2b-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.2rem; }
+        .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem; }
+        .kpi-tile { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.95rem 1.1rem; }
+        .b2b-grid { display: grid; grid-template-columns: 430px 1fr; gap: 1.2rem; align-items: start; }
+        @media (max-width: 1024px) { .b2b-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect B2B Enterprise Console</a>
+            <div class="d-flex gap-2">
+                <button id="btnRunPmPlanner" type="button" class="btn btn-outline-primary btn-sm">Auto-Schedule Due PMs</button>
+                <button id="btnExportArCsv" type="button" class="btn btn-outline-success btn-sm">Export AR Aging CSV</button>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="b2b-shell">
+        <div id="b2bAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="kpi-row">
+            <div class="kpi-tile"><div class="small text-muted">Active Accounts</div><div id="kpiB2bActive" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">Facility Sites</div><div id="kpiB2bSites" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">Open Work Orders</div><div id="kpiB2bOpenWos" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">Total Net Billed</div><div id="kpiB2bBilled" class="h4 fw-bold mb-0">Rs 0</div></div>
+            <div class="kpi-tile"><div class="small text-muted">AR Outstanding</div><div id="kpiB2bAr" class="h4 fw-bold text-warning mb-0">Rs 0</div></div>
+        </section>
+
+        <section class="b2b-grid">
+            <div>
+                <div class="b2b-card shadow-sm">
+                    <h1 class="h5 fw-bold mb-3">Onboard Enterprise Account</h1>
+                    <form id="b2bAccountForm">
+                        <div class="row g-2 mb-2">
+                            <div class="col-5">
+                                <label class="form-label small fw-bold" for="txtAccCode">Code</label>
+                                <input id="txtAccCode" type="text" class="form-control form-control-sm" required placeholder="CORP-VJA-01">
+                            </div>
+                            <div class="col-7">
+                                <label class="form-label small fw-bold" for="selSector">Sector</label>
+                                <select id="selSector" class="form-select form-select-sm">
+                                    <option value="HOSPITALITY">HOSPITALITY</option>
+                                    <option value="HEALTHCARE">HEALTHCARE</option>
+                                    <option value="COLD_CHAIN">COLD_CHAIN</option>
+                                    <option value="RETAIL_CHAIN">RETAIL_CHAIN</option>
+                                    <option value="CORPORATE_CAMPUS">CORPORATE_CAMPUS</option>
+                                    <option value="MANUFACTURING">MANUFACTURING</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold" for="txtCompanyName">Company Name</label>
+                            <input id="txtCompanyName" type="text" class="form-control form-control-sm" required placeholder="Coastal Cold Chain Pvt Ltd">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-7">
+                                <label class="form-label small fw-bold" for="txtAccGstin">GSTIN</label>
+                                <input id="txtAccGstin" type="text" class="form-control form-control-sm" required maxlength="15">
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label small fw-bold" for="selSlaTier">SLA Tier</label>
+                                <select id="selSlaTier" class="form-select form-select-sm">
+                                    <option value="STANDARD_24H">STANDARD_24H</option>
+                                    <option value="PRIORITY_8H">PRIORITY_8H</option>
+                                    <option value="CRITICAL_4H">CRITICAL_4H</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="txtBillingEmail">Billing Email</label>
+                                <input id="txtBillingEmail" type="email" class="form-control form-control-sm" required placeholder="ap@company.in">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="numCreditLimit">Credit Limit (INR)</label>
+                                <input id="numCreditLimit" type="number" min="1000" step="100" class="form-control form-control-sm" value="500000" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="txtBillingAddr">Billing Address</label>
+                            <input id="txtBillingAddr" type="text" class="form-control form-control-sm" required placeholder="Plot 42, Industrial Estate, Vijayawada">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Create B2B Account</button>
+                    </form>
+                </div>
+
+                <div class="b2b-card shadow-sm">
+                    <h2 class="h6 fw-bold mb-2">Monthly GST Invoice Consolidation</h2>
+                    <form id="b2bConsolidateForm" class="row g-2 align-items-end">
+                        <div class="col-5">
+                            <input id="numInvAccId" type="number" min="1" class="form-control form-control-sm" required placeholder="Account ID">
+                        </div>
+                        <div class="col-4">
+                            <input id="txtInvPeriod" type="text" class="form-control form-control-sm" required value="2026-12">
+                        </div>
+                        <div class="col-3">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Bill</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="b2b-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Enterprise Accounts</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr><th>Code</th><th>Company</th><th>Sector</th><th>SLA</th><th>Credit Limit</th><th>Status</th><th>Inspect</th></tr>
+                            </thead>
+                            <tbody id="b2bAccountsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="b2b-card shadow-sm">
+                    <h2 class="h5 fw-bold mb-3">Commercial Work Orders</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr><th>WO #</th><th>Type</th><th>Priority</th><th>Status</th><th>Labor + Parts</th><th>SLA</th></tr>
+                            </thead>
+                            <tbody id="b2bWoBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/b2b_facilities/b2b-console.js"></script>
+</body>
+</html>
