@@ -255,77 +255,54 @@
             </div>
           </div>
         </div>
+
+        <!-- Scheduling Controls & Persisted Audit Timeline -->
+        <div class="row g-4 mt-1">
+          <div class="col-lg-6">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event text-primary me-2"></i>Reschedule or Cancel Visit</h5>
+              <div id="scheduleActionAlert" style="display: none;" class="alert mb-3"></div>
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-sm-6">
+                  <label class="form-label small fw-bold" for="txtRescheduleDate">New Date</label>
+                  <input type="date" id="txtRescheduleDate" class="form-control">
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small fw-bold" for="selRescheduleSlot">Available Time Slot</label>
+                  <select id="selRescheduleSlot" class="form-select">
+                    <option value="MORNING">Morning (09:00 AM - 01:30 PM)</option>
+                    <option value="AFTERNOON">Afternoon (02:30 PM - 04:30 PM)</option>
+                    <option value="EVENING">Evening (05:00 PM - 07:00 PM)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold" for="txtScheduleReason">Reason / Note (optional)</label>
+                <input type="text" id="txtScheduleReason" class="form-control" placeholder="e.g. Prefer afternoon availability">
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <button type="button" id="btnCheckSlotsAvailability" class="btn btn-outline-primary btn-sm">Check Live Slots</button>
+                <button type="button" id="btnConfirmReschedule" class="btn btn-primary btn-sm">Confirm Reschedule (₹0 Fee)</button>
+                <button type="button" id="btnCancelVisitBooking" class="btn btn-outline-danger btn-sm ms-auto">Cancel Visit</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Live Audit Timeline</h5>
+              <ul id="bookingAuditTimelineList" class="list-group list-group-flush small">
+                <li class="list-group-item text-muted">Loading chronological status timeline...</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    let currentBooking = null;
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const bookingId = urlParams.get('id') || 'BK-8021';
-
-      currentBooking = (window.appState ? window.appState.getBooking(bookingId) : null) ||
-                       (window.FC_MOCK_DATA.bookings.find(b => b.id === bookingId)) ||
-                       window.FC_MOCK_DATA.bookings[0];
-
-      renderBookingDetails(currentBooking);
-    });
-
-    function renderBookingDetails(b) {
-      document.getElementById('tbBookingId').textContent = b.id;
-      document.getElementById('tbStatusTitle').textContent = b.statusText || b.status;
-      document.getElementById('tbStatusBadge').textContent = (b.status || '').toUpperCase().replace('_', ' ');
-      document.getElementById('tbDeviceSummary').textContent = `${b.category} • ${b.problem} • Scheduled: ${b.bookingDate} (${b.timeSlot})`;
-
-      // Technician
-      document.getElementById('techN').textContent = b.technicianName;
-      document.getElementById('techAv').src = b.technicianAvatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150';
-      document.getElementById('techPh').textContent = b.technicianPhone || '+91 98490 55667';
-
-      updateStepperUI(b.status);
-    }
-
-    function updateStepperUI(status) {
-      const stages = ['booked', 'accepted', 'ontheway', 'arrived', 'inspection', 'estimate_given', 'approval', 'repair_approved', 'in_progress', 'completed'];
-      let targetIdx = stages.indexOf(status === 'deferred' ? 'completed' : status);
-      if (targetIdx === -1) targetIdx = 5; // default to estimate_given
-
-      stages.forEach((st, idx) => {
-        const el = document.getElementById('step-' + st);
-        if (!el) return;
-        el.classList.remove('completed', 'active');
-
-        if (idx < targetIdx) {
-          el.classList.add('completed');
-          el.querySelector('.fc-step-circle').innerHTML = '<i class="bi bi-check-lg"></i>';
-        } else if (idx === targetIdx) {
-          el.classList.add('active');
-          el.querySelector('.fc-step-circle').innerHTML = '<i class="bi bi-arrow-repeat"></i>';
-        } else {
-          el.querySelector('.fc-step-circle').innerHTML = (idx + 1);
-        }
-      });
-
-      // Update progress line percentage
-      const progressPercent = (targetIdx / (stages.length - 1)) * 100;
-      document.getElementById('stepperProgressFill').style.width = `${progressPercent}%`;
-    }
-
-    function simulateStage(newStage) {
-      if (window.appState && currentBooking) {
-        window.appState.updateBookingStatus(currentBooking.id, newStage);
-        currentBooking = window.appState.getBooking(currentBooking.id);
-        renderBookingDetails(currentBooking);
-        FCUtils.showToast(`Booking stage advanced to: ${newStage.toUpperCase().replace('_', ' ')}`, 'success');
-      }
-    }
-  </script>
+  <script src="../js/track-booking.js"></script>
   <script src="../js/i18n.js"></script>
 
   <!-- Mobile App Bottom Navigation Bar -->

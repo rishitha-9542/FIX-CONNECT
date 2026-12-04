@@ -12,6 +12,7 @@ from backend.models import Booking, BookingStatusHistory, Technician, Customer, 
 from backend.validators.input_validators import validate_booking_input, validate_status_transition
 from backend.utils.helpers import generate_booking_id
 from backend.services.notification_service import NotificationService
+from backend.services.scheduler_service import SchedulerService
 
 
 class BookingService:
@@ -125,6 +126,14 @@ class BookingService:
         )
         db.session.add(history)
         db.session.commit()
+
+        SchedulerService.reserve_slot(
+            technician_id=technician.id,
+            slot_date=b_date.isoformat(),
+            time_slot=time_slot,
+            booking_id=booking.id,
+            locality=booking.customer_area or 'Benz Circle',
+        )
 
         # Send notifications
         NotificationService.send_notification(
@@ -243,3 +252,146 @@ class BookingService:
         }
         normalized_status = status_map.get(next_status, next_status)
         return BookingService.transition_status(booking_id, normalized_status, user_id, notes)
+
+    @staticmethod
+    def _normalize_time_slot(raw_slot: str) -> str:
+        ts = str(raw_slot or '').upper().strip()
+        if any(x in ts for x in ['09', '10', '11', '12', 'MORNING', 'AM', 'SLOT_09_11', 'SLOT_11_13']):
+            return 'MORNING'
+        if any(x in ts for x in ['02', '03', '04', '14', '15', 'AFTERNOON', 'SLOT_14_16']):
+            return 'AFTERNOON'
+        if any(x in ts for x in ['05', '06', '07', '17', '18', '19', 'EVENING', 'SLOT_17_19']):
+            return 'EVENING'
+        return ts if ts in {'MORNING', 'AFTERNOON', 'EVENING'} else 'MORNING'
+
+    @staticmethod
+    def reschedule_booking(
+        booking_id: str,
+        new_date_str: str,
+        new_time_slot: str,
+        changed_by_user_id: int,
+        reason: str = None,
+    ) -> tuple[bool, dict | str]:
+        """Reschedules an active pre-repair booking while preventing slot collisions."""
+        booking = db.session.get(Booking, booking_id)
+        if not booking:
+            return False, f"Booking '{booking_id}' not found"
+
+        reschedulable_statuses = {'BOOKED', 'ACCEPTED', 'ON_THE_WAY', 'ESTIMATE_GIVEN', 'WAITING_FOR_APPROVAL'}
+        if booking.status not in reschedulable_statuses:
+            return False, f"Booking in status '{booking.status}' cannot be rescheduled."
+
+        try:
+            new_date = datetime.strptime(str(new_date_str), '%Y-%m-%d').date()
+        except ValueError:
+            return False, "Invalid booking date format. Use YYYY-MM-DD."
+
+        if new_date < date.today():
+            return False, "Rescheduled date cannot be in the past."
+
+        normalized_slot = BookingService._normalize_time_slot(new_time_slot)
+        conflict = Booking.query.filter(
+            Booking.id != booking.id,
+            Booking.technician_id == booking.technician_id,
+            Booking.booking_date == new_date,
+            Booking.time_slot == normalized_slot,
+            Booking.status.notin_(['CANCELLED', 'COMPLETED', 'REPAIR_DEFERRED']),
+        ).first()
+        if conflict:
+            return False, f"Technician is already booked on {new_date} ({normalized_slot}). Please choose another slot."
+
+        old_date_str = booking.booking_date.isoformat() if booking.booking_date else ''
+        old_slot = booking.time_slot
+
+        SchedulerService.release_slot(booking.technician_id, old_date_str, old_slot, booking_id=booking.id)
+        reserved, reserve_msg = SchedulerService.reserve_slot(
+            technician_id=booking.technician_id,
+            slot_date=new_date.isoformat(),
+            time_slot=normalized_slot,
+            booking_id=booking.id,
+            locality=booking.customer_area or 'Benz Circle',
+        )
+        if not reserved:
+            return False, reserve_msg
+
+        booking.booking_date = new_date
+        booking.time_slot = normalized_slot
+        history = BookingStatusHistory(
+            booking_id=booking.id,
+            from_status=booking.status,
+            to_status=booking.status,
+            changed_by_user_id=changed_by_user_id,
+            notes=f"Rescheduled from {old_date_str} ({old_slot}) to {new_date.isoformat()} ({normalized_slot}). {reason or ''}".strip(),
+        )
+        db.session.add(history)
+        db.session.commit()
+
+        if booking.technician and booking.technician.user_id:
+            NotificationService.send_notification(
+                user_id=booking.technician.user_id,
+                title=f"Booking #{booking.id} Rescheduled",
+                message=f"Visit moved to {new_date.isoformat()} ({normalized_slot}).",
+                notification_type="BOOKING_RESCHEDULED",
+                link_url="/technician/requests.html",
+            )
+        if booking.customer and booking.customer.user_id:
+            NotificationService.send_notification(
+                user_id=booking.customer.user_id,
+                title=f"Visit Rescheduled #{booking.id}",
+                message=f"Your appointment is confirmed for {new_date.isoformat()} ({normalized_slot}). Fee remains ₹0.",
+                notification_type="BOOKING_RESCHEDULED",
+                link_url=f"/customer/track-booking.html?id={booking.id}",
+            )
+
+        return True, booking.to_dict()
+
+    @staticmethod
+    def cancel_booking(
+        booking_id: str,
+        changed_by_user_id: int,
+        reason: str = None,
+    ) -> tuple[bool, dict | str]:
+        """Cancels an active booking and releases its scheduler slot for rebooking."""
+        booking = db.session.get(Booking, booking_id)
+        if not booking:
+            return False, f"Booking '{booking_id}' not found"
+        if booking.status in {'COMPLETED', 'CANCELLED'}:
+            return False, f"Booking in status '{booking.status}' cannot be cancelled."
+
+        old_date_str = booking.booking_date.isoformat() if booking.booking_date else ''
+        old_slot = booking.time_slot
+
+        if reason:
+            booking.cancellation_reason = reason
+            db.session.flush()
+
+        ok, res = BookingService.transition_status(
+            booking_id=booking.id,
+            next_status='CANCELLED',
+            changed_by_user_id=changed_by_user_id,
+            notes=reason or "Cancelled by user",
+        )
+        if not ok:
+            return False, res
+
+        SchedulerService.release_slot(booking.technician_id, old_date_str, old_slot, booking_id=booking.id)
+        return True, res
+
+    @staticmethod
+    def get_booking_timeline(booking_id: str) -> dict | None:
+        """Returns full chronological timeline events for a booking."""
+        booking = db.session.get(Booking, booking_id)
+        if not booking:
+            return None
+        events = [
+            h.to_dict()
+            for h in booking.status_history.order_by(BookingStatusHistory.created_at.asc()).all()
+        ]
+        return {
+            'booking_id': booking.id,
+            'status': booking.status,
+            'booking_date': booking.booking_date.isoformat() if booking.booking_date else None,
+            'time_slot': booking.time_slot,
+            'cancellation_reason': booking.cancellation_reason,
+            'events': events,
+        }

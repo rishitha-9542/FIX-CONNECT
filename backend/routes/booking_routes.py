@@ -61,13 +61,82 @@ def update_status(booking_id):
     if g.current_user.role == 'CUSTOMER' and next_status != 'CANCELLED':
         return api_error("Access forbidden: Customers may only cancel bookings.", status_code=403)
 
-    success, result = BookingService.transition_status(
-        booking_id=booking_id,
-        next_status=next_status,
-        changed_by_user_id=g.current_user.id,
-        notes=notes
-    )
+    if next_status == 'CANCELLED':
+        success, result = BookingService.cancel_booking(
+            booking_id=booking_id,
+            changed_by_user_id=g.current_user.id,
+            reason=notes,
+        )
+    else:
+        success, result = BookingService.transition_status(
+            booking_id=booking_id,
+            next_status=next_status,
+            changed_by_user_id=g.current_user.id,
+            notes=notes
+        )
     if not success:
         return api_error(message=result, status_code=400)
 
     return api_success(data=result, message=f"Booking status updated to '{next_status}'")
+
+
+@booking_bp.route('/<booking_id>/reschedule', methods=['POST'])
+@login_required
+def reschedule_booking(booking_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        return api_error("Booking not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking):
+        return api_error("Access forbidden: You are not authorized to reschedule this booking.", status_code=403)
+
+    data = request.get_json(silent=True) or {}
+    new_date = data.get('booking_date') or data.get('date')
+    new_slot = data.get('time_slot')
+    reason = data.get('reason')
+    if not new_date or not new_slot:
+        return api_error("booking_date and time_slot are required.", status_code=400)
+
+    success, result = BookingService.reschedule_booking(
+        booking_id=booking_id,
+        new_date_str=new_date,
+        new_time_slot=new_slot,
+        changed_by_user_id=g.current_user.id,
+        reason=reason,
+    )
+    if not success:
+        return api_error(message=result, status_code=400)
+    return api_success(data=result, message="Booking rescheduled cleanly without extra fees.")
+
+
+@booking_bp.route('/<booking_id>/cancel', methods=['POST'])
+@login_required
+def cancel_booking(booking_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        return api_error("Booking not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking):
+        return api_error("Access forbidden: You are not authorized to cancel this booking.", status_code=403)
+
+    data = request.get_json(silent=True) or {}
+    reason = data.get('reason') or data.get('notes') or "Cancelled by customer"
+    success, result = BookingService.cancel_booking(
+        booking_id=booking_id,
+        changed_by_user_id=g.current_user.id,
+        reason=reason,
+    )
+    if not success:
+        return api_error(message=result, status_code=400)
+    return api_success(data=result, message="Booking cancelled and technician slot released.")
+
+
+@booking_bp.route('/<booking_id>/timeline', methods=['GET'])
+@login_required
+def get_booking_timeline(booking_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        return api_error("Booking not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking):
+        return api_error("Access forbidden: You are not authorized to view this timeline.", status_code=403)
+
+    timeline = BookingService.get_booking_timeline(booking_id)
+    return api_success(data=timeline)
