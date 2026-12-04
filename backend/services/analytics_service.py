@@ -60,6 +60,10 @@ class AnalyticsService:
             {"locality": "Governorpet", "pincode": "520002", "booking_count": 288, "avg_ticket_inr": 2100.0, "density_index": 0.86},
             {"locality": "Patamata", "pincode": "520010", "booking_count": 245, "avg_ticket_inr": 2900.0, "density_index": 0.81},
             {"locality": "Auto Nagar", "pincode": "520007", "booking_count": 210, "avg_ticket_inr": 3400.0, "density_index": 0.76},
+            {"locality": "One Town", "pincode": "520001", "booking_count": 195, "avg_ticket_inr": 1850.0, "density_index": 0.69},
+            {"locality": "Moghalrajpuram", "pincode": "520010", "booking_count": 182, "avg_ticket_inr": 2600.0, "density_index": 0.67},
+            {"locality": "Gunadala", "pincode": "520004", "booking_count": 154, "avg_ticket_inr": 2200.0, "density_index": 0.58},
+            {"locality": "Bhavanipuram", "pincode": "520012", "booking_count": 130, "avg_ticket_inr": 1950.0, "density_index": 0.51},
         ]
 
     @classmethod
