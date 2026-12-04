@@ -53,7 +53,7 @@
             <h1 class="fc-page-title">Skills & Coverage Areas</h1>
             <p class="fc-page-subtitle">Configure which electronics categories and Vijayawada localities you cover.</p>
           </div>
-          <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" onclick="saveCoverageSettings()">
+          <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" id="saveCoverageBtn">
             <i class="bi bi-check2"></i> Save Coverage Changes
           </button>
         </div>
@@ -63,35 +63,41 @@
           <div class="col-lg-6">
             <div class="fc-card p-4 h-100">
               <h5 class="fw-bold mb-3"><i class="bi bi-tools text-primary me-2"></i>Certified Device Skills</h5>
-              <p class="text-muted small mb-3">Check the categories you have verified tools and test equipment for:</p>
+              <p class="text-muted small mb-3">Select appliance categories you service:</p>
 
               <div class="d-flex flex-column gap-2 mb-4">
                 <div class="form-check p-2 border rounded bg-light">
-                  <input class="form-check-input ms-1" type="checkbox" id="sk1" checked>
-                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk1">Washing Machine (Front & Top Load)</label>
+                  <input class="form-check-input ms-1" type="checkbox" id="sk1" data-skill-name="Washing Machine">
+                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk1">Washing Machine (Front &amp; Top Load)</label>
                 </div>
                 <div class="form-check p-2 border rounded bg-light">
-                  <input class="form-check-input ms-1" type="checkbox" id="sk2" checked>
-                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk2">Microwave Oven (Solo, Grill & Convection)</label>
+                  <input class="form-check-input ms-1" type="checkbox" id="sk2" data-skill-name="Microwave">
+                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk2">Microwave Oven (Solo, Grill &amp; Convection)</label>
                 </div>
                 <div class="form-check p-2 border rounded bg-light">
-                  <input class="form-check-input ms-1" type="checkbox" id="sk3">
-                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk3">Refrigerator & Frost Free Cooling</label>
+                  <input class="form-check-input ms-1" type="checkbox" id="sk3" data-skill-name="Refrigerator">
+                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk3">Refrigerator &amp; Frost Free Cooling</label>
                 </div>
                 <div class="form-check p-2 border rounded bg-light">
-                  <input class="form-check-input ms-1" type="checkbox" id="sk4">
-                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk4">Air Conditioner & Gas Charging</label>
+                  <input class="form-check-input ms-1" type="checkbox" id="sk4" data-skill-name="Air Conditioner">
+                  <label class="form-check-label ms-2 fw-bold small text-dark" for="sk4">Air Conditioner &amp; Gas Charging</label>
                 </div>
               </div>
 
-              <!-- Fixed Inspection Fee -->
-              <h6 class="fw-bold mb-2 small text-uppercase text-muted">Doorstep Inspection Charge</h6>
-              <div class="p-3 bg-light rounded d-flex justify-content-between align-items-center">
-                <div>
-                  <strong>Platform Inspection Rate:</strong>
-                  <div class="text-muted small">Standardized for Vijayawada Urban</div>
+              <!-- Coverage Parameters -->
+              <div class="row g-2 mb-3">
+                <div class="col-md-5">
+                  <label class="fc-label" for="srvBaseAreaInput">Primary Hub Area</label>
+                  <input type="text" class="form-control fc-input" id="srvBaseAreaInput" placeholder="Benz Circle">
                 </div>
-                <span class="fs-5 fw-bold text-primary">₹199 Fixed</span>
+                <div class="col-md-4">
+                  <label class="fc-label" for="srvCityInput">City</label>
+                  <input type="text" class="form-control fc-input" id="srvCityInput" value="Vijayawada">
+                </div>
+                <div class="col-md-3">
+                  <label class="fc-label" for="srvRadiusInput">Radius (km)</label>
+                  <input type="number" class="form-control fc-input" id="srvRadiusInput" value="10" min="1" max="50">
+                </div>
               </div>
             </div>
           </div>
@@ -152,14 +158,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    function saveCoverageSettings() {
-      FCUtils.showToast('Coverage preferences updated successfully!', 'success');
-    }
-  </script>
+  <script src="../js/technician-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>
