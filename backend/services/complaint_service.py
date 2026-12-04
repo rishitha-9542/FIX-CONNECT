@@ -80,9 +80,9 @@ class ComplaintService:
             return False
         if getattr(user, 'role', None) == 'ADMIN':
             return True
-        if complaint.customer and complaint.customer.user_id == user.id:
+        if getattr(user, 'customer_profile', None) and user.customer_profile.id == complaint.customer_id:
             return True
-        if complaint.technician and complaint.technician.user_id == user.id:
+        if getattr(user, 'technician_profile', None) and user.technician_profile.id == complaint.technician_id:
             return True
         return False
 
