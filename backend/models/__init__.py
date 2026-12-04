@@ -20,6 +20,18 @@ from backend.models.ops_monitoring import SLAMonitorIncident, FraudWatchdogIncid
 from backend.models.dispute import Dispute, DisputeEvidence, DisputeMessage
 from backend.models.warranty import WarrantyClaim, WarrantyCertificate, WarrantyClaimEvent
 from backend.models.activity_log import ActivityLog
+from backend.models.comms import NotificationPreference, CommunicationDispatchLog
+from backend.models.escrow import EscrowVault, EscrowLedgerEntry
+from backend.models.inventory_operations import (
+    PurchaseOrder,
+    WarehouseTransferManifest,
+    SparePartRecord,
+    PartReservationRecord,
+    InventoryAdjustmentLog,
+)
+from backend.models.scheduling import SlotReservation
+from backend.models.tax_withholding import ContractorTaxProfileRecord, TDSWithholdingRecord
+from backend.models.technician_dispatch import TechnicianShiftLog, DispatchAssignmentLog
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -71,6 +83,20 @@ __all__ = [
     'WarrantyCertificate',
     'WarrantyClaimEvent',
     'ActivityLog',
+    'NotificationPreference',
+    'CommunicationDispatchLog',
+    'EscrowVault',
+    'EscrowLedgerEntry',
+    'PurchaseOrder',
+    'WarehouseTransferManifest',
+    'SparePartRecord',
+    'PartReservationRecord',
+    'InventoryAdjustmentLog',
+    'SlotReservation',
+    'ContractorTaxProfileRecord',
+    'TDSWithholdingRecord',
+    'TechnicianShiftLog',
+    'DispatchAssignmentLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
