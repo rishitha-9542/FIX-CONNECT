@@ -48,7 +48,7 @@
                 <label class="fc-label text-light" for="adminEmail">Admin Security ID / Email</label>
                 <div class="input-group">
                   <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-shield-check"></i></span>
-                  <input type="email" class="form-control fc-input bg-dark text-white border-secondary" id="adminEmail" value="admin@fixconnect.com" required>
+                  <input type="email" class="form-control fc-input bg-dark text-white border-secondary" id="adminEmail" value="" placeholder="admin@organization.com" required>
                 </div>
               </div>
 
@@ -56,7 +56,7 @@
                 <label class="fc-label text-light" for="adminKey">Master Access Key</label>
                 <div class="input-group">
                   <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-key-fill"></i></span>
-                  <input type="password" class="form-control fc-input bg-dark text-white border-secondary" id="adminKey" value="adminsecret2026" required>
+                  <input type="password" class="form-control fc-input bg-dark text-white border-secondary" id="adminKey" value="" placeholder="Enter administrator password" required>
                 </div>
               </div>
 
@@ -69,12 +69,8 @@
                 </select>
               </div>
 
-              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-3">
+              <button type="submit" class="fc-btn fc-btn-secondary w-100 py-2 mb-2">
                 <i class="bi bi-unlock-fill"></i> Authenticate & Enter Console
-              </button>
-
-              <button type="button" class="fc-btn fc-btn-outline text-light border-secondary w-100 py-2 small" onclick="fillDemoAdmin()">
-                <i class="bi bi-magic text-info"></i> Fill Demo Admin Credentials
               </button>
             </form>
           </div>
@@ -94,12 +90,6 @@
   <script src="../js/api.js"></script>
   <script src="../js/i18n.js"></script>
   <script>
-    function fillDemoAdmin() {
-      document.getElementById('adminEmail').value = 'admin@fixconnect.com';
-      document.getElementById('adminKey').value = 'password123';
-      FCUtils.showToast('Super Administrator credentials loaded', 'info');
-    }
-
     async function handleAdminLogin(e) {
       e.preventDefault();
       const email = document.getElementById('adminEmail').value.trim();

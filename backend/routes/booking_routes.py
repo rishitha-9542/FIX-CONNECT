@@ -4,7 +4,10 @@ Enforces ₹0 visit booking rule, 10-stage sequential transitions, and status ti
 """
 
 from flask import Blueprint, request, g
+from backend.extensions import db
+from backend.models import Booking
 from backend.services.booking_service import BookingService
+from backend.utils.authz import is_booking_participant
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import login_required, customer_required
 
@@ -29,21 +32,34 @@ def create_booking():
 @booking_bp.route('/<booking_id>', methods=['GET'])
 @login_required
 def get_booking(booking_id):
-    details = BookingService.get_booking_details(booking_id)
-    if not details:
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
         return api_error("Booking not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking):
+        return api_error("Access forbidden: You are not authorized to view this booking.", status_code=403)
+
+    details = BookingService.get_booking_details(booking_id)
     return api_success(data=details)
 
 
 @booking_bp.route('/<booking_id>/status', methods=['PUT'])
 @login_required
 def update_status(booking_id):
+    booking = db.session.get(Booking, booking_id)
+    if not booking:
+        return api_error("Booking not found", status_code=404)
+    if not is_booking_participant(g.current_user, booking):
+        return api_error("Access forbidden: You are not authorized to modify this booking.", status_code=403)
+
     data = request.get_json() or {}
     next_status = data.get('status')
     notes = data.get('notes')
 
     if not next_status:
         return api_error("Target status is required", status_code=400)
+
+    if g.current_user.role == 'CUSTOMER' and next_status != 'CANCELLED':
+        return api_error("Access forbidden: Customers may only cancel bookings.", status_code=403)
 
     success, result = BookingService.transition_status(
         booking_id=booking_id,

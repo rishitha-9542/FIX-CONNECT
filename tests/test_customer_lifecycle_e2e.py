@@ -5,9 +5,11 @@ technician dispatch, doorstep inspection, transparent estimate approval, payment
 30-day warranty activation, and multi-user isolation verification.
 """
 
+from datetime import date, timedelta
 import pytest
 from backend.app import create_app
-from backend.extensions import db
+from backend.extensions import db, password_hasher
+from backend.models import User, Technician
 
 
 @pytest.fixture
@@ -15,6 +17,26 @@ def app_instance():
     app = create_app('testing')
     with app.app_context():
         db.create_all()
+        tech_user = User(
+            email='tech_e2e@fixconnect.local',
+            password_hash=password_hasher.hash_password('TechSecure123'),
+            role='TECHNICIAN',
+            phone='9848099000',
+            status='ACTIVE'
+        )
+        db.session.add(tech_user)
+        db.session.flush()
+        db.session.add(Technician(
+            user_id=tech_user.id,
+            name='Suresh Babu',
+            specialty='Washing Machine',
+            base_area='Benz Circle',
+            city='Vijayawada',
+            status='ACTIVE',
+            availability='AVAILABLE',
+            is_verified=True
+        ))
+        db.session.commit()
         yield app
         db.session.remove()
         db.drop_all()
@@ -54,7 +76,7 @@ def test_complete_rishi_journey_and_priya_isolation(client):
         'device_type': 'Samsung Front Load Washing Machine',
         'category': 'Washing Machine',
         'symptom': 'Water not entering drum',
-        'booking_date': '2026-09-12',
+        'booking_date': (date.today() + timedelta(days=2)).isoformat(),
         'time_slot': '02:30 PM - 04:30 PM',
         'address': 'Benz Circle, Vijayawada',
         'pincode': '520010'

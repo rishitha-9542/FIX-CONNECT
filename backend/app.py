@@ -13,7 +13,13 @@ from backend.routes import register_routes
 from backend.utils.response import api_error
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-FRONTEND_DIR = os.path.join(PROJECT_ROOT, 'frontend')
+FRONTEND_DIR = os.path.abspath(os.path.join(PROJECT_ROOT, 'frontend'))
+
+ALLOWED_FRONTEND_EXTENSIONS = {
+    '.html', '.css', '.js', '.json', '.svg',
+    '.png', '.jpg', '.jpeg', '.webp', '.ico',
+    '.woff', '.woff2', '.ttf'
+}
 
 
 def create_app(config_name=None):
@@ -29,33 +35,54 @@ def create_app(config_name=None):
 
     # Load configuration
     app_config = config_by_name.get(config_name, Config)
+    if config_name == 'production' and hasattr(app_config, 'validate_production_settings'):
+        app_config.validate_production_settings()
     app.config.from_object(app_config)
 
-    # Initialize extensions
+    # Initialize extensions with explicit allowlisted origins (no wildcard with credentials)
     db.init_app(app)
-    cors.init_app(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+    cors.init_app(
+        app,
+        resources={r"/api/*": {"origins": app.config.get('CORS_ORIGINS', ['http://localhost:5000'])}},
+        supports_credentials=True
+    )
 
     # Register all modular REST blueprints
     register_routes(app)
 
+    @app.route('/api/health', methods=['GET'])
+    def health_check():
+        return jsonify({'success': True, 'data': {'status': 'ok'}}), 200
+
     # ------------------------------------------------------------------------
-    # Static & Frontend Serving (Serves Phase 1 UI seamlessly)
+    # Static & Frontend Serving (Strictly confined to index.html and frontend/)
     # ------------------------------------------------------------------------
     @app.route('/')
     def serve_index():
         return send_from_directory(PROJECT_ROOT, 'index.html')
 
+    @app.route('/index.html')
+    def serve_index_explicit():
+        return send_from_directory(PROJECT_ROOT, 'index.html')
+
     @app.route('/<path:subpath>')
     def serve_frontend_pages(subpath):
-        # 1. Check if file exists in frontend/
-        frontend_file = os.path.join(FRONTEND_DIR, subpath)
-        if os.path.exists(frontend_file) and os.path.isfile(frontend_file):
-            return send_from_directory(FRONTEND_DIR, subpath)
+        # Reject dotfiles, traversal attempts, and non-asset extensions
+        normalized_parts = subpath.replace('\\', '/').split('/')
+        if any(not part or part in {'.', '..'} or part.startswith('.') for part in normalized_parts):
+            return api_error("Resource not found", status_code=404)
 
-        # 2. Check if file exists in root (e.g. README.md, index.html)
-        root_file = os.path.join(PROJECT_ROOT, subpath)
-        if os.path.exists(root_file) and os.path.isfile(root_file):
-            return send_from_directory(PROJECT_ROOT, subpath)
+        _, ext = os.path.splitext(subpath)
+        if ext.lower() not in ALLOWED_FRONTEND_EXTENSIONS:
+            return api_error("Resource not found", status_code=404)
+
+        frontend_real = os.path.realpath(FRONTEND_DIR)
+        candidate_real = os.path.realpath(os.path.join(FRONTEND_DIR, subpath))
+        if not candidate_real.startswith(frontend_real + os.sep):
+            return api_error("Resource not found", status_code=404)
+
+        if os.path.isfile(candidate_real):
+            return send_from_directory(FRONTEND_DIR, subpath)
 
         return api_error(f"Resource '{subpath}' not found", status_code=404)
 
@@ -97,11 +124,13 @@ def create_app(config_name=None):
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
+    host = os.getenv('HOST', '127.0.0.1')
+    debug_mode = os.getenv('FLASK_DEBUG', '0') == '1'
     app = create_app()
     print(f"============================================================")
     print(f" FIXCONNECT PLATFORM BACKEND (PHASE 2)")
-    print(f" URL: http://localhost:{port}")
+    print(f" URL: http://{host}:{port}")
     print(f" Database: {app.config['SQLALCHEMY_DATABASE_URI']}")
     print(f" External APIs: STRICTLY ZERO (No Google Maps / OpenAI / Payments)")
     print(f"============================================================")
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host=host, port=port, debug=debug_mode)

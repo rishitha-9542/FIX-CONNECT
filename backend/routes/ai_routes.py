@@ -5,7 +5,10 @@ customer accuracy feedback, and taxonomy retrieval.
 Zero external AI APIs.
 """
 
-from flask import Blueprint, request, session
+from flask import Blueprint, request
+from backend.extensions import db
+from backend.middleware.auth_middleware import get_current_user
+from backend.models import AiPrediction
 from backend.services.ai_service import AiService
 from backend.services.i18n_service import I18nService
 from backend.utils.response import ApiResponse
@@ -22,7 +25,8 @@ def diagnose_problem():
     data = request.get_json() or {}
     description = data.get('description', '').strip()
     device_hint = data.get('device_category') or data.get('device')
-    user_id = session.get('user_id')
+    current_user = get_current_user()
+    user_id = current_user.id if current_user else None
 
     # Detect user language from request, session, or default
     req_lang = data.get('language')
@@ -45,11 +49,11 @@ def diagnose_problem():
 @ai_bp.route('/history', methods=['GET'])
 def get_diagnosis_history():
     """Returns AI diagnostic history for the logged-in customer."""
-    user_id = session.get('user_id')
-    if not user_id:
+    current_user = get_current_user()
+    if not current_user:
         return ApiResponse.unauthorized("Authentication required to view diagnostic history.")
 
-    history = AiService.get_customer_history(user_id=user_id)
+    history = AiService.get_customer_history(user_id=current_user.id)
     return ApiResponse.success(history, "Customer diagnostic history retrieved.")
 
 
@@ -59,10 +63,18 @@ def update_history_action(prediction_id):
     Records customer outcome following an AI diagnosis.
     Payload: { "action": "DIY_SOLVED" | "BOOKING_INITIATED" | "DISCARDED", "booking_id": Optional[int] }
     """
+    current_user = get_current_user()
+    pred = db.session.get(AiPrediction, prediction_id)
+    if pred and pred.user_id is not None:
+        if not current_user:
+            return ApiResponse.unauthorized("Authentication required to update this diagnosis.")
+        if current_user.role != 'ADMIN' and pred.user_id != current_user.id:
+            return ApiResponse.forbidden("You are not authorized to update another user's diagnosis.")
+
     data = request.get_json() or {}
     action = data.get('action', 'VIEWED')
     booking_id = data.get('booking_id')
-    user_id = session.get('user_id')
+    user_id = current_user.id if current_user else None
 
     success = AiService.update_history_action(
         prediction_id=prediction_id,
@@ -87,10 +99,18 @@ def record_feedback():
     is_accurate = data.get('is_accurate', True)
     user_correction = data.get('user_correction')
     feedback_text = data.get('feedback_text')
-    user_id = session.get('user_id')
+    current_user = get_current_user()
+    user_id = current_user.id if current_user else None
 
     if not prediction_id:
         return ApiResponse.bad_request("Prediction ID is required for feedback.")
+
+    pred = db.session.get(AiPrediction, prediction_id)
+    if pred and pred.user_id is not None:
+        if not current_user:
+            return ApiResponse.unauthorized("Authentication required to submit feedback on this diagnosis.")
+        if current_user.role != 'ADMIN' and pred.user_id != current_user.id:
+            return ApiResponse.forbidden("You are not authorized to submit feedback for another user's diagnosis.")
 
     success = AiService.record_feedback(
         prediction_id=prediction_id,

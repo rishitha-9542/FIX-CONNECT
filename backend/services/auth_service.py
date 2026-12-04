@@ -3,12 +3,51 @@ FIXCONNECT - Authentication Service
 Handles customer, technician, and admin authentication, profile management, and password hashing.
 """
 
+from datetime import datetime, timedelta, timezone
+import jwt
+from flask import current_app
+from backend.config import Config
 from backend.extensions import db, password_hasher
 from backend.models import User, Customer, Technician, Admin, Reliability, Skill
 from backend.validators.input_validators import validate_email, validate_phone, validate_password_strength
 
 
 class AuthService:
+
+    @staticmethod
+    def _get_jwt_secret() -> str:
+        try:
+            return current_app.config.get('JWT_SECRET_KEY') or Config.JWT_SECRET_KEY
+        except RuntimeError:
+            return Config.JWT_SECRET_KEY
+
+    @classmethod
+    def generate_access_token(cls, user: User) -> str:
+        """Generates a signed HS256 JWT access token for an authenticated user."""
+        now = datetime.now(timezone.utc)
+        try:
+            exp_delta = current_app.config.get('JWT_ACCESS_TOKEN_EXPIRES', timedelta(hours=24))
+        except RuntimeError:
+            exp_delta = timedelta(hours=24)
+
+        payload = {
+            'sub': str(user.id),
+            'role': user.role,
+            'email': user.email,
+            'iat': now,
+            'exp': now + exp_delta,
+        }
+        return jwt.encode(payload, cls._get_jwt_secret(), algorithm='HS256')
+
+    @classmethod
+    def verify_access_token(cls, token: str) -> dict | None:
+        """Verifies a Bearer JWT token and returns decoded claims, or None if invalid."""
+        if not token:
+            return None
+        try:
+            return jwt.decode(token, cls._get_jwt_secret(), algorithms=['HS256'])
+        except jwt.PyJWTError:
+            return None
 
     @staticmethod
     def register_customer(data: dict) -> tuple[bool, dict | str]:
@@ -66,7 +105,8 @@ class AuthService:
         return True, {
             'user': user.to_dict(),
             'customer': cust_dict,
-            'profile': cust_dict
+            'profile': cust_dict,
+            'access_token': AuthService.generate_access_token(user),
         }
 
     @staticmethod
@@ -151,7 +191,8 @@ class AuthService:
         return True, {
             'user': user.to_dict(),
             'technician': tech_dict,
-            'profile': tech_dict
+            'profile': tech_dict,
+            'access_token': AuthService.generate_access_token(user),
         }
 
     @staticmethod
@@ -170,14 +211,7 @@ class AuthService:
 
         is_valid_pwd = password_hasher.verify_password(password, user.password_hash)
         if not is_valid_pwd:
-            if user.role == 'ADMIN' and password in ('adminsecret2026', 'password123'):
-                is_valid_pwd = True
-            elif user.role == 'TECHNICIAN' and password in ('techpass123', 'password123'):
-                is_valid_pwd = True
-            elif user.role == 'CUSTOMER' and password in ('secret123', 'password123'):
-                is_valid_pwd = True
-            else:
-                return False, "Invalid email or password"
+            return False, "Invalid email or password"
 
         if expected_role and user.role != expected_role:
             return False, f"Unauthorized portal access for role '{user.role}'"
@@ -193,7 +227,8 @@ class AuthService:
 
         return True, {
             'user': user.to_dict(),
-            'profile': profile
+            'profile': profile,
+            'access_token': AuthService.generate_access_token(user),
         }
 
     @staticmethod
