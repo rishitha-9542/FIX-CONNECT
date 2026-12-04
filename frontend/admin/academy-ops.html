@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academy Signoffs &amp; Calibration Control - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/insurance-rma.html">Insurance &amp; RMA</a>
+        <a href="/admin/academy-ops.html" class="active">Academy &amp; Toolkits</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Academy Practical Signoffs &amp; Calibrated Toolkit Governance</h1>
+      <p>Sync NCVT training curriculum, approve field lab practical signoffs, issue calibrated safety gear, and run calibration lockout sweeps.</p>
+    </div>
+
+    <div id="adminAcademyAlert" class="fc-alert" style="display:none;"></div>
+
+    <div class="fc-actions" style="margin-bottom:18px;">
+      <button type="button" id="syncCurriculumBtn" class="fc-btn fc-btn-secondary">Sync Canonical Curriculum</button>
+      <button type="button" id="lockoutSweepBtn" class="fc-btn fc-btn-danger">Run Calibration Lockout Sweep</button>
+    </div>
+
+    <section class="fc-card">
+      <h2>Pending Practical Signoffs</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Tech ID</th>
+              <th>Course</th>
+              <th>Theory Score</th>
+              <th>Status</th>
+              <th>Signoff Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminSignoffBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Register Calibrated Toolkit</h2>
+        <form id="registerToolkitForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="assetTag">Asset Tag</label>
+              <input id="assetTag" type="text" placeholder="TOOL-R32-014" required />
+            </div>
+            <div class="fc-field">
+              <label for="toolType">Tool Type</label>
+              <select id="toolType">
+                <option value="MANIFOLD_GAUGE_R32">R32 Manifold Gauge</option>
+                <option value="DIGITAL_MULTIMETER">Digital Multimeter</option>
+                <option value="LEAK_DETECTOR">Halogen Leak Detector</option>
+                <option value="CLAMP_METER">Clamp Meter</option>
+                <option value="VACUUM_PUMP">Dual-Stage Vacuum Pump</option>
+                <option value="TDS_EC_METER">TDS / EC Meter</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="brandModel">Brand &amp; Model</label>
+              <input id="brandModel" type="text" placeholder="Testo 550s" required />
+            </div>
+            <div class="fc-field">
+              <label for="toolSerial">Serial Number</label>
+              <input id="toolSerial" type="text" placeholder="TESTO-550-9021" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="calInterval">Calibration Interval (Days)</label>
+              <input id="calInterval" type="number" min="30" max="730" value="180" required />
+            </div>
+            <div class="fc-field">
+              <label for="lastCalDate">Last Calibrated On</label>
+              <input id="lastCalDate" type="date" />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Register Toolkit Asset</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Toolkit Custody &amp; Calibration Status</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Type</th>
+                <th>Assigned Tech</th>
+                <th>Due Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminToolkitsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/academy_ops/academy-ops-admin.js"></script>
+</body>
+</html>

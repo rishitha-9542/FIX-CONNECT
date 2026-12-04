@@ -82,6 +82,13 @@ from backend.domains.insurance_rma.models import (
     RMAReturnOrder,
     VendorRMACreditNote,
 )
+from backend.domains.academy_ops.models import (
+    AcademyCourse,
+    TechnicianEnrollment,
+    PracticalSignoff,
+    ToolkitAsset,
+    ToolkitCalibrationLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -181,6 +188,11 @@ __all__ = [
     'InsuranceClaim',
     'RMAReturnOrder',
     'VendorRMACreditNote',
+    'AcademyCourse',
+    'TechnicianEnrollment',
+    'PracticalSignoff',
+    'ToolkitAsset',
+    'ToolkitCalibrationLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
