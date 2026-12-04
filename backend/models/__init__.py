@@ -58,6 +58,12 @@ from backend.domains.b2b_facilities.models import (
     CommercialWorkOrder,
     B2BConsolidatedInvoice,
 )
+from backend.domains.quality_ops.models import (
+    QAAuditTemplate,
+    QAInspectionRun,
+    CAPAReworkOrder,
+    TechnicianQualityHold,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -141,6 +147,10 @@ __all__ = [
     'FacilityAsset',
     'CommercialWorkOrder',
     'B2BConsolidatedInvoice',
+    'QAAuditTemplate',
+    'QAInspectionRun',
+    'CAPAReworkOrder',
+    'TechnicianQualityHold',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

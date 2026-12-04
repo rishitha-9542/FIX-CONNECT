@@ -32,6 +32,7 @@ from backend.domains.support_desk.routes import support_desk_bp
 from backend.domains.branch_ops.routes import branch_ops_bp
 from backend.domains.amc_contracts.routes import amc_contracts_bp
 from backend.domains.b2b_facilities.routes import b2b_facilities_bp
+from backend.domains.quality_ops.routes import quality_ops_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -62,7 +63,8 @@ ALL_BLUEPRINTS = [
     support_desk_bp,
     branch_ops_bp,
     amc_contracts_bp,
-    b2b_facilities_bp
+    b2b_facilities_bp,
+    quality_ops_bp
 ]
 
 

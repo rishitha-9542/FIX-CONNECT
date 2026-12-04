@@ -66,6 +66,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "facility_assets",
         "b2b_consolidated_invoices",
         "commercial_work_orders",
+        "qa_audit_templates",
+        "qa_inspection_runs",
+        "capa_rework_orders",
+        "technician_quality_holds",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -132,4 +136,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_04"
+    assert alembic_rev == "20261205_05"
