@@ -109,6 +109,9 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "fc_spare_demand_profiles",
         "fc_demand_forecast_runs",
         "fc_replenishment_proposals",
+        "wf_shift_assignments",
+        "wf_leave_compoff_requests",
+        "wf_shift_swap_requests",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -175,4 +178,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_15"
+    assert alembic_rev == "20261205_16"

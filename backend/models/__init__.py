@@ -123,6 +123,11 @@ from backend.domains.demand_forecasting.models import (
     DemandForecastRun,
     AutoReplenishmentProposal,
 )
+from backend.domains.workforce_rostering.models import (
+    TechnicianShiftAssignment,
+    LeaveCompOffRequest,
+    ShiftSwapRequest,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -249,6 +254,9 @@ __all__ = [
     'SpareDemandProfile',
     'DemandForecastRun',
     'AutoReplenishmentProposal',
+    'TechnicianShiftAssignment',
+    'LeaveCompOffRequest',
+    'ShiftSwapRequest',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

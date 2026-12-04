@@ -43,6 +43,7 @@ from backend.domains.procurement_rfq.routes import procurement_rfq_bp
 from backend.domains.grn_warehouse.routes import grn_warehouse_bp
 from backend.domains.supplier_scorecards.routes import supplier_scorecards_bp
 from backend.domains.demand_forecasting.routes import demand_forecasting_bp
+from backend.domains.workforce_rostering.routes import workforce_rostering_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -84,7 +85,8 @@ ALL_BLUEPRINTS = [
     procurement_rfq_bp,
     grn_warehouse_bp,
     supplier_scorecards_bp,
-    demand_forecasting_bp
+    demand_forecasting_bp,
+    workforce_rostering_bp
 ]
 
 
