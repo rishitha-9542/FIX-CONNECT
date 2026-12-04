@@ -12,6 +12,7 @@ from backend.models.estimate import Estimate, EstimateItem
 from backend.models.payment import Payment
 from backend.models.review import Review
 from backend.models.complaint import Complaint, ComplaintUpdate
+from backend.models.complaint_sla import ComplaintEscalationLog, ComplaintCompensationVoucher
 from backend.models.notification import Notification
 from backend.models.reliability import Reliability, RepairRecord
 from backend.models.dispute import Dispute, DisputeEvidence, DisputeMessage

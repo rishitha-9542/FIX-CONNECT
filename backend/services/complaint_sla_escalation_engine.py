@@ -14,8 +14,18 @@ Extends the core ComplaintService with:
 """
 
 import datetime
+import uuid
 from typing import Dict, List, Tuple, Any, Optional
-from backend.models import Complaint, ComplaintUpdate, Booking, Customer, Technician
+from backend.models import (
+    Complaint,
+    ComplaintUpdate,
+    Booking,
+    Customer,
+    Technician,
+    User,
+    ComplaintEscalationLog,
+    ComplaintCompensationVoucher,
+)
 from backend.extensions import db
 
 
@@ -194,16 +204,21 @@ class ComplaintSLAEngine:
         - Estimate amounts and parts replaced
         - Pre/Post inspection photographic hashes
         """
-        complaint = Complaint.query.get(complaint_id)
+        complaint = db.session.get(Complaint, complaint_id)
         if not complaint:
             return {"error": f"Complaint {complaint_id} not found."}
 
-        booking = Booking.query.get(complaint.booking_id) if complaint.booking_id else None
-        customer = Customer.query.get(complaint.customer_id) if complaint.customer_id else None
-        technician = Technician.query.get(complaint.technician_id) if complaint.technician_id else None
+        booking = db.session.get(Booking, complaint.booking_id) if complaint.booking_id else None
+        customer = db.session.get(Customer, complaint.customer_id) if complaint.customer_id else None
+        technician = db.session.get(Technician, complaint.technician_id) if complaint.technician_id else None
 
-        # Fetch update trail
-        updates = ComplaintUpdate.query.filter_by(complaint_id=complaint_id).order_by(ComplaintUpdate.created_at.asc()).all()
+        # Fetch update & escalation trails
+        updates = (
+            ComplaintUpdate.query
+            .filter_by(complaint_id=complaint_id)
+            .order_by(ComplaintUpdate.created_at.asc())
+            .all()
+        )
         history = [
             {
                 "timestamp": u.created_at.isoformat() if u.created_at else None,
@@ -213,6 +228,20 @@ class ComplaintSLAEngine:
             }
             for u in updates
         ]
+        escalations = [
+            e.to_dict()
+            for e in ComplaintEscalationLog.query
+            .filter_by(complaint_id=complaint_id)
+            .order_by(ComplaintEscalationLog.created_at.asc())
+            .all()
+        ]
+        vouchers = [
+            v.to_dict()
+            for v in ComplaintCompensationVoucher.query
+            .filter_by(complaint_id=complaint_id)
+            .order_by(ComplaintCompensationVoucher.issued_at.desc())
+            .all()
+        ]
 
         created_ts = complaint.created_at or datetime.datetime.utcnow()
         loyalty = customer.loyalty_tier if hasattr(customer, 'loyalty_tier') and customer.loyalty_tier else "STANDARD"
@@ -220,15 +249,24 @@ class ComplaintSLAEngine:
 
         booking_summary = {}
         if booking:
+            estimate_total = 0.0
+            if getattr(booking, 'estimate', None) and getattr(booking.estimate, 'total_amount', None) is not None:
+                estimate_total = float(booking.estimate.total_amount)
             booking_summary = {
                 "booking_id": booking.id,
-                "service_category": getattr(booking, 'service_category', 'General Repair'),
-                "appliance_type": getattr(booking, 'appliance_type', 'Unknown'),
+                "device_category": getattr(booking, 'device_category', 'General Appliance'),
+                "device_brand": getattr(booking, 'device_brand', ''),
+                "issue_description": getattr(booking, 'issue_description', ''),
                 "status": booking.status,
-                "total_cost": float(booking.final_amount) if getattr(booking, 'final_amount', None) else 0.0,
-                "scheduled_date": str(booking.scheduled_date) if getattr(booking, 'scheduled_date', None) else None,
-                "completed_at": booking.completed_at.isoformat() if getattr(booking, 'completed_at', None) else None
+                "total_cost": estimate_total,
+                "booking_date": str(booking.booking_date) if getattr(booking, 'booking_date', None) else None,
+                "time_slot": getattr(booking, 'time_slot', None),
+                "updated_at": booking.updated_at.isoformat() if getattr(booking, 'updated_at', None) else None
             }
+
+        customer_phone = "N/A"
+        if customer and getattr(customer, 'user', None) and getattr(customer.user, 'phone', None):
+            customer_phone = customer.user.phone
 
         return {
             "evidence_binder_id": f"EVD-{complaint_id}",
@@ -240,23 +278,147 @@ class ComplaintSLAEngine:
             "is_warranty_claim": complaint.is_warranty_claim,
             "customer": {
                 "id": customer.id if customer else None,
-                "name": customer.full_name if customer else "Unknown",
-                "phone": customer.phone if customer else "N/A",
+                "name": customer.name if customer else "Unknown",
+                "phone": customer_phone,
                 "loyalty_tier": loyalty
             },
             "technician": {
                 "id": technician.id if technician else None,
-                "name": technician.full_name if technician else "Unassigned",
-                "rating": float(technician.rating) if technician and getattr(technician, 'rating', None) else 5.0
+                "name": technician.name if technician else "Unassigned",
+                "rating": float(technician.rating) if technician and getattr(technician, 'rating', None) is not None else 5.0
             },
             "sla_performance": sla_data,
             "booking_details": booking_summary,
             "audit_trail": history,
+            "escalation_history": escalations,
+            "compensation_vouchers": vouchers,
             "arbitration_recommendation": "ESCALATE_TO_OPS" if sla_data["is_breached"] else "CONTINUE_SUPERVISOR_MEDIATION"
         }
 
     @classmethod
-    def process_automated_escalation_sweep(cls) -> Dict[str, Any]:
+    def _resolve_system_actor_id(cls, actor_user_id: Optional[int] = None) -> Optional[int]:
+        if actor_user_id is not None:
+            return actor_user_id
+        admin_user = User.query.filter_by(role='ADMIN').first()
+        if admin_user:
+            return admin_user.id
+        any_user = User.query.first()
+        return any_user.id if any_user else None
+
+    @classmethod
+    def escalate_complaint(
+        cls,
+        complaint_id: str,
+        target_level: Optional[str] = None,
+        reason: str = "Manual operations escalation",
+        actor_user_id: Optional[int] = None,
+    ) -> Tuple[bool, Any]:
+        """Promotes a complaint to a higher SLA escalation tier and records an audit log."""
+        complaint = db.session.get(Complaint, complaint_id)
+        if not complaint:
+            return False, f"Complaint '{complaint_id}' not found"
+        if complaint.status == 'RESOLVED':
+            return False, "Resolved complaints cannot be escalated"
+
+        created_ts = complaint.created_at or datetime.datetime.utcnow()
+        sla = cls.calculate_sla_timelines(created_ts, complaint.category, "STANDARD", complaint.description)
+        latest_log = (
+            ComplaintEscalationLog.query
+            .filter_by(complaint_id=complaint.id)
+            .order_by(ComplaintEscalationLog.id.desc())
+            .first()
+        )
+        from_level = latest_log.to_level if latest_log else EscalationLevel.LEVEL_0_INTAKE
+        allowed_levels = {
+            EscalationLevel.LEVEL_1_SUPERVISOR,
+            EscalationLevel.LEVEL_2_OPERATIONS_HEAD,
+            EscalationLevel.LEVEL_3_EXECUTIVE_REDRESSAL,
+        }
+        chosen_level = (target_level or "").strip().upper()
+        if chosen_level not in allowed_levels:
+            chosen_level = sla["current_escalation_level"]
+            if chosen_level == EscalationLevel.LEVEL_0_INTAKE:
+                chosen_level = EscalationLevel.LEVEL_1_SUPERVISOR
+
+        effective_actor_id = cls._resolve_system_actor_id(actor_user_id)
+        log = ComplaintEscalationLog(
+            complaint_id=complaint.id,
+            from_level=from_level,
+            to_level=chosen_level,
+            severity=sla["severity"],
+            sla_breached=sla["is_breached"],
+            reason=reason.strip() or f"Escalated to {chosen_level}",
+            triggered_by_user_id=effective_actor_id,
+        )
+        db.session.add(log)
+
+        complaint.status = 'ESCALATED'
+        if effective_actor_id is not None:
+            db.session.add(ComplaintUpdate(
+                complaint_id=complaint.id,
+                user_id=effective_actor_id,
+                message=f"Escalated to {chosen_level}: {log.reason}",
+                status_change='ESCALATED',
+            ))
+
+        db.session.commit()
+        return True, {
+            "complaint": complaint.to_dict(),
+            "escalation": log.to_dict(),
+            "sla_performance": sla,
+        }
+
+    @classmethod
+    def issue_compensation_voucher(
+        cls,
+        complaint_id: str,
+        actor_user_id: Optional[int] = None,
+    ) -> Tuple[bool, Any]:
+        """Persists a compensation voucher calculated from SLA breach and booking amount."""
+        complaint = db.session.get(Complaint, complaint_id)
+        if not complaint:
+            return False, f"Complaint '{complaint_id}' not found"
+
+        existing = (
+            ComplaintCompensationVoucher.query
+            .filter_by(complaint_id=complaint.id)
+            .order_by(ComplaintCompensationVoucher.id.desc())
+            .first()
+        )
+        if existing:
+            return True, existing.to_dict()
+
+        booking = db.session.get(Booking, complaint.booking_id) if complaint.booking_id else None
+        booking_cost = 0.0
+        if booking and getattr(booking, 'estimate', None) and getattr(booking.estimate, 'total_amount', None) is not None:
+            booking_cost = float(booking.estimate.total_amount)
+
+        created_ts = complaint.created_at or datetime.datetime.utcnow()
+        sla = cls.calculate_sla_timelines(created_ts, complaint.category, "STANDARD", complaint.description)
+        comp = cls.calculate_customer_compensation(
+            booking_cost=booking_cost,
+            is_breached=sla["is_breached"],
+            severity=sla["severity"],
+            category=complaint.category,
+        )
+        unique_code = f"FIXCMP-{uuid.uuid4().hex[:8].upper()}"
+        voucher = ComplaintCompensationVoucher(
+            voucher_code=unique_code,
+            complaint_id=complaint.id,
+            customer_id=complaint.customer_id,
+            tier=f"{sla['severity']}_{'SLA_BREACH' if sla['is_breached'] else 'GOODWILL'}",
+            voucher_amount=comp["compensation_amount_inr"],
+            refund_percentage=int(comp["refund_percentage"]),
+            fee_waiver=bool(comp["refund_percentage"] >= 100.0),
+            status='ISSUED',
+            issued_by_user_id=cls._resolve_system_actor_id(actor_user_id),
+        )
+        db.session.add(voucher)
+        db.session.commit()
+        return True, voucher.to_dict()
+
+    @classmethod
+    def process_automated_escalation_sweep(cls, actor_user_id: Optional[int] = None) -> Dict[str, Any]:
         """
         Scheduled background task that inspects all open complaints,
         evaluates SLA breaches, and promotes escalation levels automatically.
@@ -265,6 +427,7 @@ class ComplaintSLAEngine:
         promoted_count = 0
         breached_count = 0
         now = datetime.datetime.utcnow()
+        effective_actor_id = cls._resolve_system_actor_id(actor_user_id)
 
         for c in open_complaints:
             created_ts = c.created_at or now
@@ -274,13 +437,24 @@ class ComplaintSLAEngine:
                 breached_count += 1
                 if c.status != 'ESCALATED':
                     c.status = 'ESCALATED'
-                    update = ComplaintUpdate(
+                    log = ComplaintEscalationLog(
                         complaint_id=c.id,
-                        user_id=1, # System automated bot user
-                        message=f"System SLA Breach ({sla['breach_percentage']}% elapsed). Auto-promoted to {sla['current_escalation_level']}.",
-                        status_change='ESCALATED'
+                        from_level=EscalationLevel.LEVEL_0_INTAKE,
+                        to_level=sla["current_escalation_level"],
+                        severity=sla["severity"],
+                        sla_breached=True,
+                        reason=f"System SLA Breach ({sla['breach_percentage']}% elapsed).",
+                        triggered_by_user_id=effective_actor_id,
                     )
-                    db.session.add(update)
+                    db.session.add(log)
+                    if effective_actor_id is not None:
+                        update = ComplaintUpdate(
+                            complaint_id=c.id,
+                            user_id=effective_actor_id,
+                            message=f"System SLA Breach ({sla['breach_percentage']}% elapsed). Auto-promoted to {sla['current_escalation_level']}.",
+                            status_change='ESCALATED'
+                        )
+                        db.session.add(update)
                     promoted_count += 1
 
         if promoted_count > 0:
