@@ -4,7 +4,8 @@ Powers customer dashboard, profile management, bookings ledger, and warranty rec
 """
 
 from flask import Blueprint, request, g
-from backend.models import Customer, Booking, Estimate, Payment, Complaint, RepairRecord
+from backend.models import Customer, Booking, Estimate, Payment, Complaint, RepairRecord, WarrantyCertificate
+from backend.services.warranty_service import WarrantyService
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import customer_required
 
@@ -107,4 +108,11 @@ def get_repair_history():
         return api_error("Customer profile not found", status_code=404)
 
     repairs = RepairRecord.query.filter_by(customer_id=customer.id).order_by(RepairRecord.completed_at.desc()).all()
-    return api_success(data=[r.to_dict() for r in repairs])
+    certs = {c.booking_id: c.to_dict() for c in WarrantyCertificate.query.filter_by(customer_id=customer.id).all()}
+    enriched = []
+    for r in repairs:
+        item = r.to_dict()
+        item['warranty_status'] = WarrantyService.check_warranty_status(r.booking_id)
+        item['certificate'] = certs.get(r.booking_id)
+        enriched.append(item)
+    return api_success(data=enriched)

@@ -6,10 +6,15 @@ Persists warranty claims to SQLAlchemy when inside an app context.
 
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Optional, Tuple, Any
+import hashlib
 import uuid
 from flask import has_app_context
 from backend.extensions import db
-from backend.models.warranty import WarrantyClaim as WarrantyClaimModel
+from backend.models.warranty import (
+    WarrantyClaim as WarrantyClaimModel,
+    WarrantyCertificate,
+    WarrantyClaimEvent,
+)
 from backend.services.audit_service import AuditService, AuditCategory, AuditSeverity
 
 
@@ -218,6 +223,16 @@ class WarrantyService:
                     labor_fee_charged=0.0,
                 )
                 db.session.add(claim_row)
+                db.session.add(WarrantyClaimEvent(
+                    claim_id=claim_id,
+                    event_type='FILED',
+                    notes=f"Repeat problem reported under 30-day warranty: {(description or '').strip()}",
+                    actor_user_id=None,
+                ))
+                cert = WarrantyCertificate.query.filter_by(booking_id=original_booking_id).first()
+                if cert:
+                    cert.claim_count = int(cert.claim_count or 0) + 1
+                    cert.status = 'CLAIMED'
                 db.session.commit()
 
             complaint_id = res['id'] if isinstance(res, dict) and 'id' in res else str(res)
@@ -272,6 +287,16 @@ class WarrantyService:
                 labor_fee_charged=0.0,
             )
             db.session.add(row)
+            db.session.add(WarrantyClaimEvent(
+                claim_id=claim_id,
+                event_type='FILED',
+                notes=f"Zero-fee claim filed for symptom: {symptom}",
+                actor_user_id=None,
+            ))
+            cert = WarrantyCertificate.query.filter_by(booking_id=original_booking_id).first()
+            if cert:
+                cert.claim_count = int(cert.claim_count or 0) + 1
+                cert.status = 'CLAIMED'
             db.session.commit()
             payload = row.to_dict()
         else:
@@ -328,3 +353,224 @@ class WarrantyService:
             rows = WarrantyClaimModel.query.order_by(WarrantyClaimModel.created_at.desc()).all()
             return [r.to_dict() for r in rows]
         return [c.to_dict() for c in cls._claims.values()]
+
+    @classmethod
+    def _build_certificate_hash(cls, cert_id: str, booking_id: str, customer_id: int, expires_at_iso: str) -> str:
+        raw = f"{cert_id}:{booking_id}:{customer_id}:{expires_at_iso}:FIXCONNECT_WARRANTY_V1"
+        return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def issue_repair_certificate(
+        cls,
+        booking_id: str,
+        work_summary: Optional[str] = None,
+        parts_covered: Optional[str] = None,
+        coverage_days: int = 30,
+    ) -> Tuple[bool, Any]:
+        """Creates or fetches a verifiable 30-day warranty certificate for a repair booking."""
+        if not has_app_context():
+            return False, "Application context required"
+
+        from backend.models import Booking, RepairRecord
+        existing = WarrantyCertificate.query.filter_by(booking_id=booking_id).first()
+        if existing:
+            return True, existing.to_dict()
+
+        booking = db.session.get(Booking, booking_id)
+        repair = RepairRecord.query.filter_by(booking_id=booking_id).first()
+        if not booking and not repair:
+            return False, f"Booking '{booking_id}' not found"
+
+        customer_id = repair.customer_id if repair else booking.customer_id
+        technician_id = repair.technician_id if repair else booking.technician_id
+        device_category = (
+            repair.device_category if repair else getattr(booking, 'device_category', 'Appliance')
+        )
+        completed_base = (
+            repair.completed_at if (repair and repair.completed_at)
+            else (getattr(booking, 'updated_at', None) or datetime.now(timezone.utc))
+        )
+        if completed_base.tzinfo is None:
+            completed_base = completed_base.replace(tzinfo=timezone.utc)
+
+        expires_at = completed_base + timedelta(days=int(coverage_days or 30))
+        now = datetime.now(timezone.utc)
+        cert_status = 'ACTIVE' if expires_at >= now else 'EXPIRED'
+        cert_id = f"WARCERT-{now.strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
+        digest = cls._build_certificate_hash(cert_id, booking_id, int(customer_id), expires_at.isoformat())
+
+        cert = WarrantyCertificate(
+            id=cert_id,
+            booking_id=booking_id,
+            repair_record_id=repair.id if repair else None,
+            customer_id=int(customer_id),
+            technician_id=int(technician_id) if technician_id else None,
+            device_category=device_category,
+            work_summary=work_summary or (repair.problem_fixed if repair else getattr(booking, 'problem_description', '')),
+            parts_covered=parts_covered or (repair.parts_replaced if repair and repair.parts_replaced else 'Service workmanship & OEM spare parts'),
+            coverage_days=int(coverage_days or 30),
+            status=cert_status,
+            claim_count=0,
+            certificate_hash=digest,
+            issued_at=completed_base,
+            expires_at=expires_at,
+        )
+        db.session.add(cert)
+        db.session.commit()
+        return True, cert.to_dict()
+
+    @classmethod
+    def verify_certificate(cls, certificate_id: str) -> Tuple[bool, Any]:
+        """Verifies a certificate digest and active 30-day warranty state."""
+        cert = db.session.get(WarrantyCertificate, certificate_id)
+        if not cert:
+            return False, f"Warranty certificate '{certificate_id}' not found"
+
+        exp = cert.expires_at
+        if exp and exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        expected_hash = cls._build_certificate_hash(
+            cert.id, cert.booking_id, int(cert.customer_id), exp.isoformat() if exp else ''
+        )
+        payload = cert.to_dict()
+        payload['hash_verified'] = (expected_hash == cert.certificate_hash)
+        payload['is_warranty_active'] = (payload['status'] in ('ACTIVE', 'CLAIMED') and payload['days_remaining'] > 0)
+        return True, payload
+
+    @classmethod
+    def advance_claim_workflow(
+        cls,
+        claim_id: str,
+        new_status: str,
+        notes: str,
+        actor_user_id: Optional[int] = None,
+    ) -> Tuple[bool, Any]:
+        """Transitions warranty claim lifecycle and records a persistent WarrantyClaimEvent."""
+        claim = db.session.get(WarrantyClaimModel, claim_id)
+        if not claim:
+            return False, f"Warranty claim '{claim_id}' not found"
+
+        normalized = (new_status or '').strip().upper()
+        allowed_statuses = {
+            'APPROVED_ZERO_FEE',
+            'INSPECTOR_ASSIGNED',
+            'REVISIT_SCHEDULED',
+            'RESOLVED_FREE',
+            'REJECTED',
+            'EXPIRED',
+        }
+        if normalized not in allowed_statuses:
+            return False, f"Invalid warranty claim status '{new_status}'"
+
+        claim.status = normalized
+        event = WarrantyClaimEvent(
+            claim_id=claim.id,
+            event_type=normalized,
+            notes=(notes or f"Claim transitioned to {normalized}").strip(),
+            actor_user_id=actor_user_id,
+        )
+        db.session.add(event)
+        db.session.commit()
+
+        events = [
+            ev.to_dict()
+            for ev in WarrantyClaimEvent.query
+            .filter_by(claim_id=claim.id)
+            .order_by(WarrantyClaimEvent.created_at.asc())
+            .all()
+        ]
+        result = claim.to_dict()
+        result['events'] = events
+        return True, result
+
+    @classmethod
+    def get_repair_history_portfolio(cls, customer_id: int, user_id: Optional[int] = None) -> Dict[str, Any]:
+        """Builds unified repair history + active 30-day warranty certificates + claims for customer UI."""
+        from backend.models import Booking, RepairRecord
+
+        repairs = (
+            RepairRecord.query
+            .filter_by(customer_id=customer_id)
+            .order_by(RepairRecord.completed_at.desc())
+            .all()
+        )
+        completed_bookings = (
+            Booking.query
+            .filter_by(customer_id=customer_id, status='COMPLETED')
+            .order_by(Booking.updated_at.desc())
+            .all()
+        )
+
+        certs_by_booking = {
+            c.booking_id: c.to_dict()
+            for c in WarrantyCertificate.query.filter_by(customer_id=customer_id).all()
+        }
+
+        items = []
+        seen_bookings = set()
+        for r in repairs:
+            seen_bookings.add(r.booking_id)
+            w_status = cls.check_warranty_status(r.booking_id)
+            item = r.to_dict()
+            item['warranty_status'] = w_status
+            item['certificate'] = certs_by_booking.get(r.booking_id)
+            items.append(item)
+
+        for b in completed_bookings:
+            if b.id in seen_bookings:
+                continue
+            seen_bookings.add(b.id)
+            w_status = cls.check_warranty_status(b.id)
+            items.append({
+                'id': None,
+                'booking_id': b.id,
+                'customer_id': b.customer_id,
+                'technician_id': b.technician_id,
+                'technician_name': b.technician.name if getattr(b, 'technician', None) else None,
+                'device_category': b.device_category,
+                'device_model': b.device_model,
+                'problem_fixed': b.problem_description,
+                'parts_replaced': 'Standard service consumables',
+                'total_amount': float(b.estimate.total_amount) if getattr(b, 'estimate', None) and b.estimate.total_amount is not None else 0.0,
+                'completed_at': b.updated_at.isoformat() if b.updated_at else None,
+                'warranty_valid_until': (b.updated_at + timedelta(days=30)).date().isoformat() if b.updated_at else None,
+                'is_repeat_reported': False,
+                'warranty_status': w_status,
+                'certificate': certs_by_booking.get(b.id),
+            })
+
+        # Match claims recorded under either Customer.id or User.id for backwards compatibility
+        candidate_ids = {int(customer_id)}
+        if user_id is not None:
+            candidate_ids.add(int(user_id))
+        claim_rows = (
+            WarrantyClaimModel.query
+            .filter(WarrantyClaimModel.customer_id.in_(list(candidate_ids)))
+            .order_by(WarrantyClaimModel.created_at.desc())
+            .all()
+        )
+        claims_out = []
+        for c in claim_rows:
+            d = c.to_dict()
+            d['events'] = [
+                ev.to_dict()
+                for ev in WarrantyClaimEvent.query
+                .filter_by(claim_id=c.id)
+                .order_by(WarrantyClaimEvent.created_at.asc())
+                .all()
+            ]
+            claims_out.append(d)
+
+        active_warranties = sum(
+            1 for it in items if it.get('warranty_status', {}).get('is_warranty_active')
+        )
+        return {
+            'summary': {
+                'total_repairs': len(items),
+                'active_warranties': active_warranties,
+                'total_claims': len(claims_out),
+                'issued_certificates': len(certs_by_booking),
+            },
+            'repairs': items,
+            'claims': claims_out,
+        }
