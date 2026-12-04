@@ -163,6 +163,11 @@ from backend.domains.workflow_rules.models import (
     WorkflowRuleDefinition,
     WorkflowExecutionRun,
 )
+from backend.domains.scheduled_exports.models import (
+    SavedReportFilter,
+    ScheduledBriefingJob,
+    AsyncExportArtifact,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -313,6 +318,9 @@ __all__ = [
     'SlaBreachWaiver',
     'WorkflowRuleDefinition',
     'WorkflowExecutionRun',
+    'SavedReportFilter',
+    'ScheduledBriefingJob',
+    'AsyncExportArtifact',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

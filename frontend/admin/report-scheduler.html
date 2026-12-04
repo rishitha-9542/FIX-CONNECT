@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scheduled Exports &amp; Report Scheduler - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .exp-shell { max-width: 1380px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .exp-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .exp-brand { font-weight: 800; font-size: 1.15rem; color: #0f172a; text-decoration: none; }
+    .exp-nav { display: flex; gap: 1rem; align-items: center; }
+    .exp-nav a { font-size: 0.9rem; font-weight: 600; color: #475569; text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 6px; }
+    .exp-nav a.active, .exp-nav a:hover { background: #eff6ff; color: #2563eb; }
+    .exp-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .exp-kpi { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; }
+    .exp-kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 700; }
+    .exp-kpi-val { font-size: 1.55rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem; }
+    .exp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+    @media (max-width: 980px) { .exp-grid-2 { grid-template-columns: 1fr; } }
+    .exp-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .exp-card h2 { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.9rem; color: #0f172a; }
+    .exp-field { margin-bottom: 0.85rem; }
+    .exp-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
+    .exp-field input, .exp-field select, .exp-field textarea {
+      width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .exp-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .exp-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+    .exp-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .exp-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .exp-btn-success { background: #0d9488; border-color: #0d9488; color: #ffffff; }
+    .exp-btn-warn { background: #f59e0b; border-color: #f59e0b; color: #ffffff; }
+    .exp-btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+    .exp-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600; display: none; }
+    .exp-alert-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .exp-alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .exp-table-wrap { overflow-x: auto; }
+    .exp-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .exp-table th, .exp-table td { text-align: left; padding: 0.6rem 0.65rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .exp-table th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; background: #f8fafc; }
+    .exp-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .exp-badge-ready { background: #d1fae5; color: #065f46; }
+    .exp-badge-queued { background: #fef3c7; color: #92400e; }
+    .exp-badge-expired { background: #fee2e2; color: #991b1b; }
+    .exp-badge-muted { background: #f1f5f9; color: #64748b; }
+    .exp-preview-box { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 0.9rem; margin-top: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; white-space: pre-wrap; max-height: 280px; overflow-y: auto; }
+    .exp-muted { color: #64748b; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header class="exp-topbar">
+    <a class="exp-brand" href="/admin/dashboard.html">FixConnect Admin &middot; Report Scheduler</a>
+    <nav class="exp-nav">
+      <a href="/admin/dashboard.html">Dashboard</a>
+      <a href="/admin/finance-recon.html">Finance Recon</a>
+      <a href="/admin/report-scheduler.html" class="active">Report Scheduler</a>
+    </nav>
+  </header>
+
+  <main class="exp-shell">
+    <div class="fc-page-header" style="margin-bottom: 1.25rem; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+      <div>
+        <h1 class="fc-page-title">Scheduled Exports &amp; Executive Briefing Console</h1>
+        <p class="fc-page-subtitle">Configure saved dataset filters, automate recurring CSV/JSON/Executive briefings, and generate HMAC-signed SHA-256 verified export artifacts.</p>
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <button id="btnRunDueSchedules" type="button" class="exp-btn exp-btn-success">Run Due Briefings</button>
+        <button id="btnRefreshAll" type="button" class="exp-btn">Refresh Console</button>
+      </div>
+    </div>
+
+    <div id="expAlert" class="exp-alert" role="status"></div>
+
+    <section class="exp-kpi-grid" aria-label="Export Telemetry KPIs">
+      <div class="exp-kpi">
+        <div class="exp-kpi-label">Saved Filters</div>
+        <div class="exp-kpi-val" id="kpiTotalFilters">0</div>
+      </div>
+      <div class="exp-kpi">
+        <div class="exp-kpi-label">Active Schedules</div>
+        <div class="exp-kpi-val" id="kpiActiveSchedules">0</div>
+      </div>
+      <div class="exp-kpi">
+        <div class="exp-kpi-label">Total Export Runs</div>
+        <div class="exp-kpi-val" id="kpiTotalJobs">0</div>
+      </div>
+      <div class="exp-kpi">
+        <div class="exp-kpi-label">Ready Artifacts</div>
+        <div class="exp-kpi-val" id="kpiReadyJobs">0</div>
+      </div>
+      <div class="exp-kpi">
+        <div class="exp-kpi-label">Rows Exported</div>
+        <div class="exp-kpi-val" id="kpiRowsExported">0</div>
+      </div>
+    </section>
+
+    <section class="exp-grid-2">
+      <article class="exp-card">
+        <h2>1. Create Saved Report Filter</h2>
+        <form id="createFilterForm">
+          <div class="exp-row-2">
+            <div class="exp-field">
+              <label for="fltCode">Filter Code</label>
+              <input id="fltCode" type="text" placeholder="GST_DAILY_COMPLETED" required />
+            </div>
+            <div class="exp-field">
+              <label for="fltName">Filter Name</label>
+              <input id="fltName" type="text" placeholder="Completed GST Revenue Ledger" required />
+            </div>
+          </div>
+          <div class="exp-row-3">
+            <div class="exp-field">
+              <label for="fltDataset">Dataset Key</label>
+              <select id="fltDataset">
+                <option value="BOOKINGS_LEDGER">BOOKINGS_LEDGER</option>
+                <option value="GST_REVENUE">GST_REVENUE</option>
+                <option value="TECH_PRODUCTIVITY">TECH_PRODUCTIVITY</option>
+                <option value="PARTS_VALUATION">PARTS_VALUATION</option>
+                <option value="WARRANTY_CLAIMS">WARRANTY_CLAIMS</option>
+              </select>
+            </div>
+            <div class="exp-field">
+              <label for="fltStartDate">Start Date (Optional)</label>
+              <input id="fltStartDate" type="date" />
+            </div>
+            <div class="exp-field">
+              <label for="fltEndDate">End Date (Optional)</label>
+              <input id="fltEndDate" type="date" />
+            </div>
+          </div>
+          <div class="exp-field">
+            <label for="fltParamsJson">Additional Filter Params JSON</label>
+            <textarea id="fltParamsJson" rows="2" placeholder='{"status": "COMPLETED", "limit": 250}'>{}</textarea>
+          </div>
+          <button type="submit" class="exp-btn exp-btn-primary">Save Report Filter</button>
+        </form>
+      </article>
+
+      <article class="exp-card">
+        <h2>2. Saved Filters Registry</h2>
+        <div class="exp-table-wrap">
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th>Code &amp; Name</th>
+                <th>Dataset</th>
+                <th>Params</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filtersTableBody">
+              <tr><td colspan="5" class="exp-muted">Loading saved filters...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="exp-grid-2">
+      <article class="exp-card">
+        <h2>3. Schedule Recurring Briefing</h2>
+        <form id="createScheduleForm">
+          <div class="exp-row-2">
+            <div class="exp-field">
+              <label for="schRef">Schedule Ref (Optional)</label>
+              <input id="schRef" type="text" placeholder="EXEC_DAILY_GST" />
+            </div>
+            <div class="exp-field">
+              <label for="schName">Briefing Name</label>
+              <input id="schName" type="text" placeholder="Morning CFO GST Briefing" required />
+            </div>
+          </div>
+          <div class="exp-row-3">
+            <div class="exp-field">
+              <label for="schFilterId">Saved Filter</label>
+              <select id="schFilterId" required>
+                <option value="">-- Select Saved Filter --</option>
+              </select>
+            </div>
+            <div class="exp-field">
+              <label for="schCadence">Cadence</label>
+              <select id="schCadence">
+                <option value="DAILY_0800">DAILY_0800</option>
+                <option value="WEEKLY_MON">WEEKLY_MON</option>
+                <option value="MONTHLY_1ST">MONTHLY_1ST</option>
+              </select>
+            </div>
+            <div class="exp-field">
+              <label for="schFormat">Output Format</label>
+              <select id="schFormat">
+                <option value="CSV">CSV (Formula-Safe)</option>
+                <option value="JSON">JSON</option>
+                <option value="EXECUTIVE_SUMMARY">EXECUTIVE_SUMMARY</option>
+              </select>
+            </div>
+          </div>
+          <div class="exp-field">
+            <label for="schRecipients">Recipient Emails (comma-separated)</label>
+            <input id="schRecipients" type="text" placeholder="finance@fixconnect.in, ops@fixconnect.in" required />
+          </div>
+          <button type="submit" class="exp-btn exp-btn-primary">Create Briefing Schedule</button>
+        </form>
+      </article>
+
+      <article class="exp-card">
+        <h2>4. Scheduled Briefings</h2>
+        <div class="exp-table-wrap">
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th>Schedule</th>
+                <th>Cadence / Format</th>
+                <th>Next Run (UTC)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="schedulesTableBody">
+              <tr><td colspan="5" class="exp-muted">Loading schedules...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="exp-card">
+      <h2>5. Ad-Hoc Export Runner &amp; Artifact Preview</h2>
+      <form id="runAdhocForm">
+        <div class="exp-row-3">
+          <div class="exp-field">
+            <label for="adhocDataset">Dataset Key</label>
+            <select id="adhocDataset">
+              <option value="BOOKINGS_LEDGER">BOOKINGS_LEDGER</option>
+              <option value="GST_REVENUE">GST_REVENUE</option>
+              <option value="TECH_PRODUCTIVITY">TECH_PRODUCTIVITY</option>
+              <option value="PARTS_VALUATION">PARTS_VALUATION</option>
+              <option value="WARRANTY_CLAIMS">WARRANTY_CLAIMS</option>
+            </select>
+          </div>
+          <div class="exp-field">
+            <label for="adhocFormat">Output Format</label>
+            <select id="adhocFormat">
+              <option value="CSV">CSV (Formula-Safe)</option>
+              <option value="JSON">JSON</option>
+              <option value="EXECUTIVE_SUMMARY">EXECUTIVE_SUMMARY</option>
+            </select>
+          </div>
+          <div class="exp-field">
+            <label for="adhocTtl">Signed Token TTL (Minutes)</label>
+            <input id="adhocTtl" type="number" min="1" max="10080" value="60" required />
+          </div>
+        </div>
+        <div class="exp-field">
+          <label for="adhocParamsJson">Filter Params JSON</label>
+          <textarea id="adhocParamsJson" rows="2">{}</textarea>
+        </div>
+        <button type="submit" class="exp-btn exp-btn-success">Generate Signed Export</button>
+      </form>
+      <div id="artifactPreviewBox" class="exp-preview-box" style="display:none;"></div>
+    </section>
+
+    <section class="exp-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <h2 style="margin-bottom:0;">6. Export Run History &amp; Signed Artifacts</h2>
+        <div style="display:flex; gap:0.6rem;">
+          <select id="historyFilterDataset" style="padding:0.4rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem;">
+            <option value="">All Datasets</option>
+            <option value="BOOKINGS_LEDGER">BOOKINGS_LEDGER</option>
+            <option value="GST_REVENUE">GST_REVENUE</option>
+            <option value="TECH_PRODUCTIVITY">TECH_PRODUCTIVITY</option>
+            <option value="PARTS_VALUATION">PARTS_VALUATION</option>
+            <option value="WARRANTY_CLAIMS">WARRANTY_CLAIMS</option>
+          </select>
+          <select id="historyFilterStatus" style="padding:0.4rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem;">
+            <option value="">All Statuses</option>
+            <option value="READY">READY</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+        </div>
+      </div>
+      <div class="exp-table-wrap">
+        <table class="exp-table">
+          <thead>
+            <tr>
+              <th>Job Ref</th>
+              <th>Dataset</th>
+              <th>Format</th>
+              <th>Rows / Size</th>
+              <th>SHA-256</th>
+              <th>Token Expires (UTC)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="8" class="exp-muted">Loading export job history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/scheduled_exports/report-scheduler.js"></script>
+</body>
+</html>
