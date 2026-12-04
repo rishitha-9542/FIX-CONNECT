@@ -6,11 +6,16 @@ ZERO external API dependencies.
 """
 
 import os
+import time
 from flask import Flask, send_from_directory, jsonify
 from backend.config import config_by_name, Config
 from backend.extensions import db, cors
 from backend.routes import register_routes
+from backend.middleware.request_guard import register_request_guard
+from backend.utils.db_indexes import ensure_performance_indexes
 from backend.utils.response import api_error
+
+APP_STARTED_AT = time.monotonic()
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FRONTEND_DIR = os.path.abspath(os.path.join(PROJECT_ROOT, 'frontend'))
@@ -47,12 +52,28 @@ def create_app(config_name=None):
         supports_credentials=True
     )
 
+    # Register request correlation, latency, CSP/cache headers, and rate limits
+    register_request_guard(app)
+
     # Register all modular REST blueprints
     register_routes(app)
 
     @app.route('/api/health', methods=['GET'])
     def health_check():
         return jsonify({'success': True, 'data': {'status': 'ok'}}), 200
+
+    @app.route('/api/health/live', methods=['GET'])
+    def health_liveness():
+        uptime_seconds = round(time.monotonic() - APP_STARTED_AT, 2)
+        return jsonify({'success': True, 'data': {'status': 'alive', 'uptime_seconds': uptime_seconds}}), 200
+
+    @app.route('/api/health/ready', methods=['GET'])
+    def health_readiness():
+        try:
+            db.session.execute(db.text('SELECT 1'))
+            return jsonify({'success': True, 'data': {'status': 'ready', 'database': 'connected'}}), 200
+        except Exception:
+            return jsonify({'success': False, 'data': {'status': 'not_ready', 'database': 'unreachable'}}), 503
 
     # ------------------------------------------------------------------------
     # Static & Frontend Serving (Strictly confined to index.html and frontend/)
@@ -123,6 +144,7 @@ def create_app(config_name=None):
     with app.app_context():
         try:
             db.create_all()
+            ensure_performance_indexes(db.session)
             from backend.models import User
             if config_name != 'production' and not User.query.first():
                 from database.init_db import seed_via_models
