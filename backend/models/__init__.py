@@ -128,6 +128,11 @@ from backend.domains.workforce_rostering.models import (
     LeaveCompOffRequest,
     ShiftSwapRequest,
 )
+from backend.domains.incentives_payroll.models import (
+    IncentiveRuleTier,
+    TechnicianAdjustmentEntry,
+    MonthlyPayoutSlip,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -257,6 +262,9 @@ __all__ = [
     'TechnicianShiftAssignment',
     'LeaveCompOffRequest',
     'ShiftSwapRequest',
+    'IncentiveRuleTier',
+    'TechnicianAdjustmentEntry',
+    'MonthlyPayoutSlip',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Incentives &amp; Payroll Workbench - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-payroll-role="admin">
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/tax-withholding.html">TDS 194C</a>
+        <a href="/admin/payroll-incentives.html" class="active">Incentives &amp; Payroll</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h1>Technician Performance Incentives &amp; Monthly Payroll</h1>
+        <p>Configure SLA bonus tiers, post streak/FTF bonuses &amp; recoveries, compute Section 194C TDS, and settle approved payout slips.</p>
+      </div>
+      <div class="fc-actions">
+        <button type="button" id="btnSyncTiers" class="fc-btn fc-btn-secondary">Sync Canonical Tiers</button>
+        <button type="button" id="btnExportCsv" class="fc-btn fc-btn-primary">Export Slips CSV</button>
+      </div>
+    </div>
+
+    <div id="payrollAlert" class="fc-alert" style="display:none;" role="status"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Active Payout Slips</div>
+          <div class="fc-kpi-value" id="adminKpiSlipCount">0</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Total Gross Payout</div>
+          <div class="fc-kpi-value" id="adminKpiGross">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Total TDS 194C</div>
+          <div class="fc-kpi-value" id="adminKpiTds">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Total Net Payable</div>
+          <div class="fc-kpi-value" id="adminKpiNet">INR 0.00</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Create / Update Incentive Rule Tier</h2>
+        <form id="tierForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="tierCode">Tier Code</label>
+              <input id="tierCode" type="text" placeholder="PLATINUM" required />
+            </div>
+            <div class="fc-field">
+              <label for="tierName">Tier Name</label>
+              <input id="tierName" type="text" placeholder="Platinum SLA Elite" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="tierMinSla">Min SLA %</label>
+              <input id="tierMinSla" type="number" step="0.01" min="0" max="100" value="98.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="tierMinJobs">Min Completed Jobs</label>
+              <input id="tierMinJobs" type="number" min="0" value="20" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="tierBonusPerJob">Bonus / Job (INR)</label>
+              <input id="tierBonusPerJob" type="number" step="0.01" min="0" value="175.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="tierStreakMult">Streak Multiplier %</label>
+              <input id="tierStreakMult" type="number" step="0.01" min="0" max="100" value="25.00" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Save Incentive Tier</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Post Bonus / Deduction Adjustment</h2>
+        <form id="adjustmentForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="adjTechId">Technician User ID</label>
+              <input id="adjTechId" type="number" min="1" placeholder="2" required />
+            </div>
+            <div class="fc-field">
+              <label for="adjPayMonth">Pay Month (YYYY-MM)</label>
+              <input id="adjPayMonth" type="month" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="adjType">Adjustment Type</label>
+              <select id="adjType">
+                <option value="SLA_STREAK_BONUS">SLA_STREAK_BONUS</option>
+                <option value="FTF_QUALITY_BONUS">FTF_QUALITY_BONUS</option>
+                <option value="PENALTY_LATE_SLA">PENALTY_LATE_SLA</option>
+                <option value="TOOL_DAMAGE_RECOVERY">TOOL_DAMAGE_RECOVERY</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="adjAmount">Amount (INR)</label>
+              <input id="adjAmount" type="number" step="0.01" min="1" placeholder="250.00" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="adjDesc">Description</label>
+            <input id="adjDesc" type="text" placeholder="12 consecutive on-time SLA completions" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Record Adjustment Entry</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Generate Monthly Payout Slip (Section 194C)</h2>
+      <form id="slipGenerateForm" class="fc-form">
+        <div class="fc-grid-2">
+          <div class="fc-field">
+            <label for="slipTechId">Technician User ID</label>
+            <input id="slipTechId" type="number" min="1" placeholder="2" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipPayMonth">Pay Month (YYYY-MM)</label>
+            <input id="slipPayMonth" type="month" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipJobs">Completed Jobs</label>
+            <input id="slipJobs" type="number" min="0" value="22" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipSlaPct">SLA Compliance %</label>
+            <input id="slipSlaPct" type="number" step="0.01" min="0" max="100" value="96.50" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipBasePayout">Base Payout (INR)</label>
+            <input id="slipBasePayout" type="number" step="0.01" min="0" value="24000.00" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipStreakPasses">Consecutive SLA Passes</label>
+            <input id="slipStreakPasses" type="number" min="0" value="12" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipFtfCount">First-Time-Fix Count</label>
+            <input id="slipFtfCount" type="number" min="0" value="20" required />
+          </div>
+          <div class="fc-field">
+            <label for="slipEntityType">194C Entity Type</label>
+            <select id="slipEntityType">
+              <option value="INDIVIDUAL">INDIVIDUAL (1% TDS)</option>
+              <option value="HUF">HUF (1% TDS)</option>
+              <option value="FIRM">FIRM (2% TDS)</option>
+              <option value="COMPANY">COMPANY (2% TDS)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fc-actions" style="margin-top:12px;">
+          <button type="button" id="btnPreviewSlip" class="fc-btn fc-btn-secondary">Preview Computation</button>
+          <button type="submit" class="fc-btn fc-btn-primary">Generate DRAFT Payout Slip</button>
+        </div>
+      </form>
+      <div id="slipPreviewBox" style="display:none; margin-top:14px; padding:12px; background:#f8fafc; border-radius:8px;"></div>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Monthly Payout Slips Governance</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Slip No.</th>
+              <th>Tech ID</th>
+              <th>Month</th>
+              <th>Tier</th>
+              <th>Gross</th>
+              <th>Bonuses</th>
+              <th>Deductions</th>
+              <th>TDS 194C</th>
+              <th>Net Payable</th>
+              <th>Status</th>
+              <th>UTR</th>
+              <th>Workflow Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminSlipsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Configured Incentive Tiers</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Min SLA %</th>
+                <th>Min Jobs</th>
+                <th>Bonus / Job</th>
+                <th>Streak %</th>
+                <th>Active</th>
+              </tr>
+            </thead>
+            <tbody id="adminTiersBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Recent Adjustment Entries</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Tech ID</th>
+                <th>Month</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody id="adminAdjustmentsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/incentives_payroll/payroll-incentives.js"></script>
+</body>
+</html>
