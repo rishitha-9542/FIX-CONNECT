@@ -14,6 +14,31 @@ from backend.middleware.auth_middleware import login_required, customer_required
 booking_bp = Blueprint('bookings', __name__, url_prefix='/api/bookings')
 
 
+@booking_bp.route('', methods=['GET'])
+@login_required
+def list_bookings():
+    status_filter = request.args.get('status')
+    role = getattr(g.current_user, 'role', None)
+    query = Booking.query
+
+    if role == 'CUSTOMER':
+        if not g.current_user.customer_profile:
+            return api_error("Customer profile not found", status_code=404)
+        query = query.filter_by(customer_id=g.current_user.customer_profile.id)
+    elif role == 'TECHNICIAN':
+        if not g.current_user.technician_profile:
+            return api_error("Technician profile not found", status_code=404)
+        query = query.filter_by(technician_id=g.current_user.technician_profile.id)
+    elif role != 'ADMIN':
+        return api_error("Access denied", status_code=403)
+
+    if status_filter and status_filter.upper() != 'ALL':
+        query = query.filter_by(status=status_filter.upper())
+
+    bookings = query.order_by(Booking.created_at.desc()).limit(100).all()
+    return api_success(data={'bookings': [b.to_dict() for b in bookings], 'total': len(bookings)})
+
+
 @booking_bp.route('', methods=['POST'])
 @customer_required
 def create_booking():

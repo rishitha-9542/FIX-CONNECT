@@ -13,7 +13,7 @@ class ReviewService:
     @staticmethod
     def submit_review(customer_id: int, booking_id: str, data: dict) -> tuple[bool, dict | str]:
         """Submits customer feedback and updates technician aggregate rating."""
-        booking = Booking.query.get(booking_id)
+        booking = db.session.get(Booking, booking_id)
         if not booking:
             return False, f"Booking '{booking_id}' not found"
 
@@ -53,7 +53,7 @@ class ReviewService:
         db.session.flush()
 
         # Recalculate technician rating average
-        tech = Technician.query.get(booking.technician_id)
+        tech = db.session.get(Technician, booking.technician_id)
         if tech:
             all_reviews = Review.query.filter_by(technician_id=tech.id).all()
             if all_reviews:
@@ -73,3 +73,45 @@ class ReviewService:
         """Returns all reviews for a technician."""
         reviews = Review.query.filter_by(technician_id=technician_id).order_by(Review.created_at.desc()).all()
         return [r.to_dict() for r in reviews]
+
+    @staticmethod
+    def get_customer_review_portfolio(customer_id: int) -> dict:
+        """Returns reviews submitted by customer plus completed bookings still eligible for review."""
+        submitted = (
+            Review.query
+            .filter_by(customer_id=customer_id)
+            .order_by(Review.created_at.desc())
+            .all()
+        )
+        reviewed_booking_ids = {r.booking_id for r in submitted}
+        completed_bookings = (
+            Booking.query
+            .filter_by(customer_id=customer_id, status='COMPLETED')
+            .order_by(Booking.updated_at.desc())
+            .all()
+        )
+        eligible = [
+            {
+                'booking_id': b.id,
+                'technician_id': b.technician_id,
+                'technician_name': b.technician.name if b.technician else 'Assigned Pro',
+                'device_category': b.device_category,
+                'device_brand': b.device_brand,
+                'booking_date': b.booking_date.isoformat() if b.booking_date else None,
+            }
+            for b in completed_bookings
+            if b.id not in reviewed_booking_ids
+        ]
+        reviews_out = []
+        for r in submitted:
+            item = r.to_dict()
+            tech = db.session.get(Technician, r.technician_id) if r.technician_id else None
+            booking = db.session.get(Booking, r.booking_id) if r.booking_id else None
+            item['technician_name'] = tech.name if tech else 'Technician'
+            item['device_category'] = booking.device_category if booking else 'Appliance'
+            reviews_out.append(item)
+
+        return {
+            'reviews': reviews_out,
+            'eligible_bookings': eligible,
+        }
