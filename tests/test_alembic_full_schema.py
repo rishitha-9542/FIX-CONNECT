@@ -1,5 +1,5 @@
 """
-Verifies full Alembic migration chain (20261203_01 -> 20261204_04) upgrade/downgrade
+Verifies full Alembic migration chain (20261203_01 -> 20261204_05) upgrade/downgrade
 roundtrips on SQLite and validates ORM metadata parity across all tables.
 """
 
@@ -21,30 +21,97 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
     alembic_cfg.set_main_option("script_location", os.path.join(repo_root, "migrations"))
     alembic_cfg.set_main_option("sqlalchemy.url", db_url)
 
-    # Upgrade to head on empty DB -> verifies all 4 revisions cleanly apply
+    # Upgrade to head on empty DB -> verifies all 5 revisions cleanly apply
     command.upgrade(alembic_cfg, "head")
     engine = sa.create_engine(db_url)
     tables_after_up = set(sa.inspect(engine).get_table_names())
-    assert "disputes" in tables_after_up
-    assert "complaint_escalation_logs" in tables_after_up
-    assert "complaint_compensation_vouchers" in tables_after_up
-    assert "warranty_certificates" in tables_after_up
-    assert "sla_monitor_incidents" in tables_after_up
-    assert "fraud_watchdog_incidents" in tables_after_up
+    expected_migrated_tables = {
+        "disputes",
+        "complaint_escalation_logs",
+        "complaint_compensation_vouchers",
+        "warranty_certificates",
+        "sla_monitor_incidents",
+        "fraud_watchdog_incidents",
+        "password_reset_tokens",
+        "revoked_tokens",
+        "escrow_vaults",
+        "escrow_ledger_entries",
+        "contractor_tax_profiles",
+        "tds_withholding_entries",
+        "notification_preferences",
+        "communication_dispatch_logs",
+        "purchase_orders",
+        "warehouse_transfer_manifests",
+        "spare_parts",
+        "part_reservations",
+        "inventory_adjustment_logs",
+        "slot_reservations",
+        "technician_shift_logs",
+        "dispatch_assignment_logs",
+    }
+    assert expected_migrated_tables.issubset(tables_after_up)
+
+    # Idempotent re-upgrade on an already migrated DB should be a no-op
+    command.upgrade(alembic_cfg, "head")
 
     # Downgrade cleanly back to base, then re-upgrade to head
     command.downgrade(alembic_cfg, "base")
     tables_after_down = set(sa.inspect(engine).get_table_names())
-    assert "sla_monitor_incidents" not in tables_after_down
-    assert "fraud_watchdog_incidents" not in tables_after_down
+    for table_name in expected_migrated_tables:
+        assert table_name not in tables_after_down
 
     command.upgrade(alembic_cfg, "head")
-    assert sa.inspect(engine).has_table("sla_monitor_incidents")
+    reupgraded_tables = set(sa.inspect(engine).get_table_names())
+    assert expected_migrated_tables.issubset(reupgraded_tables)
     engine.dispose()
 
     # Validate full ORM metadata parity inside Flask app context
     with app.app_context():
+        # Prior tests using the `client` fixture call `db.drop_all()` during teardown
+        db.create_all()
         report = audit_metadata_parity(db)
         assert report["is_consistent"] is True
+        assert report["orm_table_count"] >= 61
         assert report["missing_tables"] == []
         assert report["column_mismatches"] == {}
+
+
+def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_path, app):
+    legacy_db = tmp_path / "existing_fixconnect.db"
+    db_url = f"sqlite:///{legacy_db.as_posix()}"
+    engine = sa.create_engine(db_url)
+
+    # Simulate an existing DB that has core/legacy tables via metadata.create_all
+    # but is missing newer PR #3-#17 migration tables and has no alembic_version.
+    db.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        for drop_tbl in ("escrow_vaults", "spare_parts", "slot_reservations", "technician_shift_logs"):
+            conn.execute(sa.text(f"DROP TABLE IF EXISTS {drop_tbl}"))
+        conn.execute(
+            sa.text(
+                "INSERT INTO users (id, email, password_hash, role, phone, status, created_at, updated_at) "
+                "VALUES (9001, 'legacy@fixconnect.local', 'hash', 'CUSTOMER', '9000009001', 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            )
+        )
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    alembic_cfg = AlembicConfig(os.path.join(repo_root, "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", os.path.join(repo_root, "migrations"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+
+    command.upgrade(alembic_cfg, "head")
+
+    report = audit_metadata_parity(db, engine=engine)
+    assert report["is_consistent"] is True
+    assert report["missing_tables"] == []
+    assert report["column_mismatches"] == {}
+
+    with engine.connect() as conn:
+        preserved_email = conn.execute(
+            sa.text("SELECT email FROM users WHERE id = 9001")
+        ).scalar_one()
+        alembic_rev = conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one()
+    engine.dispose()
+
+    assert preserved_email == "legacy@fixconnect.local"
+    assert alembic_rev == "20261204_05"
