@@ -51,6 +51,13 @@ from backend.domains.amc_contracts.models import (
     AMCVisitSchedule,
     AMCRenewalEvent,
 )
+from backend.domains.b2b_facilities.models import (
+    B2BAccount,
+    FacilitySite,
+    FacilityAsset,
+    CommercialWorkOrder,
+    B2BConsolidatedInvoice,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -129,6 +136,11 @@ __all__ = [
     'AMCSubscription',
     'AMCVisitSchedule',
     'AMCRenewalEvent',
+    'B2BAccount',
+    'FacilitySite',
+    'FacilityAsset',
+    'CommercialWorkOrder',
+    'B2BConsolidatedInvoice',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
