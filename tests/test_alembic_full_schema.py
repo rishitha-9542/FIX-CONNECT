@@ -74,6 +74,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "appliance_service_events",
         "appliance_ownership_transfers",
         "ewaste_trade_in_quotes",
+        "finance_credit_debit_notes",
+        "finance_refund_batches",
+        "finance_chargebacks",
+        "finance_bank_statement_matches",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -140,4 +144,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_06"
+    assert alembic_rev == "20261205_07"
