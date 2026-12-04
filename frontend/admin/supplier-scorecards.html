@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supplier Scorecards, KYC &amp; CAPA Governance - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/rfq-bidding.html">RFQ Bidding</a>
+        <a href="/admin/grn-receiving.html">GRN Receiving</a>
+        <a href="/admin/supplier-scorecards.html" class="active">Supplier Scorecards</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Supplier Scorecards, KYC &amp; CAPA Governance</h1>
+      <p>Track vendor GSTIN/MSME KYC verification, score monthly OTD &amp; Defect PPM performance, enforce auto-probation/blacklisting, and govern CAPA closures.</p>
+    </div>
+
+    <div id="scorecardAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-4" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <small>Total Suppliers</small>
+        <h2 id="kpiTotalSuppliers">0</h2>
+      </article>
+      <article class="fc-card">
+        <small>KYC Verified</small>
+        <h2 id="kpiKycVerified">0</h2>
+      </article>
+      <article class="fc-card">
+        <small>Avg Composite Score</small>
+        <h2 id="kpiAvgScore">0.00</h2>
+      </article>
+      <article class="fc-card">
+        <small>Open CAPAs</small>
+        <h2 id="kpiOpenCapas">0</h2>
+      </article>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Onboard Supplier Profile</h2>
+        <form id="createSupplierForm" class="fc-form">
+          <div class="fc-field">
+            <label for="supLegalName">Legal Entity Name</label>
+            <input id="supLegalName" type="text" placeholder="Sri Sai Precision Spares Pvt Ltd" required />
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="supGstin">15-Char India GSTIN</label>
+              <input id="supGstin" type="text" maxlength="15" placeholder="37AABCU9603R1ZM" required />
+            </div>
+            <div class="fc-field">
+              <label for="supPan">PAN Number (Optional)</label>
+              <input id="supPan" type="text" maxlength="10" placeholder="AABCU9603R" />
+            </div>
+          </div>
+          <div class="fc-grid-3">
+            <div class="fc-field">
+              <label for="supUdyam">MSME Udyam Ref</label>
+              <input id="supUdyam" type="text" placeholder="UDYAM-AP-06-0012345" />
+            </div>
+            <div class="fc-field">
+              <label for="supTier">Initial Tier</label>
+              <select id="supTier">
+                <option value="APPROVED">APPROVED</option>
+                <option value="PREFERRED">PREFERRED</option>
+                <option value="PROBATION">PROBATION</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="supCreditDays">Credit Days</label>
+              <input id="supCreditDays" type="number" min="0" max="180" value="30" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Onboard Supplier</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Record Monthly Delivery Scorecard</h2>
+        <form id="recordMetricForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="metricSupplierId">Supplier</label>
+              <select id="metricSupplierId" required></select>
+            </div>
+            <div class="fc-field">
+              <label for="metricPeriod">Period Month (YYYY-MM)</label>
+              <input id="metricPeriod" type="text" placeholder="2026-11" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="metricTotalOrders">Total Orders</label>
+              <input id="metricTotalOrders" type="number" min="1" value="40" required />
+            </div>
+            <div class="fc-field">
+              <label for="metricOnTimeOrders">On-Time Orders</label>
+              <input id="metricOnTimeOrders" type="number" min="0" value="38" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="metricUnitsSupplied">Units Supplied</label>
+              <input id="metricUnitsSupplied" type="number" min="1" value="1000" required />
+            </div>
+            <div class="fc-field">
+              <label for="metricDefectiveUnits">Defective Units</label>
+              <input id="metricDefectiveUnits" type="number" min="0" value="2" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="metricInvoiceAcc">Invoice Accuracy %</label>
+              <input id="metricInvoiceAcc" type="number" min="0" max="100" step="0.01" value="98.50" required />
+            </div>
+            <div class="fc-field">
+              <label for="metricLeadDays">Avg Lead Time (Days)</label>
+              <input id="metricLeadDays" type="number" min="0" step="0.1" value="3.2" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Compute &amp; Save Scorecard</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <h2 style="margin:0;">Supplier Directory &amp; Tier Status</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="supplierSearchInput" type="text" placeholder="Search name, code, GSTIN..." />
+          <select id="supplierTierFilter">
+            <option value="">All Tiers</option>
+            <option value="PREFERRED">PREFERRED</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="PROBATION">PROBATION</option>
+            <option value="BLACKLISTED">BLACKLISTED</option>
+          </select>
+          <button type="button" id="refreshSuppliersBtn" class="fc-btn fc-btn-sm">Filter</button>
+        </div>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Code &amp; Legal Name</th>
+              <th>GSTIN / MSME</th>
+              <th>KYC</th>
+              <th>Tier</th>
+              <th>Latest Score</th>
+              <th>Open CAPAs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="suppliersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Issue Corrective &amp; Preventive Action (CAPA)</h2>
+        <form id="issueCapaForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="capaSupplierId">Supplier</label>
+              <select id="capaSupplierId" required></select>
+            </div>
+            <div class="fc-field">
+              <label for="capaTargetDate">Target Closure Date</label>
+              <input id="capaTargetDate" type="date" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="capaReason">Trigger Reason</label>
+            <input id="capaReason" type="text" placeholder="Defect PPM exceeded 25,000 threshold on PCB batch" required />
+          </div>
+          <div class="fc-field">
+            <label for="capaPlan">Initial Corrective Plan (Optional)</label>
+            <input id="capaPlan" type="text" placeholder="100% incoming AOI screening & lot segregation" />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Issue CAPA</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Selected Supplier Period History</h2>
+        <div id="selectedSupplierHeader" style="margin-bottom:8px;font-size:0.9rem;color:#475569;">
+          Select a supplier from the directory to view monthly OTD, Defect PPM &amp; composite score trends.
+        </div>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>OTD %</th>
+                <th>Defect PPM</th>
+                <th>Score</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody id="supplierMetricsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>CAPA Governance Queue</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>CAPA #</th>
+              <th>Supplier</th>
+              <th>Trigger Reason</th>
+              <th>Target Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="capaBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/supplier_scorecards/scorecards.js"></script>
+</body>
+</html>

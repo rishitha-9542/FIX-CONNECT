@@ -41,6 +41,7 @@ from backend.domains.integrations_hub.routes import integrations_hub_bp
 from backend.domains.parts_serialization.routes import parts_serial_bp
 from backend.domains.procurement_rfq.routes import procurement_rfq_bp
 from backend.domains.grn_warehouse.routes import grn_warehouse_bp
+from backend.domains.supplier_scorecards.routes import supplier_scorecards_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -80,7 +81,8 @@ ALL_BLUEPRINTS = [
     integrations_hub_bp,
     parts_serial_bp,
     procurement_rfq_bp,
-    grn_warehouse_bp
+    grn_warehouse_bp,
+    supplier_scorecards_bp
 ]
 
 
