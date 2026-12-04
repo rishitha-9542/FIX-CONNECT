@@ -113,6 +113,11 @@ from backend.domains.grn_warehouse.models import (
     DockQCInspection,
     ReceiptVarianceClaim,
 )
+from backend.domains.supplier_scorecards.models import (
+    SupplierProfile,
+    SupplierDeliveryMetric,
+    SupplierCAPAAction,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -233,6 +238,9 @@ __all__ = [
     'GoodsReceiptNote',
     'DockQCInspection',
     'ReceiptVarianceClaim',
+    'SupplierProfile',
+    'SupplierDeliveryMetric',
+    'SupplierCAPAAction',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
