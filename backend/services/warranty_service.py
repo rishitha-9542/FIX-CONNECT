@@ -1,16 +1,21 @@
 """
 FIXCONNECT - 30-Day Post-Service Warranty Governance Service (backend/services/warranty_service.py)
 Enforces FixConnect 30-day warranty guarantee for all completed repairs.
-Zero-fee revisit authorization, repeat failure verification, and technician re-work allocation.
-STRICT ZERO EXTERNAL API DEPENDENCY.
+Persists warranty claims to SQLAlchemy when inside an app context.
 """
 
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Optional, Tuple, Any
+import uuid
+from flask import has_app_context
+from backend.extensions import db
+from backend.models.warranty import WarrantyClaim as WarrantyClaimModel
 from backend.services.audit_service import AuditService, AuditCategory, AuditSeverity
 
 
 class WarrantyClaim:
+    """In-memory data carrier for standalone invocations outside Flask app context."""
+
     def __init__(
         self,
         claim_id: str,
@@ -56,11 +61,25 @@ class WarrantyClaim:
 
 
 class WarrantyService:
-    """
-    Core Service for 30-Day Repair Guarantee & Warranty Re-servicing.
-    """
+    """Core Service for 30-Day Repair Guarantee & Warranty Re-servicing."""
 
     _claims: Dict[str, WarrantyClaim] = {}
+
+    @classmethod
+    def _next_claim_ids(cls, in_db: bool) -> Tuple[str, str]:
+        prefix = f"WAR-{datetime.now(timezone.utc).strftime('%Y%m')}"
+        if in_db:
+            seq = db.session.query(WarrantyClaimModel).count() + 1
+            claim_id = f"{prefix}-{seq:04d}"
+            while db.session.get(WarrantyClaimModel, claim_id) is not None:
+                claim_id = f"{prefix}-{uuid.uuid4().hex[:6].upper()}"
+            return claim_id, f"BK-REV-{seq:04d}"
+        seq = len(cls._claims) + 1
+        claim_id = f"{prefix}-{seq:04d}"
+        while claim_id in cls._claims:
+            seq += 1
+            claim_id = f"{prefix}-{seq:04d}"
+        return claim_id, f"BK-REV-{seq:04d}"
 
     @classmethod
     def check_warranty_status(
@@ -69,26 +88,61 @@ class WarrantyService:
     ) -> Dict[str, Any]:
         """
         Determines if a completed repair falls within the 30-day coverage window.
-        Accepts ISO timestamp string or booking ID.
+        Accepts an ISO timestamp string or a booking ID.
         """
         completed_dt = None
+        booking_id_queried = None
+        found_booking = None
+
         if isinstance(completed_at_or_booking_id, str):
-            if completed_at_or_booking_id.startswith("BK-") or len(completed_at_or_booking_id) <= 12:
-                try:
-                    from backend.models import Booking
-                    booking = Booking.query.get(completed_at_or_booking_id)
-                    if booking and booking.updated_at:
-                        completed_dt = booking.updated_at.replace(tzinfo=timezone.utc) if booking.updated_at.tzinfo is None else booking.updated_at
-                except Exception:
-                    pass
+            raw = completed_at_or_booking_id.strip()
+            is_booking_lookup = raw.startswith("BK-") or (len(raw) <= 12 and "T" not in raw and "-" not in raw)
+            if is_booking_lookup:
+                booking_id_queried = raw
+                if has_app_context():
+                    from backend.models import Booking, RepairRecord
+                    repair = RepairRecord.query.filter_by(booking_id=raw).first()
+                    if repair and repair.completed_at:
+                        completed_dt = (
+                            repair.completed_at.replace(tzinfo=timezone.utc)
+                            if repair.completed_at.tzinfo is None
+                            else repair.completed_at
+                        )
+                        found_booking = True
+                    else:
+                        booking = db.session.get(Booking, raw)
+                        if booking:
+                            found_booking = True
+                            ref_dt = booking.updated_at or booking.created_at
+                            if ref_dt:
+                                completed_dt = (
+                                    ref_dt.replace(tzinfo=timezone.utc)
+                                    if ref_dt.tzinfo is None
+                                    else ref_dt
+                                )
+                        else:
+                            found_booking = False
             else:
                 try:
-                    clean_str = completed_at_or_booking_id.replace('Z', '+00:00')
+                    clean_str = raw.replace('Z', '+00:00')
                     completed_dt = datetime.fromisoformat(clean_str)
                     if completed_dt.tzinfo is None:
                         completed_dt = completed_dt.replace(tzinfo=timezone.utc)
-                except Exception:
+                except ValueError:
                     pass
+
+        if booking_id_queried and found_booking is False:
+            return {
+                "booking_id": booking_id_queried,
+                "found": False,
+                "is_warranty_active": False,
+                "is_under_warranty": False,
+                "warranty_period_days": 30,
+                "days_elapsed": 0,
+                "days_remaining": 0,
+                "guarantee_terms": "100% Free Doorstep Re-Inspection and Labor for Repeat Appliance Defects",
+                "inspection_fee_rule": "₹0 Doorstep Re-Visit Guarantee"
+            }
 
         if not completed_dt:
             completed_dt = datetime.now(timezone.utc) - timedelta(days=10)
@@ -99,7 +153,7 @@ class WarrantyService:
         is_active = days_elapsed <= 30
         days_remaining = max(0, 30 - days_elapsed)
 
-        return {
+        result = {
             "is_warranty_active": is_active,
             "is_under_warranty": is_active,
             "warranty_period_days": 30,
@@ -108,6 +162,10 @@ class WarrantyService:
             "guarantee_terms": "100% Free Doorstep Re-Inspection and Labor for Repeat Appliance Defects",
             "inspection_fee_rule": "₹0 Doorstep Re-Visit Guarantee"
         }
+        if booking_id_queried:
+            result["booking_id"] = booking_id_queried
+            result["found"] = True
+        return result
 
     @classmethod
     def report_repeat_problem(
@@ -124,7 +182,7 @@ class WarrantyService:
             from backend.models import Booking
             from backend.services.complaint_service import ComplaintService
 
-            booking = Booking.query.get(original_booking_id)
+            booking = db.session.get(Booking, original_booking_id)
             if not booking:
                 return False, f"Booking '{original_booking_id}' not found"
 
@@ -141,8 +199,26 @@ class WarrantyService:
             if not ok:
                 return False, res
 
-            claim_id = f"WAR-{datetime.now(timezone.utc).strftime('%Y%m')}-{len(cls._claims) + 1:04d}"
-            revisit_id = f"BK-REV-{len(cls._claims) + 1:04d}"
+            in_db = has_app_context()
+            claim_id, revisit_id = cls._next_claim_ids(in_db=in_db)
+            if in_db:
+                claim_row = WarrantyClaimModel(
+                    id=claim_id,
+                    original_booking_id=original_booking_id,
+                    customer_id=int(customer_id),
+                    technician_id=int(booking.technician_id or 1),
+                    symptom="Repeat problem reported",
+                    description=(description or "").strip(),
+                    claim_date=datetime.now(timezone.utc).isoformat(),
+                    days_since_repair=warranty_info["days_elapsed"],
+                    is_covered=warranty_info["is_warranty_active"],
+                    status="APPROVED_ZERO_FEE" if warranty_info["is_warranty_active"] else "EXPIRED",
+                    revisit_booking_id=revisit_id,
+                    inspection_fee_charged=0.0,
+                    labor_fee_charged=0.0,
+                )
+                db.session.add(claim_row)
+                db.session.commit()
 
             complaint_id = res['id'] if isinstance(res, dict) and 'id' in res else str(res)
 
@@ -169,32 +245,51 @@ class WarrantyService:
         description: str,
         completed_at_iso: str
     ) -> Tuple[bool, Any]:
-        """
-        Validates 30-day window and files a ₹0 warranty re-work claim.
-        """
-        status_info = cls.check_warranty_status(completed_at_iso)
+        """Validates 30-day window and files a ₹0 warranty re-work claim."""
+        status_info = cls.check_warranty_status(completed_at_iso or original_booking_id)
 
         if not status_info["is_warranty_active"]:
             return False, f"Warranty expired. Service was completed {status_info['days_elapsed']} days ago (30-day limit exceeded)."
 
-        claim_seq = len(cls._claims) + 1
-        claim_id = f"WAR-{datetime.now(timezone.utc).strftime('%Y%m')}-{claim_seq:04d}"
-        revisit_id = f"BK-REV-{claim_seq:04d}"
+        in_db = has_app_context()
+        claim_id, revisit_id = cls._next_claim_ids(in_db=in_db)
+        claim_date = datetime.now(timezone.utc).isoformat()
 
-        claim = WarrantyClaim(
-            claim_id=claim_id,
-            original_booking_id=original_booking_id,
-            customer_id=customer_id,
-            technician_id=technician_id,
-            symptom=symptom,
-            description=description,
-            days_since_repair=status_info["days_elapsed"],
-            is_covered=True,
-            status="APPROVED_ZERO_FEE",
-            revisit_booking_id=revisit_id
-        )
-
-        cls._claims[claim_id] = claim
+        if in_db:
+            row = WarrantyClaimModel(
+                id=claim_id,
+                original_booking_id=original_booking_id,
+                customer_id=int(customer_id),
+                technician_id=int(technician_id),
+                symptom=symptom,
+                description=description or "",
+                claim_date=claim_date,
+                days_since_repair=status_info["days_elapsed"],
+                is_covered=True,
+                status="APPROVED_ZERO_FEE",
+                revisit_booking_id=revisit_id,
+                inspection_fee_charged=0.0,
+                labor_fee_charged=0.0,
+            )
+            db.session.add(row)
+            db.session.commit()
+            payload = row.to_dict()
+        else:
+            claim = WarrantyClaim(
+                claim_id=claim_id,
+                original_booking_id=original_booking_id,
+                customer_id=customer_id,
+                technician_id=technician_id,
+                symptom=symptom,
+                description=description,
+                claim_date=claim_date,
+                days_since_repair=status_info["days_elapsed"],
+                is_covered=True,
+                status="APPROVED_ZERO_FEE",
+                revisit_booking_id=revisit_id
+            )
+            cls._claims[claim_id] = claim
+            payload = claim.to_dict()
 
         AuditService.log_event(
             action="WARRANTY_CLAIM_APPROVED",
@@ -213,12 +308,23 @@ class WarrantyService:
             severity=AuditSeverity.NOTICE
         )
 
-        return True, claim.to_dict()
+        return True, payload
 
     @classmethod
     def list_claims_for_customer(cls, customer_id: int) -> List[Dict[str, Any]]:
+        if has_app_context():
+            rows = (
+                WarrantyClaimModel.query
+                .filter_by(customer_id=customer_id)
+                .order_by(WarrantyClaimModel.created_at.desc())
+                .all()
+            )
+            return [r.to_dict() for r in rows]
         return [c.to_dict() for c in cls._claims.values() if c.customer_id == customer_id]
 
     @classmethod
     def list_all_claims(cls) -> List[Dict[str, Any]]:
+        if has_app_context():
+            rows = WarrantyClaimModel.query.order_by(WarrantyClaimModel.created_at.desc()).all()
+            return [r.to_dict() for r in rows]
         return [c.to_dict() for c in cls._claims.values()]

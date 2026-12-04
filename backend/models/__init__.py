@@ -15,6 +15,8 @@ from backend.models.review import Review
 from backend.models.complaint import Complaint, ComplaintUpdate
 from backend.models.notification import Notification
 from backend.models.reliability import Reliability, RepairRecord
+from backend.models.dispute import Dispute, DisputeEvidence, DisputeMessage
+from backend.models.warranty import WarrantyClaim
 from backend.models.activity_log import ActivityLog
 from backend.models.ai import (
     SupportedLanguage,
@@ -56,6 +58,10 @@ __all__ = [
     'Notification',
     'Reliability',
     'RepairRecord',
+    'Dispute',
+    'DisputeEvidence',
+    'DisputeMessage',
+    'WarrantyClaim',
     'ActivityLog',
     'SupportedLanguage',
     'UserLanguagePreference',
