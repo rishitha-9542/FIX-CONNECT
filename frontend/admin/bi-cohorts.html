@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BI Cohort Retention, Margin Waterfalls &amp; Unit Economics - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/reports.html">Reports</a>
+        <a href="/admin/finance-reconciliation.html">Finance Recon</a>
+        <a href="/admin/payroll-incentives.html">Payroll &amp; Incentives</a>
+        <a href="/admin/bi-cohorts.html" class="active">BI Cohorts &amp; Margin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>BI Cohort Retention, Margin Waterfalls &amp; Unit Economics</h1>
+        <p>Track multi-month customer retention curves, LTV/CAC grading (SCALE_READY &ge; 3.0x), appliance category contribution waterfalls, and technician CAC payback.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="globalMonthFilter" type="month" aria-label="Filter Period Month" />
+        <button id="refreshAllBtn" type="button" class="fc-btn fc-btn-secondary">Refresh BI</button>
+        <button id="exportCohortsBtn" type="button" class="fc-btn fc-btn-primary">Export Cohorts CSV</button>
+        <button id="exportWaterfallsBtn" type="button" class="fc-btn fc-btn-secondary">Export Waterfalls CSV</button>
+      </div>
+    </div>
+
+    <div id="biAlert" class="fc-alert" style="display:none;" role="status"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Avg Cohort LTV / CAC</div>
+          <div class="fc-kpi-value" id="kpiAvgLtvCac">0.00x</div>
+          <div class="fc-kpi-sub" id="kpiCohortGrade">SUBOPTIMAL</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Scale-Ready / Healthy</div>
+          <div class="fc-kpi-value" id="kpiScaleHealthy">0 / 0</div>
+          <div class="fc-kpi-sub" id="kpiTotalSnapshots">0 snapshots</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Portfolio Contribution Margin</div>
+          <div class="fc-kpi-value" id="kpiPortfolioMarginPct">0.00%</div>
+          <div class="fc-kpi-sub" id="kpiPortfolioMarginInr">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Avg Tech Payback Period</div>
+          <div class="fc-kpi-value" id="kpiAvgPayback">0.00 mo</div>
+          <div class="fc-kpi-sub" id="kpiAvgMarginJob">Avg INR 0.00 / job</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Record Customer Cohort Snapshot</h2>
+        <form id="cohortForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="cohortMonth">Cohort Month (YYYY-MM)</label>
+              <input id="cohortMonth" type="month" required />
+            </div>
+            <div class="fc-field">
+              <label for="cohortChannel">Acquisition Channel</label>
+              <select id="cohortChannel">
+                <option value="ORGANIC_SEARCH">ORGANIC_SEARCH</option>
+                <option value="REFERRAL">REFERRAL</option>
+                <option value="B2B_PARTNER">B2B_PARTNER</option>
+                <option value="PAID_ADS">PAID_ADS</option>
+                <option value="WALKIN">WALKIN</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="initialCustomers">Initial Customers</label>
+              <input id="initialCustomers" type="number" min="1" value="120" required />
+            </div>
+            <div class="fc-field">
+              <label for="monthOffset">Month Offset (0..24)</label>
+              <input id="monthOffset" type="number" min="0" max="24" value="3" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="retainedCustomers">Retained Customers</label>
+              <input id="retainedCustomers" type="number" min="0" value="78" required />
+            </div>
+            <div class="fc-field">
+              <label for="cumulativeRevenue">Cumulative Revenue (INR)</label>
+              <input id="cumulativeRevenue" type="number" min="0" step="0.01" value="288000.00" required />
+            </div>
+          </div>
+          <div class="fc-grid-2" style="align-items:end;">
+            <div class="fc-field">
+              <label for="acquisitionSpend">Acquisition Spend (INR)</label>
+              <input id="acquisitionSpend" type="number" min="0" step="0.01" value="72000.00" required />
+            </div>
+            <div class="fc-field">
+              <label style="display:flex;align-items:center;gap:6px;">
+                <input id="cohortUpsert" type="checkbox" checked /> Upsert if period/channel/offset exists
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Compute LTV/CAC &amp; Save Snapshot</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <h2 style="margin:0;">Channel LTV / CAC Health Leaderboard</h2>
+        </div>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Cohort Size</th>
+                <th>Retention</th>
+                <th>Blended LTV</th>
+                <th>Blended CAC</th>
+                <th>LTV/CAC</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody id="channelLeaderboardBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">Retention Curve (M0 - M24)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="curveMonthInput" type="month" aria-label="Curve Cohort Month" />
+            <select id="curveChannelSelect">
+              <option value="">All Channels</option>
+              <option value="ORGANIC_SEARCH">ORGANIC_SEARCH</option>
+              <option value="REFERRAL">REFERRAL</option>
+              <option value="B2B_PARTNER">B2B_PARTNER</option>
+              <option value="PAID_ADS">PAID_ADS</option>
+              <option value="WALKIN">WALKIN</option>
+            </select>
+            <button id="loadCurveBtn" type="button" class="fc-btn fc-btn-secondary">Plot Curve</button>
+          </div>
+        </div>
+        <div id="curveSummaryBanner" style="margin-bottom:10px;font-size:0.9rem;color:#475569;"></div>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Offset</th>
+                <th>Retained</th>
+                <th>Retention %</th>
+                <th>LTV (INR)</th>
+                <th>LTV/CAC</th>
+                <th>Payback</th>
+              </tr>
+            </thead>
+            <tbody id="retentionCurveBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Cohort Snapshots Ledger</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Month / Channel</th>
+                <th>Offset</th>
+                <th>Retention</th>
+                <th>LTV / CAC</th>
+                <th>Grade</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="snapshotsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Category Contribution Margin Waterfall</h2>
+        <form id="waterfallForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="wfMonth">Period Month (YYYY-MM)</label>
+              <input id="wfMonth" type="month" required />
+            </div>
+            <div class="fc-field">
+              <label for="wfCategory">Appliance Category</label>
+              <select id="wfCategory">
+                <option value="AC">AC</option>
+                <option value="REFRIGERATOR">REFRIGERATOR</option>
+                <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                <option value="TV">TV</option>
+                <option value="RO_PURIFIER">RO_PURIFIER</option>
+                <option value="MICROWAVE">MICROWAVE</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="wfGross">Gross Billed (INR)</label>
+              <input id="wfGross" type="number" min="1" step="0.01" value="500000.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="wfDiscounts">Discounts &amp; Refunds (INR)</label>
+              <input id="wfDiscounts" type="number" min="0" step="0.01" value="25000.00" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="wfCogs">Parts COGS (INR)</label>
+              <input id="wfCogs" type="number" min="0" step="0.01" value="135000.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="wfTechPayout">Tech Payout (INR)</label>
+              <input id="wfTechPayout" type="number" min="0" step="0.01" value="160000.00" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="wfWarranty">Warranty Reserve (INR)</label>
+              <input id="wfWarranty" type="number" min="0" step="0.01" value="19000.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="wfGateway">Gateway Fees (INR)</label>
+              <input id="wfGateway" type="number" min="0" step="0.01" value="9500.00" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label style="display:flex;align-items:center;gap:6px;">
+              <input id="wfUpsert" type="checkbox" checked /> Upsert if period/category exists
+            </label>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Compute Margin Waterfall</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2 id="waterfallStepsTitle">Portfolio Margin Waterfall Breakdown</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Waterfall Step</th>
+                <th>Delta (INR)</th>
+                <th>Running Balance</th>
+                <th>% of Net</th>
+              </tr>
+            </thead>
+            <tbody id="waterfallStepsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Category Margin Waterfalls</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Month / Category</th>
+              <th>Gross Billed</th>
+              <th>Net Revenue</th>
+              <th>COGS</th>
+              <th>Tech Payout</th>
+              <th>Warranty + PG</th>
+              <th>Contribution Margin</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="waterfallsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Technician Unit Economics &amp; Payback</h2>
+        <form id="techEconForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="techId">Technician User ID</label>
+              <input id="techId" type="number" min="1" placeholder="2" required />
+            </div>
+            <div class="fc-field">
+              <label for="techMonth">Period Month (YYYY-MM)</label>
+              <input id="techMonth" type="month" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="techJobs">Jobs Completed</label>
+              <input id="techJobs" type="number" min="1" value="40" required />
+            </div>
+            <div class="fc-field">
+              <label for="techGrossRev">Gross Revenue (INR)</label>
+              <input id="techGrossRev" type="number" min="0" step="0.01" value="80000.00" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="techIncentive">Incentive Payout (INR)</label>
+              <input id="techIncentive" type="number" min="0" step="0.01" value="32000.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="techRework">Rework Cost (INR)</label>
+              <input id="techRework" type="number" min="0" step="0.01" value="2000.00" required />
+            </div>
+          </div>
+          <div class="fc-grid-2" style="align-items:end;">
+            <div class="fc-field">
+              <label for="techOnboardCac">Onboarding CAC (INR)</label>
+              <input id="techOnboardCac" type="number" min="0" step="0.01" value="18000.00" required />
+            </div>
+            <div class="fc-field">
+              <label style="display:flex;align-items:center;gap:6px;">
+                <input id="techUpsert" type="checkbox" checked /> Upsert if technician/month exists
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Compute Tech Payback</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Technician Payback &amp; Margin Ledger</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref / Tech</th>
+                <th>Month</th>
+                <th>Jobs</th>
+                <th>Gross / Payout / Rework</th>
+                <th>Net Margin / Job</th>
+                <th>Onboarding CAC</th>
+                <th>Payback</th>
+              </tr>
+            </thead>
+            <tbody id="techEconBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/bi_cohorts/bi-cohorts.js"></script>
+</body>
+</html>
