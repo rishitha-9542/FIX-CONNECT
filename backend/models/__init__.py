@@ -107,6 +107,12 @@ from backend.domains.procurement_rfq.models import (
     ProcurementBidAward,
     SupplierRateContract,
 )
+from backend.domains.grn_warehouse.models import (
+    WarehouseBinSlot,
+    GoodsReceiptNote,
+    DockQCInspection,
+    ReceiptVarianceClaim,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -223,6 +229,10 @@ __all__ = [
     'VendorRFQBid',
     'ProcurementBidAward',
     'SupplierRateContract',
+    'WarehouseBinSlot',
+    'GoodsReceiptNote',
+    'DockQCInspection',
+    'ReceiptVarianceClaim',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
