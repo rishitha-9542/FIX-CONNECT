@@ -48,6 +48,7 @@ from backend.domains.incentives_payroll.routes import incentives_payroll_bp
 from backend.domains.customer_loyalty.routes import customer_loyalty_bp
 from backend.domains.referral_campaigns.routes import referral_campaigns_bp
 from backend.domains.customer_prefs.routes import customer_prefs_bp
+from backend.domains.comms_templates.routes import comms_templates_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -94,7 +95,8 @@ ALL_BLUEPRINTS = [
     incentives_payroll_bp,
     customer_loyalty_bp,
     referral_campaigns_bp,
-    customer_prefs_bp
+    customer_prefs_bp,
+    comms_templates_bp
 ]
 
 
