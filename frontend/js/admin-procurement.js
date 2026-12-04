@@ -68,6 +68,7 @@
             await Promise.all([
                 this.loadSummary(),
                 this.loadOrders(),
+                this.loadCatalogStock(),
                 this.recalculateEOQ()
             ]);
         }
@@ -92,6 +93,8 @@
                     el.addEventListener('input', () => this.recalculateEOQ());
                 }
             });
+
+            document.getElementById('btnReorderLowStockAll')?.addEventListener('click', () => this.reorderLowStock());
         }
 
         showAlert(message, type = 'success') {
@@ -260,6 +263,70 @@
                 const eoq = Math.max(1, Math.round(Math.sqrt((2 * demand * orderCost) / holding)));
                 if (elRes) elRes.textContent = `${eoq} Units`;
                 if (elOrders) elOrders.textContent = `~${(demand / eoq).toFixed(1)} orders / year`;
+            }
+        }
+
+        async loadCatalogStock() {
+            const tbody = document.getElementById('catalogStockTableBody');
+            if (!tbody) return;
+            try {
+                const resp = await fetch(`${this.apiBase}/inventory/parts`, {
+                    headers: authHeaders(),
+                    credentials: 'include'
+                });
+                const payload = await resp.json();
+                if (!resp.ok || !Array.isArray(payload.data)) throw new Error(payload.message || `HTTP ${resp.status}`);
+
+                tbody.innerHTML = '';
+                payload.data.forEach(part => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="font-monospace small"><strong>${escapeHtml(part.part_id)}</strong><br>${escapeHtml(part.sku)}</td>
+                        <td>${escapeHtml(part.name)}</td>
+                        <td class="fw-bold ${part.low_stock ? 'text-danger' : 'text-success'}">${Number(part.stock_quantity || 0)}</td>
+                        <td>${Number(part.reorder_threshold || 10)}</td>
+                        <td>₹${Number(part.base_price || 0).toFixed(2)}</td>
+                        <td><button class="btn btn-sm btn-outline-primary" data-restock="${escapeHtml(part.part_id)}">+10 Restock</button></td>
+                    `;
+                    tr.querySelector('button').addEventListener('click', () => this.adjustStock(part.part_id, 10));
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Error loading spare parts: ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        async adjustStock(partId, deltaQty) {
+            try {
+                const resp = await fetch(`${this.apiBase}/inventory/parts/${encodeURIComponent(partId)}/adjust`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    credentials: 'include',
+                    body: JSON.stringify({ delta_quantity: deltaQty, reason: 'Admin quick restock' })
+                });
+                const payload = await resp.json();
+                if (!resp.ok) throw new Error(payload.message || `HTTP ${resp.status}`);
+                this.showAlert(`Adjusted ${partId} stock by +${deltaQty}.`, 'success');
+                await Promise.all([this.loadCatalogStock(), this.loadSummary()]);
+            } catch (err) {
+                this.showAlert(`Stock adjustment failed: ${err.message}`, 'danger');
+            }
+        }
+
+        async reorderLowStock() {
+            try {
+                const resp = await fetch(`${this.apiBase}/inventory/procurement/reorder-po`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    credentials: 'include',
+                    body: JSON.stringify({ distributor_id: 'DIST_VJA_01', reorder_quantity: 25 })
+                });
+                const payload = await resp.json();
+                if (!resp.ok) throw new Error(payload.message || `HTTP ${resp.status}`);
+                this.showAlert(`Issued automated reorder PO ${payload.data.po_number}.`, 'success');
+                await Promise.all([this.loadOrders(), this.loadSummary()]);
+            } catch (err) {
+                this.showAlert(`Auto-reorder skipped: ${err.message}`, 'warning');
             }
         }
     }
