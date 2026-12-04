@@ -154,6 +154,11 @@ from backend.domains.comms_templates.models import (
     CommsTemplateVariant,
     CommsRenderAuditLog,
 )
+from backend.domains.sla_automation.models import (
+    SlaPolicyRule,
+    SlaEscalationEvent,
+    SlaBreachWaiver,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -299,6 +304,9 @@ __all__ = [
     'CommsTemplate',
     'CommsTemplateVariant',
     'CommsRenderAuditLog',
+    'SlaPolicyRule',
+    'SlaEscalationEvent',
+    'SlaBreachWaiver',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
