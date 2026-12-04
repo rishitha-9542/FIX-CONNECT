@@ -32,6 +32,12 @@ from backend.models.inventory_operations import (
 from backend.models.scheduling import SlotReservation
 from backend.models.tax_withholding import ContractorTaxProfileRecord, TDSWithholdingRecord
 from backend.models.technician_dispatch import TechnicianShiftLog, DispatchAssignmentLog
+from backend.domains.support_desk.models import (
+    SupportTicket,
+    SupportTicketComment,
+    SupportCannedResponse,
+    SupportTicketAuditEvent,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -97,6 +103,10 @@ __all__ = [
     'TDSWithholdingRecord',
     'TechnicianShiftLog',
     'DispatchAssignmentLog',
+    'SupportTicket',
+    'SupportTicketComment',
+    'SupportCannedResponse',
+    'SupportTicketAuditEvent',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
