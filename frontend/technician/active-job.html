@@ -53,37 +53,37 @@
             <h1 class="fc-page-title">Doorstep Visit & Inspection Controller</h1>
             <p class="fc-page-subtitle">Advance visit status in real-time, record diagnostic findings, and transmit itemized estimates.</p>
           </div>
-          <span class="badge bg-primary text-white p-2 px-3 fw-bold fs-7">
-            Job Reference: BK-8021
+          <span class="badge bg-primary text-white p-2 px-3 fw-bold fs-7" id="activeJobRefBadge">
+            Loading Job...
           </span>
         </div>
 
-        <!-- Visit Flow Step Controller (Requirement 13) -->
+        <!-- Visit Flow Step Controller -->
         <div class="fc-card p-4 p-md-5 mb-4 shadow-sm">
           <h5 class="fw-bold mb-3"><i class="bi bi-signpost-2-fill text-primary me-2"></i>Visit Milestones Control</h5>
           <div class="d-flex flex-wrap gap-2 mb-4" id="techVisitButtons">
-            <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" onclick="setVisitStep('ontheway', 'Technician On The Way')">
+            <button type="button" class="fc-btn fc-btn-primary fc-btn-sm" data-milestone="ON_THE_WAY" data-label="Technician On The Way">
               <i class="bi bi-scooter"></i> 1. On The Way
             </button>
-            <button type="button" class="fc-btn fc-btn-secondary fc-btn-sm" onclick="setVisitStep('arrived', 'Technician Arrived at Location')">
+            <button type="button" class="fc-btn fc-btn-secondary fc-btn-sm" data-milestone="ARRIVED" data-label="Technician Arrived at Location">
               <i class="bi bi-geo-fill"></i> 2. Mark Arrived
             </button>
-            <button type="button" class="fc-btn fc-btn-warning text-dark fc-btn-sm" onclick="setVisitStep('inspection', 'Inspection Started')">
+            <button type="button" class="fc-btn fc-btn-warning text-dark fc-btn-sm" data-milestone="INSPECTION_STARTED" data-label="Inspection Started">
               <i class="bi bi-tools"></i> 3. Inspection Started
             </button>
-            <button type="button" class="fc-btn fc-btn-outline-primary fc-btn-sm" onclick="focusDiagnosisForm()">
-              <i class="bi bi-clipboard-data"></i> 4. Enter Diagnosis & Estimate
+            <button type="button" class="fc-btn fc-btn-outline-primary fc-btn-sm" data-milestone="REPAIR_IN_PROGRESS" data-label="Repair In Progress">
+              <i class="bi bi-wrench-adjustable"></i> 4. Repair In Progress
             </button>
-            <button type="button" class="fc-btn fc-btn-success fc-btn-sm" onclick="setVisitStep('completed', 'Repair Completed Successfully')">
+            <button type="button" class="fc-btn fc-btn-success fc-btn-sm" data-milestone="COMPLETED" data-label="Repair Completed Successfully">
               <i class="bi bi-check2-circle"></i> 5. Mark Completed
             </button>
           </div>
 
           <div class="alert alert-info py-2 px-3 small d-flex align-items-center justify-content-between mb-0">
             <div>
-              Current Job Status: <strong class="text-dark" id="curStatusTxt">Estimate Given - Waiting for Customer Approval</strong>
+              Current Job Status: <strong class="text-dark" id="curStatusTxt">Loading...</strong>
             </div>
-            <span class="badge bg-primary">Syncing with Customer Timeline</span>
+            <span class="badge bg-primary">Live State Machine Sync</span>
           </div>
         </div>
 
@@ -91,40 +91,31 @@
           <!-- Customer & Job Details -->
           <div class="col-lg-5">
             <div class="fc-card p-4 mb-4">
-              <h5 class="fw-bold mb-3"><i class="bi bi-person-badge-fill text-primary me-2"></i>Customer & Location Details</h5>
+              <h5 class="fw-bold mb-3"><i class="bi bi-person-badge-fill text-primary me-2"></i>Customer &amp; Location Details</h5>
               
               <div class="p-3 bg-light rounded mb-3 small">
                 <div class="d-flex justify-content-between mb-1">
                   <span class="text-muted">Customer Name:</span>
-                  <strong class="text-dark">Vivek Kumar</strong>
+                  <strong class="text-dark" id="actCustName">-</strong>
                 </div>
                 <div class="d-flex justify-content-between mb-1">
                   <span class="text-muted">Mobile Number:</span>
-                  <strong class="text-primary">+91 98480 22334</strong>
+                  <strong class="text-primary" id="actCustPhone">-</strong>
                 </div>
                 <div class="mb-1">
                   <span class="text-muted d-block">Service Address:</span>
-                  <strong class="text-dark">Flat 402, Sri Krishna Heights, Benz Circle, Vijayawada</strong>
+                  <strong class="text-dark" id="actCustAddress">-</strong>
                 </div>
                 <div class="d-flex justify-content-between pt-1 border-top mt-2">
-                  <span class="text-muted">Landmark:</span>
-                  <span>Near Sweet Magic</span>
+                  <span class="text-muted">Area:</span>
+                  <span id="actCustArea">-</span>
                 </div>
               </div>
 
-              <div class="d-flex gap-2 mb-4">
-                <a href="tel:+919848022334" class="fc-btn fc-btn-primary flex-grow-1 fc-btn-sm">
-                  <i class="bi bi-telephone"></i> Call Customer
-                </a>
-                <button type="button" class="fc-btn fc-btn-outline flex-grow-1 fc-btn-sm" onclick="FCUtils.showToast('Simulating Google Maps turn-by-turn route to Benz Circle...', 'info')">
-                  <i class="bi bi-map"></i> Directions
-                </button>
-              </div>
-
-              <h6 class="fw-bold mb-2 small text-uppercase text-muted">Device & Symptom</h6>
+              <h6 class="fw-bold mb-2 small text-uppercase text-muted">Device &amp; Symptom</h6>
               <div class="p-3 bg-light rounded small">
-                <div class="fw-bold text-dark">Samsung Front Load 7.5kg Inverter</div>
-                <div class="text-danger mt-1">"Washing machine is ON but water is not coming inside."</div>
+                <div class="fw-bold text-dark" id="actDeviceName">-</div>
+                <div class="text-danger mt-1" id="actDeviceSymptom">-</div>
               </div>
             </div>
           </div>
@@ -139,7 +130,7 @@
                 <span class="badge bg-warning-subtle text-warning-emphasis">Transmits Directly to Customer</span>
               </div>
 
-              <form id="techEstimateForm" onsubmit="handleSendEstimate(event)">
+              <form id="techEstimateForm">
                 <!-- Diagnosed Problem -->
                 <div class="fc-form-group mb-3">
                   <label class="fc-label" for="diagProblem">Diagnosed Problem <span class="text-danger">*</span></label>
@@ -212,57 +203,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    function calculateEstimateTotal() {
-      const parts = parseFloat(document.getElementById('diagPartsCost').value) || 0;
-      const labor = parseFloat(document.getElementById('diagLaborCost').value) || 0;
-      const total = parts + labor;
-      document.getElementById('calcEstimateTotal').textContent = `₹${total.toLocaleString()}`;
-    }
-
-    function setVisitStep(status, label) {
-      if (window.appState) {
-        window.appState.updateBookingStatus('BK-8021', status);
-      }
-      document.getElementById('curStatusTxt').textContent = label;
-      FCUtils.showToast(`Status updated to: ${label}`, 'success');
-    }
-
-    function focusDiagnosisForm() {
-      document.getElementById('diagnosisCard').scrollIntoView({ behavior: 'smooth' });
-      document.getElementById('diagProblem').focus();
-    }
-
-    function handleSendEstimate(e) {
-      e.preventDefault();
-      const parts = parseFloat(document.getElementById('diagPartsCost').value) || 6000;
-      const labor = parseFloat(document.getElementById('diagLaborCost').value) || 3000;
-      const problem = document.getElementById('diagProblem').value;
-
-      if (window.appState) {
-        window.appState.updateBookingStatus('BK-8021', 'estimate_given', {
-          estimate: {
-            partsCost: parts,
-            laborCost: labor,
-            inspectionFee: 199,
-            totalEstimate: parts + labor
-          },
-          inspection: {
-            diagnosedProblem: problem,
-            rootCause: document.getElementById('diagCause').value,
-            laborDetails: 'Parts replacement & calibration',
-            notes: document.getElementById('diagNotes').value
-          }
-        });
-      }
-
-      document.getElementById('curStatusTxt').textContent = 'Estimate Given - Waiting for Customer Approval';
-      FCUtils.showToast('Estimate transmitted to customer! Notification sent.', 'success');
-    }
-  </script>
+  <script src="../js/tech-active-job.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>
