@@ -5,7 +5,9 @@ Sets up in-memory test database and mock clients.
 
 import pytest
 import os
+import shutil
 import sys
+import tempfile
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -14,7 +16,38 @@ if PROJECT_ROOT not in sys.path:
 
 from backend.app import create_app
 from backend.extensions import db
+from backend.services.audit_service import AuditService
 from database.init_db import seed_via_models
+
+
+@pytest.fixture(autouse=True, scope='session')
+def isolate_audit_and_uploads():
+    """
+    Isolates AuditService persistent storage and upload folders to a temporary
+    directory for the duration of the pytest session so tests never mutate
+    database/audit_logs/secure_audit_chain.jsonl or workspace runtime files.
+    """
+    tmp_root = tempfile.mkdtemp(prefix='fixconnect_test_runtime_')
+    tmp_audit_dir = os.path.join(tmp_root, 'audit_logs')
+    os.makedirs(tmp_audit_dir, exist_ok=True)
+
+    orig_initialize = AuditService.initialize.__func__
+
+    @classmethod
+    def _isolated_initialize(cls, storage_dir=None):
+        target_dir = storage_dir if storage_dir is not None else tmp_audit_dir
+        return orig_initialize(cls, storage_dir=target_dir)
+
+    AuditService.initialize = _isolated_initialize
+    AuditService.initialize(storage_dir=tmp_audit_dir)
+
+    yield tmp_root
+
+    AuditService.initialize = classmethod(orig_initialize)
+    AuditService._chain = []
+    AuditService._last_hash = "GENESIS_BLOCK_0000000000000000"
+    AuditService._storage_path = None
+    shutil.rmtree(tmp_root, ignore_errors=True)
 
 
 @pytest.fixture(scope='session')

@@ -79,22 +79,9 @@
                 </div>
               </div>
 
-              <button type="submit" class="fc-btn fc-btn-primary w-100 py-2 mb-3">
+              <button type="submit" class="fc-btn fc-btn-primary w-100 py-2 mb-2">
                 <i class="bi bi-box-arrow-in-right"></i> Sign In to Dashboard
               </button>
-
-              <div class="dropdown">
-                <button class="fc-btn fc-btn-outline w-100 py-2 small dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                  <i class="bi bi-people text-primary me-1"></i> Quick Fill Test Customer
-                </button>
-                <ul class="dropdown-menu w-100 shadow border-0 p-2">
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillAccount('rishi@example.com', 'secret123', 'Rishi')"><i class="bi bi-person-fill text-primary me-2"></i><strong>Rishi</strong> (Customer)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillAccount('ravi.cust@example.com', 'secret123', 'Ravi Kumar')"><i class="bi bi-person-fill text-success me-2"></i><strong>Ravi Kumar</strong> (Customer)</a></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillAccount('anjali@example.com', 'secret123', 'Anjali')"><i class="bi bi-person-fill text-warning me-2"></i><strong>Anjali</strong> (Customer)</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item py-2 rounded small" href="javascript:void(0)" onclick="fillAccount('vivek@fixconnect.local', 'password123', 'Vivek Kumar')"><i class="bi bi-person text-secondary me-2"></i>Vivek Kumar (Demo User)</a></li>
-                </ul>
-              </div>
             </form>
 
             <div class="text-center mt-4 pt-3 border-top">
@@ -134,12 +121,6 @@
         input.type = 'password';
         icon.className = 'bi bi-eye';
       }
-    }
-
-    function fillAccount(email, pwd, name) {
-      document.getElementById('loginEmail').value = email;
-      document.getElementById('loginPassword').value = pwd;
-      FCUtils.showToast(`Test credentials filled for ${name}`, 'info');
     }
 
     async function handleCustomerLogin(e) {

@@ -59,21 +59,23 @@ def test_double_booking_prevention(client, customer_headers):
     assert "already has a confirmed booking" in res2.get_json()['message']
 
 
-def test_valid_status_transition_sequence(client, technician_headers):
-    """Booking advances sequentially through states."""
-    # BK-1003 is ACCEPTED in seed data
-    res = client.put('/api/bookings/BK-1003/status', json={'status': 'ON_THE_WAY'}, headers=technician_headers)
+def test_valid_status_transition_sequence(client):
+    """Booking advances sequentially through states for its assigned technician."""
+    # BK-1003 is assigned to Technician 3 (Imran Khan, User ID 6) and ACCEPTED in seed data
+    imran_headers = {'X-User-Id': '6', 'X-User-Role': 'TECHNICIAN'}
+    res = client.put('/api/bookings/BK-1003/status', json={'status': 'ON_THE_WAY'}, headers=imran_headers)
     assert res.status_code == 200
     assert res.get_json()['data']['status'] == 'ON_THE_WAY'
 
-    res2 = client.put('/api/bookings/BK-1003/status', json={'status': 'ARRIVED'}, headers=technician_headers)
+    res2 = client.put('/api/bookings/BK-1003/status', json={'status': 'ARRIVED'}, headers=imran_headers)
     assert res2.status_code == 200
     assert res2.get_json()['data']['status'] == 'ARRIVED'
 
 
-def test_invalid_status_transition_rejected(client, technician_headers):
+def test_invalid_status_transition_rejected(client):
     """Invalid jumps (e.g. ACCEPTED directly to COMPLETED) are rejected."""
-    # BK-1003 is ACCEPTED in seed data
-    res = client.put('/api/bookings/BK-1003/status', json={'status': 'COMPLETED'}, headers=technician_headers)
+    # BK-1003 is assigned to Technician 3 (Imran Khan, User ID 6) and ACCEPTED in seed data
+    imran_headers = {'X-User-Id': '6', 'X-User-Role': 'TECHNICIAN'}
+    res = client.put('/api/bookings/BK-1003/status', json={'status': 'COMPLETED'}, headers=imran_headers)
     assert res.status_code == 400
     assert "Invalid transition" in res.get_json()['message']
