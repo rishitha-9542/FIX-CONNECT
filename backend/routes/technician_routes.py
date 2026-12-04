@@ -3,10 +3,14 @@ FIXCONNECT - Technician Portal Routes (/api/technician)
 Powers technician dashboard, incoming request dispatch, active job, and statement earnings.
 """
 
+from datetime import date, datetime
 from flask import Blueprint, request, g
 from backend.models import Technician, Booking, BookingStatusHistory
+from backend.models.technician_dispatch import TechnicianShiftLog, DispatchAssignmentLog  # noqa: F401
 from backend.services.earnings_service import EarningsService
 from backend.services.reliability_service import ReliabilityService
+from backend.services.technician_workload_fatigue_engine import workload_fatigue_service
+from backend.services.fleet_dispatch_optimizer import fleet_dispatch_optimizer
 from backend.utils.response import api_success, api_error
 from backend.middleware.auth_middleware import technician_required
 from backend.extensions import db
@@ -185,4 +189,139 @@ def manage_technician_profile():
 
     db.session.commit()
     return api_success(data=tech.to_dict(), message="Technician profile updated successfully")
+
+
+@technician_bp.route('/availability', methods=['PUT'])
+@technician_required
+def update_technician_availability():
+    """Toggles technician availability status and persists live shift telemetry."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    data = request.get_json(silent=True) or {}
+    availability = str(data.get('availability') or '').strip().upper()
+    if availability not in {'AVAILABLE', 'BUSY', 'OFFLINE'}:
+        return api_error("availability must be AVAILABLE, BUSY, or OFFLINE.", status_code=400)
+
+    tech.availability = availability
+
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    if shift is None:
+        shift = TechnicianShiftLog(
+            technician_id=tech.id,
+            availability=availability,
+            current_lat=float(tech.latitude or 16.5062),
+            current_lon=float(tech.longitude or 80.6480),
+        )
+        db.session.add(shift)
+
+    shift.availability = availability
+    if data.get('vehicle_info'):
+        shift.vehicle_info = str(data['vehicle_info']).strip()[:120]
+    if data.get('shift_note') is not None:
+        shift.shift_note = str(data['shift_note']).strip()[:255]
+
+    for coord_field, target_attr in (('current_lat', 'current_lat'), ('current_lon', 'current_lon')):
+        if data.get(coord_field) is not None:
+            try:
+                setattr(shift, target_attr, float(data[coord_field]))
+            except (TypeError, ValueError):
+                return api_error(f"{coord_field} must be numeric.", status_code=400)
+
+    if data.get('odometer_km_today') is not None:
+        try:
+            km = float(data['odometer_km_today'])
+            if km < 0:
+                return api_error("odometer_km_today cannot be negative.", status_code=400)
+            shift.odometer_km_today = km
+        except (TypeError, ValueError):
+            return api_error("odometer_km_today must be numeric.", status_code=400)
+
+    db.session.commit()
+    return api_success(
+        data={
+            'technician': tech.to_dict(),
+            'shift': shift.to_dict(),
+        },
+        message=f"Technician availability updated to {availability}.",
+    )
+
+
+@technician_bp.route('/workload', methods=['GET'])
+@technician_required
+def get_technician_workload():
+    """Returns daily fatigue scorecard, job capacity remaining, and thermal stress level."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    date_str = request.args.get('date')
+    target_date = date.today()
+    if date_str:
+        try:
+            target_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        except ValueError:
+            return api_error("date must use YYYY-MM-DD format.", status_code=400)
+
+    try:
+        ambient_temp = float(request.args.get('ambient_temp_c', 32.0))
+        humidity = float(request.args.get('humidity_pct', 65.0))
+    except (TypeError, ValueError):
+        return api_error("ambient_temp_c and humidity_pct must be numeric.", status_code=400)
+
+    fatigue = workload_fatigue_service.compute_technician_daily_fatigue(
+        technician_id=tech.id,
+        target_date=target_date,
+        ambient_temp_c=ambient_temp,
+        relative_humidity_pct=humidity,
+    )
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    fatigue['availability'] = tech.availability
+    fatigue['shift'] = shift.to_dict() if shift else None
+    return api_success(data=fatigue)
+
+
+@technician_bp.route('/route-plan', methods=['GET'])
+@technician_required
+def get_technician_route_plan():
+    """Computes an optimized 2-opt multi-stop visit route across active bookings."""
+    tech = g.current_user.technician_profile
+    if not tech:
+        return api_error("Technician profile not found", status_code=404)
+
+    try:
+        departure_hour = float(request.args.get('departure_hour', 9.0))
+    except (TypeError, ValueError):
+        return api_error("departure_hour must be numeric.", status_code=400)
+
+    active_bookings = Booking.query.filter(
+        Booking.technician_id == tech.id,
+        Booking.status.in_(['BOOKED', 'ACCEPTED', 'ON_THE_WAY', 'REPAIR_APPROVED']),
+    ).all()
+
+    shift = db.session.get(TechnicianShiftLog, tech.id)
+    start_lat = float(shift.current_lat) if shift else float(tech.latitude or 16.5062)
+    start_lon = float(shift.current_lon) if shift else float(tech.longitude or 80.6480)
+
+    jobs_payload = [
+        {
+            'id': b.id,
+            'lat': float(b.customer_lat or 16.5062),
+            'lon': float(b.customer_lon or 80.6480),
+            'customer_area': b.customer_area,
+            'device_category': b.device_category,
+            'service_time_min': 60.0,
+            'priority': 2 if b.status == 'ACCEPTED' else 1,
+        }
+        for b in active_bookings
+    ]
+
+    optimized = fleet_dispatch_optimizer.solve_single_technician_route_2opt(
+        start_lat=start_lat,
+        start_lon=start_lon,
+        jobs=jobs_payload,
+        departure_hour=departure_hour,
+    )
+    return api_success(data=optimized)
 
