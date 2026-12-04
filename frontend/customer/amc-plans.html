@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Preventive Maintenance Contracts (AMC)</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .amc-shell { max-width: 1260px; margin: 1.5rem auto; padding: 0 1rem; }
+        .amc-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.2rem; }
+        .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .plan-tile { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; background: #fff; }
+        .plan-tile.selected { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Preventive AMC</a>
+            <div class="d-flex gap-2">
+                <a href="/customer/repair-history.html" class="btn btn-outline-secondary btn-sm">Repair History</a>
+                <a href="/customer/dashboard.html" class="btn btn-outline-primary btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="amc-shell">
+        <div id="amcAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="amc-card shadow-sm">
+            <h1 class="h5 fw-bold mb-3">Available AMC Protection Plans</h1>
+            <div id="planCardsGrid" class="plan-grid">Loading AMC catalog...</div>
+        </section>
+
+        <section class="amc-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Subscribe Appliance to AMC</h2>
+            <form id="amcSubscribeForm" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold" for="selPlanId">Selected Plan</label>
+                    <select id="selPlanId" class="form-select form-select-sm" required></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold" for="txtApplianceLabel">Appliance Model</label>
+                    <input id="txtApplianceLabel" type="text" class="form-control form-control-sm" required placeholder="Daikin 1.5T Inverter Split AC">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtApplianceSerial">Serial No.</label>
+                    <input id="txtApplianceSerial" type="text" class="form-control form-control-sm" required placeholder="DKAC2026991">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="numUnits">Units</label>
+                    <input id="numUnits" type="number" min="1" max="50" value="1" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtAmcPincode">PIN Code</label>
+                    <input id="txtAmcPincode" type="text" maxlength="6" class="form-control form-control-sm" required value="520010">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label small fw-bold" for="txtServiceAddress">Service Address</label>
+                    <input id="txtServiceAddress" type="text" class="form-control form-control-sm" required placeholder="Flat 402, Benz Circle Apartments, Vijayawada">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button id="btnQuoteAmc" type="button" class="btn btn-outline-primary btn-sm flex-fill">Get GST Quote</button>
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill">Activate Contract</button>
+                </div>
+            </form>
+            <div id="amcQuotePreview" class="mt-3 p-2 bg-light rounded small" style="display:none;"></div>
+        </section>
+
+        <section class="amc-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">My Active &amp; Past Contracts</h2>
+            <div id="mySubscriptionsList">Loading contracts...</div>
+        </section>
+    </main>
+
+    <script src="/js/amc_contracts/customer-amc-portal.js"></script>
+</body>
+</html>

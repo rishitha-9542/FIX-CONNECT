@@ -57,6 +57,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "branch_capacity_windows",
         "branch_royalty_settlements",
         "branch_escalation_transfers",
+        "amc_plans",
+        "amc_subscriptions",
+        "amc_visit_schedules",
+        "amc_renewal_events",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -123,4 +127,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_02"
+    assert alembic_rev == "20261205_03"

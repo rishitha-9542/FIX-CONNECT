@@ -45,6 +45,12 @@ from backend.domains.branch_ops.models import (
     BranchRoyaltySettlement,
     BranchEscalationTransfer,
 )
+from backend.domains.amc_contracts.models import (
+    AMCPlan,
+    AMCSubscription,
+    AMCVisitSchedule,
+    AMCRenewalEvent,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -119,6 +125,10 @@ __all__ = [
     'BranchCapacityWindow',
     'BranchRoyaltySettlement',
     'BranchEscalationTransfer',
+    'AMCPlan',
+    'AMCSubscription',
+    'AMCVisitSchedule',
+    'AMCRenewalEvent',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
