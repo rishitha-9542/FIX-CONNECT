@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect Admin - Support Queue &amp; SLA Workbench</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .workbench-shell { max-width: 1320px; margin: 1.5rem auto; padding: 0 1rem; }
+        .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; margin-bottom: 1.25rem; }
+        .kpi-card, .panel-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; }
+        .workbench-grid { display: grid; grid-template-columns: 440px 1fr; gap: 1.25rem; align-items: start; }
+        @media (max-width: 1024px) { .workbench-grid { grid-template-columns: 1fr; } }
+        .queue-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.7rem; margin-bottom: 0.55rem; cursor: pointer; }
+        .queue-item.active { border-color: #2563eb; background: #eff6ff; }
+        .comment-box { padding: 0.55rem 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; background: #f8fafc; border-left: 3px solid #0284c7; }
+        .comment-box.internal { background: #fefce8; border-left-color: #ca8a04; }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Support Workbench</a>
+            <div class="d-flex gap-2">
+                <button id="btnRunSlaSweep" type="button" class="btn btn-outline-danger btn-sm">Run SLA Breach Sweep</button>
+                <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="workbench-shell">
+        <div id="adminSupportAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="kpi-row" aria-label="Support KPIs">
+            <div class="kpi-card"><div class="small text-muted">Total Tickets</div><div id="kpiTotalTickets" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-card"><div class="small text-muted">Open Backlog</div><div id="kpiOpenBacklog" class="h4 fw-bold mb-0">0</div></div>
+            <div class="kpi-card"><div class="small text-muted">SLA Compliance</div><div id="kpiSlaCompliance" class="h4 fw-bold mb-0">100%</div></div>
+            <div class="kpi-card"><div class="small text-muted">SLA Breached</div><div id="kpiBreachedCount" class="h4 fw-bold text-danger mb-0">0</div></div>
+            <div class="kpi-card"><div class="small text-muted">Average CSAT</div><div id="kpiCsatAvg" class="h4 fw-bold mb-0">N/A</div></div>
+        </section>
+
+        <section class="workbench-grid">
+            <div class="panel-card shadow-sm">
+                <h1 class="h6 fw-bold mb-2">Queue Filter</h1>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <select id="filterQueue" class="form-select form-select-sm">
+                            <option value="">All Queues</option>
+                            <option value="SAFETY_DESK">SAFETY_DESK</option>
+                            <option value="TRUST_AND_SAFETY">TRUST_AND_SAFETY</option>
+                            <option value="BILLING_FINANCE">BILLING_FINANCE</option>
+                            <option value="DISPATCH_OPS">DISPATCH_OPS</option>
+                            <option value="TECH_ESCALATIONS">TECH_ESCALATIONS</option>
+                            <option value="GENERAL_SUPPORT">GENERAL_SUPPORT</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <select id="filterStatus" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            <option value="OPEN">OPEN</option>
+                            <option value="TRIAGED">TRIAGED</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="WAITING_ON_CUSTOMER">WAITING_ON_CUSTOMER</option>
+                            <option value="ESCALATED">ESCALATED</option>
+                            <option value="RESOLVED">RESOLVED</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="adminQueueList">Loading queue...</div>
+            </div>
+
+            <div>
+                <div class="panel-card shadow-sm mb-3">
+                    <div id="adminDetailPlaceholder" class="text-muted">Select any ticket in the queue to triage, apply macros, escalate, or resolve.</div>
+                    <div id="adminTicketDetail" style="display:none;">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                            <div>
+                                <h2 id="admDetailSubject" class="h5 fw-bold mb-1"></h2>
+                                <div id="admDetailMeta" class="small text-muted"></div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button id="btnAutoAssign" type="button" class="btn btn-outline-primary btn-sm">Auto-Assign</button>
+                                <button id="btnEscalateTicket" type="button" class="btn btn-outline-danger btn-sm">Escalate L2</button>
+                            </div>
+                        </div>
+
+                        <p id="admDetailBody" class="mb-3"></p>
+
+                        <div class="row g-2 mb-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold" for="selNewStatus">Status Transition</label>
+                                <select id="selNewStatus" class="form-select form-select-sm">
+                                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                                    <option value="WAITING_ON_CUSTOMER">WAITING_ON_CUSTOMER</option>
+                                    <option value="RESOLVED">RESOLVED</option>
+                                    <option value="CLOSED">CLOSED</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold" for="txtStatusNote">Status Note</label>
+                                <input id="txtStatusNote" type="text" class="form-control form-control-sm" placeholder="Audit note for transition">
+                            </div>
+                            <div class="col-md-3">
+                                <button id="btnUpdateStatus" type="button" class="btn btn-primary btn-sm w-100">Update Status</button>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3 align-items-end">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold" for="selMacroList">Apply Canned Macro</label>
+                                <select id="selMacroList" class="form-select form-select-sm"></select>
+                            </div>
+                            <div class="col-md-5">
+                                <button id="btnApplyMacro" type="button" class="btn btn-outline-success btn-sm w-100">Post Macro Reply</button>
+                            </div>
+                        </div>
+
+                        <h3 class="h6 fw-bold">Thread (Public &amp; Internal Agent Notes)</h3>
+                        <div id="admCommentsList" class="mb-3"></div>
+
+                        <form id="admReplyForm">
+                            <div class="form-check mb-2">
+                                <input id="chkInternalNote" class="form-check-input" type="checkbox">
+                                <label class="form-check-label small fw-bold" for="chkInternalNote">Internal Agent Note Only (hidden from customer)</label>
+                            </div>
+                            <textarea id="txtAdmReply" class="form-control mb-2" rows="3" required placeholder="Write agent reply or internal triage note..."></textarea>
+                            <button type="submit" class="btn btn-primary btn-sm">Submit Agent Note</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="panel-card shadow-sm">
+                    <h2 class="h6 fw-bold mb-2">Create Canned Response Macro</h2>
+                    <form id="newMacroForm" class="row g-2">
+                        <div class="col-md-3">
+                            <input id="txtMacroCode" type="text" class="form-control form-control-sm" required placeholder="MACRO_CODE">
+                        </div>
+                        <div class="col-md-4">
+                            <input id="txtMacroTitle" type="text" class="form-control form-control-sm" required placeholder="Macro Title">
+                        </div>
+                        <div class="col-md-3">
+                            <select id="selMacroCategory" class="form-select form-select-sm">
+                                <option value="GENERAL">GENERAL</option>
+                                <option value="BILLING">BILLING</option>
+                                <option value="TECHNICAL">TECHNICAL</option>
+                                <option value="SAFETY">SAFETY</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select id="selMacroLang" class="form-select form-select-sm">
+                                <option value="en">en</option>
+                                <option value="hi">hi</option>
+                                <option value="te">te</option>
+                            </select>
+                        </div>
+                        <div class="col-md-10">
+                            <input id="txtMacroBody" type="text" class="form-control form-control-sm" required placeholder="Hello {{requester_email}}, regarding {{ticket_number}}...">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-secondary btn-sm w-100">Save Macro</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/support_desk/admin-support-workbench.js"></script>
+</body>
+</html>
