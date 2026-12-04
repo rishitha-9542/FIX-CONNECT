@@ -144,6 +144,11 @@ from backend.domains.referral_campaigns.models import (
     CampaignCouponCode,
     PromoRedemptionLog,
 )
+from backend.domains.customer_prefs.models import (
+    CustomerSavedAddress,
+    HouseholdDelegate,
+    BookingPreferenceTemplate,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -283,6 +288,9 @@ __all__ = [
     'PromoCampaign',
     'CampaignCouponCode',
     'PromoRedemptionLog',
+    'CustomerSavedAddress',
+    'HouseholdDelegate',
+    'BookingPreferenceTemplate',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
