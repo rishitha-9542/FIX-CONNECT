@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shifts, Leave &amp; Swaps - FixConnect Technician</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-wf-mode="technician">
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/technician/dashboard.html">FixConnect Technician</a>
+      <nav class="fc-nav">
+        <a href="/technician/dashboard.html">Job Queue</a>
+        <a href="/technician/academy.html">Academy &amp; Toolkits</a>
+        <a href="/technician/shifts-leave.html" class="active">Shifts &amp; Leave</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>My Shift Roster, Leave &amp; Comp-Off Balance</h1>
+      <p>Check in for assigned field shifts, submit leave or comp-off requests, and coordinate peer shift swaps.</p>
+    </div>
+
+    <div id="wfAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-card" id="wfBalancePanel">
+      <h2>Leave &amp; Comp-Off Summary</h2>
+      <p id="wfBalanceSummary">Loading leave and comp-off balance...</p>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Assigned Shifts</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Shift Ref</th>
+              <th>Date</th>
+              <th>Slot</th>
+              <th>Zone</th>
+              <th>Holiday / OT</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="techShiftsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Request Leave or Comp-Off</h2>
+        <form id="leaveRequestForm" class="fc-form">
+          <div class="fc-field">
+            <label for="leaveType">Request Type</label>
+            <select id="leaveType" required>
+              <option value="CASUAL_LEAVE">Casual Leave</option>
+              <option value="SICK_LEAVE">Sick Leave</option>
+              <option value="COMP_OFF_EARNED">Claim Comp-Off Earned</option>
+              <option value="COMP_OFF_REDEEM">Redeem Comp-Off</option>
+            </select>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="leaveStartDate">Start Date</label>
+              <input id="leaveStartDate" type="date" required />
+            </div>
+            <div class="fc-field">
+              <label for="leaveEndDate">End Date</label>
+              <input id="leaveEndDate" type="date" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="leaveUnits">Days / Credits</label>
+            <input id="leaveUnits" type="number" step="0.5" min="0.5" max="30" value="1" required />
+          </div>
+          <div class="fc-field">
+            <label for="leaveReason">Reason</label>
+            <input id="leaveReason" type="text" placeholder="Family travel / Medical rest / Holiday duty comp-off" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Submit Request</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Offer Shift Swap to Peer</h2>
+        <form id="swapOfferForm" class="fc-form">
+          <div class="fc-field">
+            <label for="swapShiftSelect">My Scheduled Shift</label>
+            <select id="swapShiftSelect" required></select>
+          </div>
+          <div class="fc-field">
+            <label for="swapTargetTechSelect">Target Peer Technician</label>
+            <select id="swapTargetTechSelect" required></select>
+          </div>
+          <div class="fc-field">
+            <label for="swapReasonInput">Swap Reason</label>
+            <input id="swapReasonInput" type="text" placeholder="Route realignment or personal commitment" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-secondary">Send Swap Offer</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>My Leave &amp; Comp-Off Requests</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Type</th>
+                <th>Dates</th>
+                <th>Units</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="techLeaveBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Shift Swap Offers (Incoming &amp; Outgoing)</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Swap Ref</th>
+                <th>Shift</th>
+                <th>Peer</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="techSwapsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Andhra Pradesh 2026 Holiday Calendar (2.0x - 2.5x OT Eligible)</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Holiday</th>
+            </tr>
+          </thead>
+          <tbody id="wfHolidayList"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/workforce_rostering/workforce-rostering.js"></script>
+</body>
+</html>
