@@ -125,6 +125,9 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "cp_saved_addresses",
         "cp_household_delegates",
         "cp_booking_templates",
+        "cmt_templates",
+        "cmt_template_variants",
+        "cmt_render_audit_logs",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -191,4 +194,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261205_20"
+    assert alembic_rev == "20261205_21"

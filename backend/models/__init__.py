@@ -149,6 +149,11 @@ from backend.domains.customer_prefs.models import (
     HouseholdDelegate,
     BookingPreferenceTemplate,
 )
+from backend.domains.comms_templates.models import (
+    CommsTemplate,
+    CommsTemplateVariant,
+    CommsRenderAuditLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -291,6 +296,9 @@ __all__ = [
     'CustomerSavedAddress',
     'HouseholdDelegate',
     'BookingPreferenceTemplate',
+    'CommsTemplate',
+    'CommsTemplateVariant',
+    'CommsRenderAuditLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
