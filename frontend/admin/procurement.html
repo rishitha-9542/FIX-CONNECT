@@ -161,6 +161,31 @@
                 </table>
             </div>
         </div>
+
+        <!-- Low-Stock Alerts & Catalog Stock Control -->
+        <div class="procure-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="h5 fw-bold mb-0">Spare Parts Stock &amp; Reorder Point (ROP) Alerts</h2>
+                <button id="btnReorderLowStockAll" class="btn btn-outline-danger btn-sm fw-bold">1-Click Reorder All Low-Stock SKUs</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Part ID / SKU</th>
+                            <th>Part Name</th>
+                            <th>Stock Qty</th>
+                            <th>ROP Threshold</th>
+                            <th>Base Rate</th>
+                            <th>Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogStockTableBody">
+                        <tr><td colspan="6" class="text-center text-muted py-3">Loading spare parts inventory...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <script src="/js/i18n.js"></script>

@@ -9,7 +9,13 @@ import uuid
 from flask import Blueprint, request, g
 
 from backend.extensions import db
-from backend.models.inventory_operations import PurchaseOrder, WarehouseTransferManifest  # noqa: F401
+from backend.models.inventory_operations import (
+    PurchaseOrder,
+    WarehouseTransferManifest,
+    SparePartRecord,
+    PartReservationRecord,
+    InventoryAdjustmentLog,
+)  # noqa: F401
 from backend.services.inventory_service import InventoryService
 from backend.services.inventory_procurement_service import inventory_procurement_service
 from backend.services.multi_warehouse_transfer_service import multi_warehouse_transfer_service
@@ -68,9 +74,66 @@ def reserve_part():
     if not booking_id or not part_id:
         return api_error("booking_id and part_id are required", status_code=400)
 
-    success, msg = InventoryService.reserve_part(booking_id, part_id, quantity)
+    user_id = g.current_user.id if g.current_user else None
+    success, msg = InventoryService.reserve_part(booking_id, part_id, quantity, user_id=user_id)
     if not success:
         return api_error(message=msg, status_code=400)
+    return api_success(message=msg)
+
+
+@inventory_bp.route('/parts', methods=['POST'])
+@roles_required('ADMIN')
+def create_spare_part():
+    """Admin creation of a persistent spare part SKU in catalog."""
+    data = request.get_json(silent=True) or {}
+    ok, res = InventoryService.create_part(data)
+    if not ok:
+        status_code = 409 if 'already exists' in str(res).lower() else 400
+        return api_error(res, status_code=status_code)
+    return api_success(data=res, message="Spare part added to catalog.", status_code=201)
+
+
+@inventory_bp.route('/parts/<part_id>/adjust', methods=['POST'])
+@roles_required('ADMIN')
+def adjust_part_stock(part_id):
+    """Adjusts inventory stock quantity and appends an immutable audit log entry."""
+    data = request.get_json(silent=True) or {}
+    try:
+        delta = int(data.get('delta_quantity'))
+    except (TypeError, ValueError):
+        return api_error("delta_quantity must be a non-zero integer.", status_code=400)
+    if delta == 0:
+        return api_error("delta_quantity cannot be zero.", status_code=400)
+
+    reason = str(data.get('reason') or 'Manual admin stock adjustment').strip()
+    actor_uid = g.current_user.id if g.current_user else None
+    ok, res = InventoryService.adjust_stock(part_id, delta, reason, actor_user_id=actor_uid)
+    if not ok:
+        status_code = 404 if 'not found' in str(res).lower() else 400
+        return api_error(res, status_code=status_code)
+    return api_success(data=res, message="Inventory stock adjusted.")
+
+
+@inventory_bp.route('/reservations/<booking_id>', methods=['GET'])
+@login_required
+def list_booking_part_reservations(booking_id):
+    """Returns persisted spare-part reservations associated with a booking."""
+    reservations = InventoryService.get_booking_reservations(booking_id)
+    return api_success(data=reservations)
+
+
+@inventory_bp.route('/reservations/<part_id>/release', methods=['POST'])
+@login_required
+def release_reserved_part(part_id):
+    """Releases a reserved part back to catalog stock and records an audit entry."""
+    data = request.get_json(silent=True) or {}
+    booking_id = str(data.get('booking_id') or '').strip()
+    if not booking_id:
+        return api_error("booking_id is required.", status_code=400)
+    actor_uid = g.current_user.id if g.current_user else None
+    ok, msg = InventoryService.release_part_reservation(booking_id, part_id, user_id=actor_uid)
+    if not ok:
+        return api_error(msg, status_code=404)
     return api_success(message=msg)
 
 
@@ -83,7 +146,7 @@ def reserve_part():
 def get_procurement_summary():
     """Returns admin procurement KPIs, distributors, low-stock count, and catalog stock value."""
     parts = InventoryService.list_parts()
-    low_stock_parts = [p for p in parts if int(p.get('stock_quantity', 0)) <= 5]
+    low_stock_parts = InventoryService.get_low_stock_parts()
     total_stock_value = round(
         sum(float(p.get('base_price', 0.0)) * int(p.get('stock_quantity', 0)) for p in parts),
         2,
@@ -362,3 +425,67 @@ def receive_transfer_manifest(manifest_id):
         status_code = 404 if 'not found' in res.get('error', '').lower() else 400
         return api_error(res.get('error', 'Failed to reconcile manifest'), status_code=status_code)
     return api_success(data=res, message=f"Manifest {manifest_id} reconciled ({res['status']}).")
+
+
+@inventory_bp.route('/procurement/low-stock', methods=['GET'])
+@roles_required('ADMIN')
+def get_low_stock_alerts():
+    """Lists spare parts at or below their Reorder Point (ROP) threshold."""
+    threshold = request.args.get('threshold', type=int)
+    low_stock = InventoryService.get_low_stock_parts(threshold_override=threshold)
+    return api_success(data={
+        'low_stock_count': len(low_stock),
+        'parts': low_stock,
+    })
+
+
+@inventory_bp.route('/procurement/reorder-po', methods=['POST'])
+@roles_required('ADMIN')
+def create_reorder_po_from_low_stock():
+    """Converts low-stock part IDs (or all low-stock parts) into a persisted 18% GST Purchase Order."""
+    data = request.get_json(silent=True) or {}
+    part_ids = data.get('part_ids')
+    distributor_id = str(data.get('distributor_id') or 'DIST_VJA_01').strip()
+    reorder_qty = int(data.get('reorder_quantity') or 25)
+    destination_hub = str(data.get('destination_hub') or 'Auto Nagar Central Hub').strip()
+
+    if reorder_qty <= 0:
+        return api_error("reorder_quantity must be positive.", status_code=400)
+
+    known_dist = {d['id'] for d in inventory_procurement_service.APPROVED_DISTRIBUTORS}
+    if distributor_id not in known_dist:
+        return api_error(f"Unknown distributor '{distributor_id}'.", status_code=400)
+
+    low_parts = InventoryService.get_low_stock_parts()
+    if isinstance(part_ids, list) and part_ids:
+        target_set = {str(pid).strip() for pid in part_ids}
+        selected = [p for p in InventoryService.list_parts() if p['part_id'] in target_set]
+    else:
+        selected = low_parts
+
+    if not selected:
+        return api_error("No low-stock or selected spare parts available to reorder.", status_code=400)
+
+    line_items = [
+        {
+            'sku': p['sku'],
+            'description': p['name'],
+            'quantity': reorder_qty,
+            'unit_rate': float(p['base_price']),
+        }
+        for p in selected
+    ]
+    stamp = datetime.utcnow().strftime('%Y%m%d')
+    po_number = f"PO-ROP-{stamp}-{uuid.uuid4().hex[:6].upper()}"
+    po = inventory_procurement_service.create_purchase_order(
+        po_number=po_number,
+        distributor_id=distributor_id,
+        line_items=line_items,
+        destination_hub=destination_hub,
+    )
+    row = db.session.get(PurchaseOrder, po_number)
+    if row is not None and g.current_user:
+        row.created_by_user_id = g.current_user.id
+        db.session.commit()
+
+    return api_success(data=po, message=f"Reorder PO {po_number} issued for {len(line_items)} SKU(s).", status_code=201)
