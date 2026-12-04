@@ -57,7 +57,7 @@
             <p class="fc-page-subtitle">Verify credentials, review reliability ratings, manage field status, or enforce suspensions.</p>
           </div>
           <span class="badge bg-secondary text-white p-2 px-3 fw-bold">
-            Total Enrolled: 185 Technicians
+            Live Fleet Registry
           </span>
         </div>
 
@@ -66,7 +66,7 @@
           <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h6 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Enrolled Engineers List</h6>
             <div class="d-flex gap-2">
-              <input type="text" class="form-control form-control-sm fc-input" placeholder="Search pro..." id="tSearch" oninput="filterTechs()">
+              <input type="text" class="form-control form-control-sm fc-input" placeholder="Search pro..." id="tSearch">
             </div>
           </div>
 
@@ -86,7 +86,7 @@
                 </tr>
               </thead>
               <tbody id="adminTechTbody">
-                <!-- Populated via JS -->
+                <tr><td colspan="9" class="text-center py-4 text-muted">Loading technicians from backend...</td></tr>
               </tbody>
             </table>
           </div>
@@ -96,93 +96,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      renderTechTable();
-    });
-
-    function renderTechTable() {
-      const techs = window.appState ? window.appState.getTechnicians() : window.FC_MOCK_DATA.technicians;
-      const tbody = document.getElementById('adminTechTbody');
-      if (!tbody || !techs) return;
-
-      tbody.innerHTML = techs.map(t => `
-        <tr id="tech-row-${t.id}">
-          <td>
-            <div class="d-flex align-items-center gap-2">
-              <img src="${t.avatar}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover; border:2px solid #2563eb;">
-              <div>
-                <strong class="text-dark d-block">${t.name}</strong>
-                <span class="text-muted small">${t.location}</span>
-              </div>
-            </div>
-          </td>
-          <td>
-            <span class="badge ${t.isVerified ? 'bg-success text-white' : 'bg-warning text-dark'}" id="verif-${t.id}">
-              ${t.isVerified ? 'Verified' : 'Pending KYC'}
-            </span>
-          </td>
-          <td><span class="badge bg-light text-dark border">${t.specialty}</span></td>
-          <td><strong class="text-warning">★ ${t.rating}</strong></td>
-          <td>
-            <span class="badge ${t.reliabilityScore >= 90 ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-warning'} fw-bold" id="rel-${t.id}">
-              ${t.reliabilityScore}/100
-            </span>
-          </td>
-          <td><strong>${t.completedJobs}</strong></td>
-          <td>
-            <span class="badge ${t.noShows === 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
-              ${t.noShows} No-Shows
-            </span>
-          </td>
-          <td>
-            <span class="badge bg-success-subtle text-success" id="status-${t.id}">Active</span>
-          </td>
-          <td class="text-end">
-            <!-- Required Actions: View, Verify, Reject, Suspend, Block (Requirement 25) -->
-            <div class="btn-group btn-group-sm">
-              <button type="button" class="btn btn-outline-secondary" onclick="FCUtils.showToast('Viewing file: ${t.name}', 'info')">View</button>
-              <button type="button" class="btn btn-outline-success" onclick="verifyTechnician('${t.id}')">Verify</button>
-              <button type="button" class="btn btn-outline-warning" onclick="suspendTechnician('${t.id}')">Suspend</button>
-              <button type="button" class="btn btn-outline-danger" onclick="blockTechnician('${t.id}')">Block</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function verifyTechnician(id) {
-      document.getElementById('verif-' + id).className = 'badge bg-success text-white';
-      document.getElementById('verif-' + id).textContent = 'Verified';
-      FCUtils.showToast(`Technician ${id} credentials approved and verified!`, 'success');
-    }
-
-    function suspendTechnician(id) {
-      const el = document.getElementById('status-' + id);
-      el.className = 'badge bg-warning-subtle text-warning';
-      el.textContent = 'Suspended (7 Days)';
-      FCUtils.showToast(`Technician ${id} temporarily suspended from receiving bookings.`, 'warning');
-    }
-
-    function blockTechnician(id) {
-      if (confirm(`Block technician ${id} permanently from FixConnect?`)) {
-        const el = document.getElementById('status-' + id);
-        el.className = 'badge bg-danger text-white';
-        el.textContent = 'Blocked';
-        FCUtils.showToast(`Technician ${id} permanently blocked for policy violation.`, 'danger');
-      }
-    }
-
-    function filterTechs() {
-      const q = (document.getElementById('tSearch').value || '').toLowerCase();
-      document.querySelectorAll('#adminTechTbody tr').forEach(r => {
-        r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
-      });
-    }
-  </script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>
