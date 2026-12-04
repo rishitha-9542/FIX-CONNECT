@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spare Parts Demand Forecasting &amp; Auto-Replenishment - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/procurement.html">Procurement</a>
+        <a href="/admin/rfq-bidding.html">RFQ Bidding</a>
+        <a href="/admin/grn-receiving.html">GRN &amp; Putaway</a>
+        <a href="/admin/demand-forecasting.html" class="active">Demand Forecasting</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Spare Parts Demand Forecasting &amp; Auto-Replenishment</h1>
+      <p>Wilson EOQ sizing, seasonal appliance repair demand curves, ABC-XYZ inventory matrix, and automated PO replenishment proposals.</p>
+    </div>
+
+    <div id="forecastAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-4" style="margin-bottom:20px;">
+      <article class="fc-card">
+        <small>Active SKU Profiles</small>
+        <h2 id="kpiActiveSkus">0</h2>
+      </article>
+      <article class="fc-card">
+        <small>Below Reorder Point</small>
+        <h2 id="kpiBelowRop">0</h2>
+      </article>
+      <article class="fc-card">
+        <small>Pending PO Proposals</small>
+        <h2 id="kpiPendingProposals">0</h2>
+      </article>
+      <article class="fc-card">
+        <small>Annual Consumption Value</small>
+        <h2 id="kpiAnnualValue">INR 0</h2>
+      </article>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Register Spare Demand Profile</h2>
+        <form id="profileCreateForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="sku">SKU Code</label>
+              <input id="sku" type="text" placeholder="COMP-VOLTAS-15T" required />
+            </div>
+            <div class="fc-field">
+              <label for="partName">Part Name</label>
+              <input id="partName" type="text" placeholder="1.5T Rotary AC Compressor" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="seasonalCategory">Seasonal Category</label>
+              <select id="seasonalCategory">
+                <option value="AC_COOLING_COMPONENTS">AC Cooling Components</option>
+                <option value="REFRIGERATOR_COMPONENTS">Refrigerator Components</option>
+                <option value="WASHING_MACHINE_COMPONENTS">Washing Machine Components</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="warehouseCode">Warehouse Code</label>
+              <input id="warehouseCode" type="text" value="VJA-HUB-01" required />
+            </div>
+          </div>
+          <div class="fc-grid-4">
+            <div class="fc-field">
+              <label for="avgDailyDemand">Avg Daily Demand</label>
+              <input id="avgDailyDemand" type="number" min="0.1" step="0.1" value="4.5" required />
+            </div>
+            <div class="fc-field">
+              <label for="demandStdDev">Demand Std Dev</label>
+              <input id="demandStdDev" type="number" min="0" step="0.1" value="1.2" required />
+            </div>
+            <div class="fc-field">
+              <label for="leadTimeDays">Lead Time (Days)</label>
+              <input id="leadTimeDays" type="number" min="0.5" step="0.5" value="7" required />
+            </div>
+            <div class="fc-field">
+              <label for="leadTimeStdDev">LT Std Dev</label>
+              <input id="leadTimeStdDev" type="number" min="0" step="0.1" value="1.0" required />
+            </div>
+          </div>
+          <div class="fc-grid-4">
+            <div class="fc-field">
+              <label for="unitCost">Unit Cost (INR)</label>
+              <input id="unitCost" type="number" min="1" step="0.01" value="2400" required />
+            </div>
+            <div class="fc-field">
+              <label for="orderingCost">Ordering Cost</label>
+              <input id="orderingCost" type="number" min="1" step="0.01" value="650" required />
+            </div>
+            <div class="fc-field">
+              <label for="holdingRatePct">Holding Rate (%)</label>
+              <input id="holdingRatePct" type="number" min="1" max="100" step="0.5" value="20" required />
+            </div>
+            <div class="fc-field">
+              <label for="currentOnHand">On-Hand Qty</label>
+              <input id="currentOnHand" type="number" min="0" step="1" value="22" required />
+            </div>
+          </div>
+          <div class="fc-grid-2" style="align-items:end;">
+            <div class="fc-field">
+              <label for="serviceLevel">Service Level Target</label>
+              <select id="serviceLevel">
+                <option value="0.90">90% (Z = 1.282)</option>
+                <option value="0.95" selected>95% (Z = 1.645)</option>
+                <option value="0.98">98% (Z = 2.054)</option>
+                <option value="0.99">99% (Z = 2.326)</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="fc-btn fc-btn-primary">Compute SS / ROP / EOQ &amp; Save</button>
+            </div>
+          </div>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+          <h2 style="margin:0;">ABC-XYZ Consumption Matrix</h2>
+          <button id="reclassifyMatrixBtn" type="button" class="fc-btn fc-btn-secondary">Reclassify Pareto ABC</button>
+        </div>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Segment</th>
+                <th>SKUs</th>
+                <th>Below ROP</th>
+                <th>Annual Spend (INR)</th>
+                <th>Policy Strategy</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;">Spare Demand Profiles &amp; Inventory Buffers</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="filterCategory">
+            <option value="">All Categories</option>
+            <option value="AC_COOLING_COMPONENTS">AC Cooling</option>
+            <option value="REFRIGERATOR_COMPONENTS">Refrigerator</option>
+            <option value="WASHING_MACHINE_COMPONENTS">Washing Machine</option>
+          </select>
+          <button id="scanReplenishmentBtn" type="button" class="fc-btn fc-btn-primary">Scan Below-ROP Stock</button>
+        </div>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>SKU / Part</th>
+              <th>Category</th>
+              <th>ABC-XYZ</th>
+              <th>On Hand</th>
+              <th>SS / ROP</th>
+              <th>Wilson EOQ</th>
+              <th>Annual Value</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="profilesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2 id="forecastCurveTitle">12-Month Seasonal Forecast Curve</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Seasonal Idx</th>
+                <th>Projected Units</th>
+                <th>Intensity</th>
+                <th>Cover (Days)</th>
+              </tr>
+            </thead>
+            <tbody id="forecastMonthsBody">
+              <tr><td colspan="5">Select a profile and click "Run Forecast" to generate seasonal curve.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Auto-Replenishment Approval Queue</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Proposal #</th>
+                <th>SKU / Stock</th>
+                <th>Order Qty / Value</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+            <tbody id="proposalsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/demand_forecasting/forecasting.js"></script>
+</body>
+</html>

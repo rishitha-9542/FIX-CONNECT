@@ -118,6 +118,11 @@ from backend.domains.supplier_scorecards.models import (
     SupplierDeliveryMetric,
     SupplierCAPAAction,
 )
+from backend.domains.demand_forecasting.models import (
+    SpareDemandProfile,
+    DemandForecastRun,
+    AutoReplenishmentProposal,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -241,6 +246,9 @@ __all__ = [
     'SupplierProfile',
     'SupplierDeliveryMetric',
     'SupplierCAPAAction',
+    'SpareDemandProfile',
+    'DemandForecastRun',
+    'AutoReplenishmentProposal',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
