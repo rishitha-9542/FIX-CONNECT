@@ -14,6 +14,7 @@ from backend.models.review import Review
 from backend.models.complaint import Complaint, ComplaintUpdate
 from backend.models.notification import Notification
 from backend.models.reliability import Reliability, RepairRecord
+from backend.models.ops_monitoring import SLAMonitorIncident, FraudWatchdogIncident
 from backend.models.activity_log import ActivityLog
 from backend.models.ai import (
     SupportedLanguage,
@@ -53,6 +54,8 @@ __all__ = [
     'Notification',
     'Reliability',
     'RepairRecord',
+    'SLAMonitorIncident',
+    'FraudWatchdogIncident',
     'ActivityLog',
     'SupportedLanguage',
     'UserLanguagePreference',
