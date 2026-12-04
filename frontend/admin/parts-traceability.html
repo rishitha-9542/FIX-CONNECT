@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serialized Spare Parts &amp; Quarantine Traceability - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/parts-traceability.html" class="active">Parts Traceability</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>QR / GS1 Serialized Spare-Part Custody &amp; Quarantine Control</h1>
+      <p>Mint serialized GS1-128 unit labels, dispatch van trunk stock, trace booking installations, and adjudicate quarantine defect holds.</p>
+    </div>
+
+    <div id="partsAdminAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Mint Serialized GS1 Batch</h2>
+        <form id="mintBatchForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="mintSku">Spare Part SKU</label>
+              <input id="mintSku" type="text" placeholder="CAP-RUN-50MFD" required />
+            </div>
+            <div class="fc-field">
+              <label for="mintName">Part Description</label>
+              <input id="mintName" type="text" placeholder="50uF Heavy Duty Run Capacitor" required />
+            </div>
+          </div>
+          <div class="fc-grid-3">
+            <div class="fc-field">
+              <label for="mintBatch">Batch Code</label>
+              <input id="mintBatch" type="text" placeholder="B2026NOV" required />
+            </div>
+            <div class="fc-field">
+              <label for="mintQty">Quantity</label>
+              <input id="mintQty" type="number" min="1" max="50" value="3" required />
+            </div>
+            <div class="fc-field">
+              <label for="mintCost">Unit Cost (INR)</label>
+              <input id="mintCost" type="number" min="1" step="0.01" value="350" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Mint GS1 Labels</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Serial Custody Lookup</h2>
+        <form id="traceForm" class="fc-form">
+          <div class="fc-field">
+            <label for="traceSerialInput">Serial Number or ID</label>
+            <input id="traceSerialInput" type="text" placeholder="CAPRUN-B2026NOV-SN2026000001" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-secondary">Inspect Chain of Custody</button>
+        </form>
+        <ul id="traceTimelineList" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Serialized Inventory Ledger</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Serial #</th>
+              <th>SKU</th>
+              <th>Custody</th>
+              <th>Tech / Booking</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="partsUnitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/parts_serialization/parts-traceability.js"></script>
+</body>
+</html>

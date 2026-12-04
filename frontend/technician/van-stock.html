@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Van Trunk Stock - FixConnect Technician</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/technician/dashboard.html">FixConnect Technician</a>
+      <nav class="fc-nav">
+        <a href="/technician/dashboard.html">Job Queue</a>
+        <a href="/technician/academy.html">Academy &amp; Toolkits</a>
+        <a href="/technician/van-stock.html" class="active">Van Trunk Stock</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Serialized Van Trunk Stock &amp; Job Installation</h1>
+      <p>Verify barcode authenticity on-site, record spare-part installation against active bookings, or quarantine defective spares.</p>
+    </div>
+
+    <div id="vanStockAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-card">
+      <h2>My Assigned Van Spares</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Serial #</th>
+              <th>SKU / Description</th>
+              <th>Barcode</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vanUnitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/parts_serialization/van-stock.js"></script>
+</body>
+</html>
