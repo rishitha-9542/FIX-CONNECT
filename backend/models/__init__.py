@@ -353,6 +353,12 @@ from backend.domains.alert_routing.models import (
     OperationalIncident,
     IncidentPageDelivery,
 )
+from backend.domains.device_reconditioning.models import (
+    RefurbishIntakeUnit,
+    RefurbishWorkOrder,
+    RefurbishQcCertificate,
+    RefurbishResaleListing,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -629,6 +635,10 @@ __all__ = [
     'OnCallShiftRoster',
     'OperationalIncident',
     'IncidentPageDelivery',
+    'RefurbishIntakeUnit',
+    'RefurbishWorkOrder',
+    'RefurbishQcCertificate',
+    'RefurbishResaleListing',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

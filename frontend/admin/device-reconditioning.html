@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Device Reconditioning &amp; QC Grading</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Appliance Reconditioning &amp; QC Resale Desk</h1>
+    <p>Refurbish intake &bull; Repair BOM costing &bull; Grade A/B certification &amp; resale listings</p>
+  </header>
+
+  <main class="container" id="reconditioningApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Intake Units</span><strong id="kpiIntake">0</strong></div>
+      <div class="kpi-card"><span>Certified Resale</span><strong id="kpiCertified">0</strong></div>
+      <div class="kpi-card"><span>Scrapped Units</span><strong id="kpiScrap">0</strong></div>
+      <div class="kpi-card"><span>Active Listings</span><strong id="kpiListings">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Check-In Refurbish Unit</h2>
+        <form id="intakeForm">
+          <label>Category <input type="text" name="device_category" value="MICROWAVE" required /></label>
+          <label>Brand / Model <input type="text" name="brand_model" required placeholder="IFB 30L Convection" /></label>
+          <label>Serial Number <input type="text" name="serial_number" required placeholder="IFB-30-99182" /></label>
+          <label>Acquisition Cost (&#8377;) <input type="number" name="acquisition_cost_inr" value="2500" min="0" required /></label>
+          <button type="submit" class="btn-primary">Register Intake</button>
+        </form>
+        <p id="drcBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Refurbished Unit Pipeline</h2>
+      <table id="unitsTable">
+        <thead>
+          <tr><th>Unit Ref</th><th>Model</th><th>Serial</th><th>Stage</th><th>Grade</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/device_reconditioning/reconditioning.js"></script>
+</body>
+</html>

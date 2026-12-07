@@ -259,6 +259,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "alr_oncall_shifts",
         "alr_incidents",
         "alr_paging_deliveries",
+        "drc_intake_units",
+        "drc_work_orders",
+        "drc_qc_certificates",
+        "drc_resale_listings",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -325,4 +329,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261207_55"
+    assert alembic_rev == "20261207_56"
