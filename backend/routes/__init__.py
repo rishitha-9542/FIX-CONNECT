@@ -82,6 +82,7 @@ from backend.domains.diagnostic_knowledge.routes import diagnostic_knowledge_bp
 from backend.domains.technician_rewards.routes import technician_rewards_bp
 from backend.domains.b2c_invoices.routes import b2c_invoices_bp
 from backend.domains.zone_expansion.routes import zone_expansion_bp
+from backend.domains.alert_routing.routes import alert_routing_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -162,7 +163,8 @@ ALL_BLUEPRINTS = [
     diagnostic_knowledge_bp,
     technician_rewards_bp,
     b2c_invoices_bp,
-    zone_expansion_bp
+    zone_expansion_bp,
+    alert_routing_bp
 ]
 
 

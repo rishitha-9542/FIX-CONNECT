@@ -347,6 +347,12 @@ from backend.domains.zone_expansion.models import (
     ZoneLaunchBudget,
     ZoneGoLiveGate,
 )
+from backend.domains.alert_routing.models import (
+    AlertRoutingPolicy,
+    OnCallShiftRoster,
+    OperationalIncident,
+    IncidentPageDelivery,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -619,6 +625,10 @@ __all__ = [
     'WaitlistDemandSignal',
     'ZoneLaunchBudget',
     'ZoneGoLiveGate',
+    'AlertRoutingPolicy',
+    'OnCallShiftRoster',
+    'OperationalIncident',
+    'IncidentPageDelivery',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
