@@ -23,20 +23,8 @@ class ComplaintController {
         this.complaints = res.data || [];
       }
     } catch (e) {
-      console.warn('[Complaints] Default sample complaints active:', e.message);
-      this.complaints = [
-        {
-          dispute_id: 'DSP-202609-001',
-          booking_id: 'BK-7840',
-          title: 'Washing machine leaking from bottom after repair',
-          dispute_type: 'POOR_REPAIR_QUALITY',
-          severity: 'HIGH',
-          status: 'UNDER_MEDIATION',
-          created_at: '2026-09-02',
-          claimed_amount: 1200.0,
-          description: 'Technician repaired drum drain hose, but slight seepage started within 48 hours.'
-        }
-      ];
+      console.error('[Complaints] Failed to load disputes:', e.message);
+      this.complaints = [];
     }
   }
 

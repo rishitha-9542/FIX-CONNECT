@@ -30,22 +30,13 @@ class EstimateController {
         this.estimateData = res.data || res;
       }
     } catch (e) {
-      console.warn('[Estimates] Using default estimate data:', e.message);
+      console.error('[Estimates] Failed to load live estimate:', e.message);
       this.estimateData = {
         booking_id: this.bookingId,
-        technician_name: 'Ravi Kumar',
-        device: 'Samsung Front Load Washing Machine 8Kg',
-        items: [
-          { type: 'INSPECTION', name: 'Standard Doorstep Diagnostic Visit Fee', quantity: 1, unit_price: 199.0 },
-          { type: 'SPARE_PART', name: 'Dual Solenoid Water Inlet Valve 220V (OEM Certified)', quantity: 1, unit_price: 1250.0 },
-          { type: 'LABOR', name: 'Disassembly, Valve Replacement & Flow Calibration', quantity: 1, unit_price: 550.0 }
-        ],
-        subtotal: 1999.0,
-        gst_percent: 18.0,
-        gst_amount: 359.82,
-        total_amount: 2358.82,
-        warranty_days: 90,
-        service_warranty_days: 30
+        items: [],
+        subtotal: 0.0,
+        gst_amount: 0.0,
+        total_amount: 0.0,
       };
     }
   }
