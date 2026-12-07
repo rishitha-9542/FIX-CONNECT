@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Technician Rewards &amp; Milestone Bonuses</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Technician Badges &amp; Milestone Bonus Console</h1>
+    <p>Monthly CSAT &amp; Zero-Rework streaks &bull; Tiered cash incentives &bull; Achievement badges</p>
+  </header>
+
+  <main class="container" id="rewardsApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Tiers</span><strong id="kpiTiers">0</strong></div>
+      <div class="kpi-card"><span>Badges Awarded</span><strong id="kpiBadges">0</strong></div>
+      <div class="kpi-card"><span>Pending Bonus Approvals</span><strong id="kpiPending">0</strong></div>
+      <div class="kpi-card"><span>Bonuses Committed</span><strong id="kpiBonus">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Evaluate Technician Monthly Milestone</h2>
+        <form id="evalMilestoneForm">
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Month (YYYY-MM) <input type="text" name="month_tag" value="2026-12" required /></label>
+          <label>Completed Jobs <input type="number" name="completed_jobs" value="32" min="1" required /></label>
+          <label>Avg CSAT Rating <input type="number" name="avg_rating" step="0.1" value="4.8" min="1" max="5" required /></label>
+          <label>Rework Rate (%) <input type="number" name="rework_rate_pct" step="0.1" value="0.0" min="0" max="100" required /></label>
+          <label>Streak Days <input type="number" name="streak_days" value="18" min="0" required /></label>
+          <button type="submit" class="btn-primary">Compute Eligibility</button>
+        </form>
+        <p id="trwBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Bonus Payout Queue</h2>
+      <table id="payoutsTable">
+        <thead>
+          <tr><th>Payout Ref</th><th>Tech</th><th>Month</th><th>Bonus (&#8377;)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/technician_rewards/rewards.js"></script>
+</body>
+</html>
