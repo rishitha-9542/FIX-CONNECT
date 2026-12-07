@@ -455,6 +455,12 @@ from backend.domains.gst_tds_challans.models import (
     Form16ACertificate,
     GstCreditReconcileLog,
 )
+from backend.domains.customer_health_index.models import (
+    CustomerHealthSnapshot,
+    ChurnSignalEvent,
+    ProactiveRetentionOffer,
+    RetentionOutcomeLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -799,6 +805,10 @@ __all__ = [
     'TdsTechnicianAllocation',
     'Form16ACertificate',
     'GstCreditReconcileLog',
+    'CustomerHealthSnapshot',
+    'ChurnSignalEvent',
+    'ProactiveRetentionOffer',
+    'RetentionOutcomeLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

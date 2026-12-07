@@ -100,6 +100,7 @@ from backend.domains.technician_mentorship.routes import technician_mentorship_b
 from backend.domains.digital_warranty_cards.routes import digital_warranty_cards_bp
 from backend.domains.slot_surge_throttling.routes import slot_surge_throttling_bp
 from backend.domains.gst_tds_challans.routes import gst_tds_challans_bp
+from backend.domains.customer_health_index.routes import customer_health_index_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -198,7 +199,8 @@ ALL_BLUEPRINTS = [
     technician_mentorship_bp,
     digital_warranty_cards_bp,
     slot_surge_throttling_bp,
-    gst_tds_challans_bp
+    gst_tds_challans_bp,
+    customer_health_index_bp
 ]
 
 
