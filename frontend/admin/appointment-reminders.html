@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Appointment Reminders &amp; Quiet Hours</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Automated Appointment Reminders &amp; Cadence</h1>
+    <p>Quiet hours guard (21:00&ndash;08:00 IST) &bull; WhatsApp/SMS fallback &bull; Slot confirmations</p>
+  </header>
+
+  <main class="container" id="remindersApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Cadence Rules</span><strong id="kpiRules">0</strong></div>
+      <div class="kpi-card"><span>Dispatched</span><strong id="kpiDispatched">0</strong></div>
+      <div class="kpi-card"><span>Deferred (Quiet Hours)</span><strong id="kpiDeferred">0</strong></div>
+      <div class="kpi-card"><span>Confirmed Visits</span><strong id="kpiConfirmed">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Trigger Appointment Reminder</h2>
+        <form id="dispatchForm">
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>Cadence Rule ID <input type="number" name="rule_id" min="1" required /></label>
+          <label>Current Hour IST (0-23) <input type="number" name="current_hour_ist" value="14" min="0" max="23" required /></label>
+          <button type="submit" class="btn-primary">Dispatch Reminder</button>
+        </form>
+        <p id="armBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Scheduled Reminder Jobs</h2>
+      <table id="jobsTable">
+        <thead>
+          <tr><th>Job Ref</th><th>Booking</th><th>Channel Used</th><th>Hour IST</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/appointment_reminders/reminders.js"></script>
+</body>
+</html>
