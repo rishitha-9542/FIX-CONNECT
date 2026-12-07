@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect COD Cash Collection &amp; Float Ledger</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>COD Cash Collection &amp; Remittance Desk</h1>
+    <p>Technician cash float caps &bull; Daily UPI/Bank deposit batches &bull; Shortfall tracking</p>
+  </header>
+
+  <main class="container" id="cashApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Outstanding Cash Float</span><strong id="kpiOutstanding">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Dispatch-Blocked Techs</span><strong id="kpiBlocked">0</strong></div>
+      <div class="kpi-card"><span>COD Collections</span><strong id="kpiEntries">0</strong></div>
+      <div class="kpi-card"><span>Discrepancy Batches</span><strong id="kpiDiscrepancy">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Log COD Collection</h2>
+        <form id="collectForm">
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Amount Collected (&#8377;) <input type="number" name="amount_inr" step="0.01" min="1" required /></label>
+          <button type="submit" class="btn-primary">Record Receipt</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Reconcile Technician Deposit</h2>
+        <form id="depositForm">
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Deposited Amount (&#8377;) <input type="number" name="deposited_inr" step="0.01" min="0" required /></label>
+          <label>Channel
+            <select name="deposit_channel">
+              <option value="UPI_QR">UPI_QR</option>
+              <option value="CMS_BANK">CMS_BANK</option>
+              <option value="BRANCH">BRANCH</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-secondary">Settle Deposit Batch</button>
+        </form>
+        <p id="codBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Deposit Reconciliation Batches</h2>
+      <table id="batchesTable">
+        <thead>
+          <tr><th>Batch Ref</th><th>Tech</th><th>Expected (&#8377;)</th><th>Deposited (&#8377;)</th><th>Variance (&#8377;)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/cash_collection/cod-ledger.js"></script>
+</body>
+</html>

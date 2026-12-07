@@ -281,6 +281,12 @@ from backend.domains.service_checklists.models import (
     BookingChecklistExecution,
     ChecklistStepObservation,
 )
+from backend.domains.cash_collection.models import (
+    TechnicianFloatLimit,
+    CodCollectionEntry,
+    CodDepositBatch,
+    CodShortfallAdjustment,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -509,6 +515,10 @@ __all__ = [
     'SopTemplateStep',
     'BookingChecklistExecution',
     'ChecklistStepObservation',
+    'TechnicianFloatLimit',
+    'CodCollectionEntry',
+    'CodDepositBatch',
+    'CodShortfallAdjustment',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
