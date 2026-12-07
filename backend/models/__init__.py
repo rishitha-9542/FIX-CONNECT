@@ -209,6 +209,12 @@ from backend.domains.asset_lifecycle.models import (
     PredictivePmSchedule,
     RepairReplaceEvaluation,
 )
+from backend.domains.route_optimization.models import (
+    DispatchWavePlan,
+    TechnicianRouteStop,
+    EmergencySlotInsertion,
+    MileageFuelClaim,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -389,6 +395,10 @@ __all__ = [
     'ApplianceErrorTelemetry',
     'PredictivePmSchedule',
     'RepairReplaceEvaluation',
+    'DispatchWavePlan',
+    'TechnicianRouteStop',
+    'EmergencySlotInsertion',
+    'MileageFuelClaim',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
