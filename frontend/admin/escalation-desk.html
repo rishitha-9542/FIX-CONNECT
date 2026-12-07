@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Executive Escalation Desk</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Executive Grievance &amp; Regulatory Escalation Desk</h1>
+    <p>P1 consumer forum escalations &bull; Goodwill compensation caps &bull; Root cause closure</p>
+  </header>
+
+  <main class="container" id="escApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Open Grievances</span><strong id="kpiOpen">0</strong></div>
+      <div class="kpi-card"><span>Active P1</span><strong id="kpiP1">0</strong></div>
+      <div class="kpi-card"><span>Goodwill Disbursed</span><strong id="kpiGoodwill">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Regulatory Pending</span><strong id="kpiNotices">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Log Escalation Ticket</h2>
+        <form id="ticketForm">
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>Channel
+            <select name="channel">
+              <option value="APP">APP</option>
+              <option value="CONSUMER_FORUM">CONSUMER_FORUM</option>
+              <option value="SOCIAL">SOCIAL</option>
+              <option value="EMAIL">EMAIL</option>
+            </select>
+          </label>
+          <label>Severity
+            <select name="severity">
+              <option value="P1">P1</option>
+              <option value="P2" selected>P2</option>
+              <option value="P3">P3</option>
+            </select>
+          </label>
+          <label>Summary <input type="text" name="summary" required /></label>
+          <button type="submit" class="btn-primary">File Escalation</button>
+        </form>
+        <p id="escBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Escalation Queue</h2>
+      <table id="ticketsTable">
+        <thead>
+          <tr><th>Ticket Ref</th><th>Booking</th><th>Channel</th><th>Severity</th><th>Summary</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/escalation_desk/escalation.js"></script>
+</body>
+</html>

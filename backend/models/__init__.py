@@ -311,6 +311,12 @@ from backend.domains.spare_returns.models import (
     TechnicianCreditMemo,
     DefectiveVendorClaim,
 )
+from backend.domains.escalation_desk.models import (
+    GrievanceTicket,
+    GoodwillCompensation,
+    GrievanceRootCause,
+    RegulatoryNoticeTracker,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -559,6 +565,10 @@ __all__ = [
     'ReturnHubInspection',
     'TechnicianCreditMemo',
     'DefectiveVendorClaim',
+    'GrievanceTicket',
+    'GoodwillCompensation',
+    'GrievanceRootCause',
+    'RegulatoryNoticeTracker',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
