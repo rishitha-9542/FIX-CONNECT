@@ -443,6 +443,12 @@ from backend.domains.digital_warranty_cards.models import (
     WarrantyPreClaimCheck,
     WarrantyCoveragePerk,
 )
+from backend.domains.slot_surge_throttling.models import (
+    SlotCapacityGate,
+    OverflowWaitlistEntry,
+    RescheduleIncentiveVoucher,
+    HubLoadShedEvent,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -779,6 +785,10 @@ __all__ = [
     'WarrantyTransferRecord',
     'WarrantyPreClaimCheck',
     'WarrantyCoveragePerk',
+    'SlotCapacityGate',
+    'OverflowWaitlistEntry',
+    'RescheduleIncentiveVoucher',
+    'HubLoadShedEvent',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
