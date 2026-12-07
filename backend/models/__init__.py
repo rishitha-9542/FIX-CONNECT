@@ -263,6 +263,12 @@ from backend.domains.vendor_portal_sync.models import (
     PartSubstitutionRule,
     ThreeWayMatchAudit,
 )
+from backend.domains.fraud_telemetry.models import (
+    VelocityThresholdRule,
+    FraudAnomalySignal,
+    DeviceFingerprintLedger,
+    FraudPayoutHold,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -479,6 +485,10 @@ __all__ = [
     'VendorStockReservation',
     'PartSubstitutionRule',
     'ThreeWayMatchAudit',
+    'VelocityThresholdRule',
+    'FraudAnomalySignal',
+    'DeviceFingerprintLedger',
+    'FraudPayoutHold',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

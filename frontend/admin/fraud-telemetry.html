@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Fraud Telemetry &amp; Risk Console</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Fraud Telemetry &amp; Automated Payout Holds</h1>
+    <p>Velocity guards &bull; Device fingerprinting &bull; Real-time payout escrow freeze</p>
+  </header>
+
+  <main class="container" id="fraudApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Rules</span><strong id="kpiRules">0</strong></div>
+      <div class="kpi-card"><span>Open Signals</span><strong id="kpiSignals">0</strong></div>
+      <div class="kpi-card"><span>Blocked Devices</span><strong id="kpiDevices">0</strong></div>
+      <div class="kpi-card"><span>Held Payouts</span><strong id="kpiHeldAmt">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Configure Velocity Guard</h2>
+        <form id="velocityRuleForm">
+          <label>Entity Scope
+            <select name="entity_scope">
+              <option value="BOOKING">BOOKING</option>
+              <option value="TECHNICIAN" selected>TECHNICIAN</option>
+              <option value="CUSTOMER">CUSTOMER</option>
+              <option value="PAYMENT">PAYMENT</option>
+            </select>
+          </label>
+          <label>Metric Name <input type="text" name="metric_name" value="cash_cod_cancellations" required /></label>
+          <label>Max Events / Hr <input type="number" name="max_events_per_hour" value="3" min="1" required /></label>
+          <label>Risk Weight <input type="number" name="risk_weight" value="35" min="1" max="100" required /></label>
+          <label>Action on Breach
+            <select name="action_on_breach">
+              <option value="FLAG">FLAG</option>
+              <option value="CHALLENGE">CHALLENGE</option>
+              <option value="AUTO_HOLD" selected>AUTO_HOLD</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Save Velocity Rule</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Evaluate Live Telemetry Event</h2>
+        <form id="evaluateForm">
+          <label>Entity Type <input type="text" name="entity_type" value="TECHNICIAN" required /></label>
+          <label>Entity ID <input type="number" name="entity_id" value="4" min="1" required /></label>
+          <label>Metric Name <input type="text" name="metric_name" value="cash_cod_cancellations" required /></label>
+          <label>Events In Window <input type="number" name="events_in_window" value="7" min="0" required /></label>
+          <label>Pending Payout (&#8377;) <input type="number" name="payout_amount_inr" value="3200" min="0" step="0.01" /></label>
+          <button type="submit" class="btn-secondary">Score Risk</button>
+        </form>
+        <p id="fraudBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Anomaly Signals Queue</h2>
+      <table id="signalsTable">
+        <thead>
+          <tr><th>Signal Ref</th><th>Entity</th><th>Code</th><th>Severity</th><th>Status</th><th>Resolve</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/fraud_telemetry/fraud-console.js"></script>
+</body>
+</html>
