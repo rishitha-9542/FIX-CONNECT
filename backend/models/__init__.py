@@ -257,6 +257,12 @@ from backend.domains.dynamic_pricing_rules.models import (
     PricingQuoteSimulation,
     PricingSurgeOverride,
 )
+from backend.domains.vendor_portal_sync.models import (
+    VendorCatalogItem,
+    VendorStockReservation,
+    PartSubstitutionRule,
+    ThreeWayMatchAudit,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -469,6 +475,10 @@ __all__ = [
     'PricingRebateVoucher',
     'PricingQuoteSimulation',
     'PricingSurgeOverride',
+    'VendorCatalogItem',
+    'VendorStockReservation',
+    'PartSubstitutionRule',
+    'ThreeWayMatchAudit',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

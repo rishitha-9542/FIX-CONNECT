@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Vendor Portal Sync &amp; 3-Way Match</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Vendor Portal Sync &amp; 3-Way Match Desk</h1>
+    <p>Supplier spare part catalogs &bull; Automatic substitution fallback &bull; PO / GRN / Invoice audit</p>
+  </header>
+
+  <main class="container" id="vendorSyncApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active SKUs</span><strong id="kpiSkus">0</strong></div>
+      <div class="kpi-card"><span>Units Available</span><strong id="kpiUnits">0</strong></div>
+      <div class="kpi-card"><span>Active Reservations</span><strong id="kpiResv">0</strong></div>
+      <div class="kpi-card"><span>Held Invoices</span><strong id="kpiHeld">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Sync Vendor Catalog SKU</h2>
+        <form id="catalogForm">
+          <label>SKU Code <input type="text" name="sku_code" required placeholder="CMP-LG-220V" /></label>
+          <label>Vendor Name <input type="text" name="vendor_name" required placeholder="Apex Spares India" /></label>
+          <label>Part Name <input type="text" name="part_name" required placeholder="Inverter Compressor 1.5T" /></label>
+          <label>Device Category <input type="text" name="device_category" value="AIR_CONDITIONER" required /></label>
+          <label>Unit Cost (&#8377;) <input type="number" name="unit_cost_inr" min="1" step="0.01" required /></label>
+          <label>Available Qty <input type="number" name="available_qty" min="0" value="10" required /></label>
+          <button type="submit" class="btn-primary">Sync SKU</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Audit 3-Way PO / GRN / Invoice</h2>
+        <form id="matchForm">
+          <label>PO Number <input type="text" name="po_number" required placeholder="PO-2026-8841" /></label>
+          <label>PO Amount (&#8377;) <input type="number" name="po_amount_inr" step="0.01" required /></label>
+          <label>GRN Amount (&#8377;) <input type="number" name="grn_amount_inr" step="0.01" required /></label>
+          <label>Invoice Amount (&#8377;) <input type="number" name="invoice_amount_inr" step="0.01" required /></label>
+          <button type="submit" class="btn-secondary">Run 3-Way Audit</button>
+        </form>
+        <p id="vendorBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>3-Way Invoice Match Audits</h2>
+      <table id="matchesTable">
+        <thead>
+          <tr><th>Match Ref</th><th>PO Number</th><th>PO (&#8377;)</th><th>GRN (&#8377;)</th><th>Invoice (&#8377;)</th><th>Variance (&#8377;)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/vendor_portal_sync/vendor-sync.js"></script>
+</body>
+</html>
