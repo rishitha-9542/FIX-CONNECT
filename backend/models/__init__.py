@@ -413,6 +413,12 @@ from backend.domains.appliance_recall_notices.models import (
     RecallSafetyDispatch,
     OemRecallClaim,
 )
+from backend.domains.b2b_contract_slas.models import (
+    B2bSlaContractPolicy,
+    B2bMonthlySlaScorecard,
+    B2bSlaCreditNote,
+    B2bSlaBreachTicket,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -729,6 +735,10 @@ __all__ = [
     'RecalledCustomerAsset',
     'RecallSafetyDispatch',
     'OemRecallClaim',
+    'B2bSlaContractPolicy',
+    'B2bMonthlySlaScorecard',
+    'B2bSlaCreditNote',
+    'B2bSlaBreachTicket',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
