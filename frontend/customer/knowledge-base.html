@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - DIY Safety &amp; Error Code Guide</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="max-w-5xl mx-auto px-6 py-8">
+        <header class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Appliance Safety Guides &amp; Error Code Lookup</h1>
+                <p class="text-sm text-slate-400">Verified multilingual DIY safety steps &amp; brand error-code index</p>
+            </div>
+            <button id="refreshKbBtn" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Refresh Guides</button>
+        </header>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800 mb-6">
+            <h2 class="text-lg font-semibold text-white mb-3">Quick Error-Code Lookup</h2>
+            <form id="lookupCodeForm" class="flex flex-wrap gap-3">
+                <input id="lookupBrand" type="text" placeholder="Brand (e.g. LG)" class="px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                <input id="lookupCode" type="text" placeholder="Error Code (e.g. CH38)" class="px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">Lookup</button>
+            </form>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800">
+            <h2 class="text-lg font-semibold text-white mb-3">Published Guides &amp; Error Index</h2>
+            <p id="kbStatusMsg" class="text-xs text-slate-400 mb-3"></p>
+            <div id="kbList" class="space-y-2 text-sm text-slate-300"></div>
+        </section>
+    </main>
+    <script src="../js/knowledge_base_cms/kb-cms.js"></script>
+</body>
+</html>
