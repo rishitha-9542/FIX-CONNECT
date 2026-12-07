@@ -479,6 +479,12 @@ from backend.domains.promo_budget_controls.models import (
     CircuitBreakerTrip,
     CouponLockRule,
 )
+from backend.domains.dispatch_sla_heatmap.models import (
+    MicroZoneSlaBucket,
+    DispatchLatencySample,
+    MicroZoneSlaAlert,
+    ShiftReallocationOrder,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -839,6 +845,10 @@ __all__ = [
     'PromoBurnLedger',
     'CircuitBreakerTrip',
     'CouponLockRule',
+    'MicroZoneSlaBucket',
+    'DispatchLatencySample',
+    'MicroZoneSlaAlert',
+    'ShiftReallocationOrder',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
