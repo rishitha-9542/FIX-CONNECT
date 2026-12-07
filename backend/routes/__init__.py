@@ -72,6 +72,7 @@ from backend.domains.fraud_telemetry.routes import fraud_telemetry_bp
 from backend.domains.partner_onboarding.routes import partner_onboarding_bp
 from backend.domains.service_checklists.routes import service_checklists_bp
 from backend.domains.cash_collection.routes import cash_collection_bp
+from backend.domains.customer_chat_ops.routes import customer_chat_ops_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -142,7 +143,8 @@ ALL_BLUEPRINTS = [
     fraud_telemetry_bp,
     partner_onboarding_bp,
     service_checklists_bp,
-    cash_collection_bp
+    cash_collection_bp,
+    customer_chat_ops_bp
 ]
 
 
