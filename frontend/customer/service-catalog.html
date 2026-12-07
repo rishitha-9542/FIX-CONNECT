@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Service Catalog &amp; Seasonal Bundles</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Appliance Service Catalog &amp; Seasonal Bundles</h1>
+    <p>Transparent flat-rate menus &bull; &#8377;0 booking fee &bull; Seasonal combo discounts</p>
+  </header>
+
+  <main class="container" id="catalogApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Packages</span><strong id="kpiPackages">0</strong></div>
+      <div class="kpi-card"><span>Seasonal Bundles</span><strong id="kpiBundles">0</strong></div>
+      <div class="kpi-card"><span>Bundle Orders</span><strong id="kpiOrders">0</strong></div>
+      <div class="kpi-card"><span>Total Customer Savings</span><strong id="kpiSavings">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Publish Service Package</h2>
+        <form id="pkgForm">
+          <label>Category <input type="text" name="device_category" value="AIR_CONDITIONER" required /></label>
+          <label>Package Name <input type="text" name="package_name" required placeholder="Jet Pump Deep Clean + Gas Check" /></label>
+          <label>Flat Rate (&#8377;) <input type="number" name="base_rate_inr" value="599" min="99" required /></label>
+          <label>Doorstep Inspection (&#8377;) <input type="number" name="inspection_fee_inr" value="199" max="199" min="0" /></label>
+          <button type="submit" class="btn-primary">Add Package</button>
+        </form>
+        <p id="catBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Service Packages Menu</h2>
+      <table id="packagesTable">
+        <thead>
+          <tr><th>Code</th><th>Category</th><th>Package</th><th>Rate (&#8377;)</th><th>Inspection (&#8377;)</th><th>Warranty</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/service_catalog_v2/catalog.js"></script>
+</body>
+</html>
