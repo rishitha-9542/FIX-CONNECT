@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect DPDP Privacy &amp; Audit Compliance</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>DPDP Privacy Governance &amp; Audit Compliance</h1>
+    <p>Data retention schedules &bull; Consent receipt ledger &bull; DSAR export &amp; erasure</p>
+  </header>
+
+  <main class="container" id="complianceApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Retention Policies</span><strong id="kpiPolicies">0</strong></div>
+      <div class="kpi-card"><span>Consent Receipts</span><strong id="kpiConsents">0</strong></div>
+      <div class="kpi-card"><span>Open DSAR Queue</span><strong id="kpiDsars">0</strong></div>
+      <div class="kpi-card"><span>Records Redacted</span><strong id="kpiRedacted">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Define Retention Policy</h2>
+        <form id="policyForm">
+          <label>Data Category <input type="text" name="data_category" value="CALL_RECORDINGS" required /></label>
+          <label>Retention Days <input type="number" name="retention_days" min="30" max="3650" value="180" required /></label>
+          <label>Purge Action
+            <select name="purge_action">
+              <option value="ANONYMIZE" selected>ANONYMIZE</option>
+              <option value="HARD_DELETE">HARD_DELETE</option>
+              <option value="ARCHIVE">ARCHIVE</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Publish Policy</button>
+        </form>
+        <p id="audBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>DSAR Fulfillment Queue</h2>
+      <table id="dsarTable">
+        <thead>
+          <tr><th>Request Ref</th><th>User ID</th><th>Type</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/audit_compliance/compliance.js"></script>
+</body>
+</html>

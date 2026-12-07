@@ -317,6 +317,12 @@ from backend.domains.escalation_desk.models import (
     GrievanceRootCause,
     RegulatoryNoticeTracker,
 )
+from backend.domains.audit_compliance.models import (
+    DataRetentionPolicy,
+    UserConsentReceipt,
+    DataSubjectRequest,
+    RetentionPurgeLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -569,6 +575,10 @@ __all__ = [
     'GoodwillCompensation',
     'GrievanceRootCause',
     'RegulatoryNoticeTracker',
+    'DataRetentionPolicy',
+    'UserConsentReceipt',
+    'DataSubjectRequest',
+    'RetentionPurgeLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
