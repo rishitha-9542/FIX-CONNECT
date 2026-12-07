@@ -219,6 +219,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "cco_support_threads",
         "cco_thread_messages",
         "cco_sla_escalations",
+        "flt_vehicles",
+        "flt_service_logs",
+        "flt_ev_charge_sessions",
+        "flt_compliance_alerts",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -285,4 +289,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261207_45"
+    assert alembic_rev == "20261207_46"
