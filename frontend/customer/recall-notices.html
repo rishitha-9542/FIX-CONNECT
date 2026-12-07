@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect OEM Safety Recalls &amp; Zero-Fee Remedies</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>OEM Safety Recall Checker &amp; Remedy Campaigns</h1>
+    <p>Serial prefix lookup &bull; &#8377;0 booking &amp; &#8377;0 recall inspection &bull; OEM reimbursement claims</p>
+  </header>
+
+  <main class="container" id="recallApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Bulletins</span><strong id="kpiBulletins">0</strong></div>
+      <div class="kpi-card"><span>Affected Assets</span><strong id="kpiAffected">0</strong></div>
+      <div class="kpi-card"><span>Remedied Units</span><strong id="kpiRemedied">0</strong></div>
+      <div class="kpi-card"><span>OEM Claims Filed</span><strong id="kpiClaims">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Check Appliance Serial for Recall</h2>
+        <form id="matchForm">
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>Appliance Serial Number <input type="text" name="serial_number" required placeholder="WHR-2025-8812" /></label>
+          <button type="submit" class="btn-primary">Check Recall Eligibility</button>
+        </form>
+        <p id="recBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Active Recall Bulletins</h2>
+      <table id="bulletinsTable">
+        <thead>
+          <tr><th>Code</th><th>OEM</th><th>Category</th><th>Serial Prefix</th><th>Hazard</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/appliance_recall_notices/recalls.js"></script>
+</body>
+</html>

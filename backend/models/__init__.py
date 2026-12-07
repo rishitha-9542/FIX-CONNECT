@@ -407,6 +407,12 @@ from backend.domains.api_webhook_dispatch.models import (
     WebhookAttemptTrace,
     WebhookReplayAudit,
 )
+from backend.domains.appliance_recall_notices.models import (
+    OemRecallBulletin,
+    RecalledCustomerAsset,
+    RecallSafetyDispatch,
+    OemRecallClaim,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -719,6 +725,10 @@ __all__ = [
     'WebhookDeliveryJob',
     'WebhookAttemptTrace',
     'WebhookReplayAudit',
+    'OemRecallBulletin',
+    'RecalledCustomerAsset',
+    'RecallSafetyDispatch',
+    'OemRecallClaim',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
