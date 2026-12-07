@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect B2B Contract SLAs &amp; Credit Notes</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Corporate B2B SLA Governance &amp; Credit Desk</h1>
+    <p>Facility uptime targets &bull; Breach incident logs &bull; Automated SLA penalty credit notes</p>
+  </header>
+
+  <main class="container" id="b2bSlaApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Contracts</span><strong id="kpiContracts">0</strong></div>
+      <div class="kpi-card"><span>Monthly Scorecards</span><strong id="kpiScorecards">0</strong></div>
+      <div class="kpi-card"><span>Breached Months</span><strong id="kpiBreached">0</strong></div>
+      <div class="kpi-card"><span>SLA Credits Issued</span><strong id="kpiCredits">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Register B2B SLA Policy</h2>
+        <form id="slaForm">
+          <label>Account Name <input type="text" name="account_name" required placeholder="WeWork Galaxy Bengaluru" /></label>
+          <label>Monthly Retainer (&#8377;) <input type="number" name="monthly_retainer_inr" value="50000" min="1000" required /></label>
+          <label>Uptime Target (%) <input type="number" name="uptime_target_pct" step="0.1" value="98.0" min="80" max="100" required /></label>
+          <button type="submit" class="btn-primary">Publish Contract SLA</button>
+        </form>
+        <p id="bcsBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Monthly SLA Scorecards</h2>
+      <table id="scorecardsTable">
+        <thead>
+          <tr><th>Scorecard Ref</th><th>Month</th><th>Total Tickets</th><th>Breached</th><th>Uptime %</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/b2b_contract_slas/b2b-slas.js"></script>
+</body>
+</html>
