@@ -191,6 +191,12 @@ from backend.domains.quote_negotiation.models import (
     QuoteCounterOffer,
     QuoteLockRevision,
 )
+from backend.domains.rbac_governance.models import (
+    RolePermissionMatrix,
+    UserScopedGrant,
+    MakerCheckerRequest,
+    SensitiveAccessAudit,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -359,6 +365,10 @@ __all__ = [
     'QuoteOptionTier',
     'QuoteCounterOffer',
     'QuoteLockRevision',
+    'RolePermissionMatrix',
+    'UserScopedGrant',
+    'MakerCheckerRequest',
+    'SensitiveAccessAudit',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

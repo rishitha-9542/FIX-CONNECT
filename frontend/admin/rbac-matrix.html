@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fine-Grained RBAC Matrix &amp; Maker-Checker Governance - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/workflow-builder.html">Workflow Rules</a>
+        <a href="/admin/finance-reconciliation.html">Finance Recon</a>
+        <a href="/admin/rbac-matrix.html" class="active">RBAC &amp; Maker-Checker</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>Fine-Grained RBAC Matrix &amp; Maker-Checker Governance</h1>
+        <p>Manage role permission matrices, time-bounded user elevations, dual-control approval queues, live capability evaluation, and tamper-evident sensitive audits.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="refreshGovernanceBtn" type="button" class="fc-btn fc-btn-secondary">Refresh Console</button>
+        <button id="verifyChainBtn" type="button" class="fc-btn fc-btn-primary">Verify Audit Hash Chain</button>
+      </div>
+    </div>
+
+    <div id="rgAlert" class="fc-alert" style="display:none;" role="status"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Active Matrix Rules</div>
+          <div class="fc-kpi-value" id="kpiActiveRules">0</div>
+          <div class="fc-kpi-sub" id="kpiDualControlRules">0 dual-control</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Active Scoped Grants</div>
+          <div class="fc-kpi-value" id="kpiActiveGrants">0</div>
+          <div class="fc-kpi-sub" id="kpiBreakglassGrants">0 emergency breakglass</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Pending Maker-Checker</div>
+          <div class="fc-kpi-value" id="kpiPendingMc">0</div>
+          <div class="fc-kpi-sub" id="kpiBreachedMc">0 SLA breached</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Denied / Critical Audits</div>
+          <div class="fc-kpi-value" id="kpiDeniedAudits">0</div>
+          <div class="fc-kpi-sub" id="kpiChainStatus">Chain status: PENDING</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Configure Role Permission Rule</h2>
+        <form id="matrixRuleForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="ruleRoleName">Role</label>
+              <select id="ruleRoleName">
+                <option value="ADMIN">ADMIN</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                <option value="FINANCE_ADMIN">FINANCE_ADMIN</option>
+                <option value="OPS_ADMIN">OPS_ADMIN</option>
+                <option value="AUDITOR">AUDITOR</option>
+                <option value="TECHNICIAN">TECHNICIAN</option>
+                <option value="CUSTOMER">CUSTOMER</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="ruleEffect">Effect</label>
+              <select id="ruleEffect">
+                <option value="ALLOW">ALLOW</option>
+                <option value="DENY">DENY</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="rulePermissionKey">Permission Key</label>
+              <input id="rulePermissionKey" type="text" placeholder="escrow.vault.release" required />
+            </div>
+            <div class="fc-field">
+              <label for="ruleResourceScope">Resource Scope</label>
+              <input id="ruleResourceScope" type="text" value="GLOBAL" placeholder="GLOBAL or BRANCH:VJA-01" required />
+            </div>
+          </div>
+
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="ruleRiskTier">Risk Tier (auto-classified if blank)</label>
+              <select id="ruleRiskTier">
+                <option value="">Auto-Classify</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="ruleQuorum">Min Checker Quorum</label>
+              <input id="ruleQuorum" type="number" min="1" max="5" value="1" required />
+            </div>
+          </div>
+
+          <div class="fc-field">
+            <label for="ruleDescription">Description</label>
+            <input id="ruleDescription" type="text" placeholder="Escrow settlement release governance rule" maxlength="255" />
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 14px;">
+            <label><input id="ruleRequiresMc" type="checkbox" /> Requires Maker-Checker</label>
+            <label><input id="ruleUpsert" type="checkbox" checked /> Upsert if Role/Permission/Scope exists</label>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="fc-btn fc-btn-primary">Save Matrix Rule</button>
+            <button type="button" id="previewDiffBtn" class="fc-btn fc-btn-secondary">Preview Policy Diff</button>
+          </div>
+        </form>
+        <div id="diffPreviewBox" style="margin-top:12px;display:none;"></div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Evaluate Effective Capability</h2>
+        <form id="evaluateForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="evalUserId">Target User ID</label>
+              <input id="evalUserId" type="number" min="1" placeholder="1" required />
+            </div>
+            <div class="fc-field">
+              <label for="evalResourceScope">Resource Scope</label>
+              <input id="evalResourceScope" type="text" value="GLOBAL" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="evalPermissionKey">Permission Key</label>
+            <input id="evalPermissionKey" type="text" placeholder="bookings.refund.issue" required />
+          </div>
+          <div style="margin:8px 0 14px;">
+            <label><input id="evalApprovedMc" type="checkbox" /> Simulate with Approved Maker-Checker Token</label>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Evaluate Effective Permission</button>
+        </form>
+
+        <div id="evalResultBox" style="margin-top:14px;display:none;padding:12px;border:1px solid #d1d5db;border-radius:8px;"></div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;">Role Permission Matrix</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="filterMatrixRole" aria-label="Filter Matrix Role">
+            <option value="">All Roles</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+            <option value="FINANCE_ADMIN">FINANCE_ADMIN</option>
+            <option value="OPS_ADMIN">OPS_ADMIN</option>
+            <option value="AUDITOR">AUDITOR</option>
+            <option value="TECHNICIAN">TECHNICIAN</option>
+            <option value="CUSTOMER">CUSTOMER</option>
+          </select>
+          <select id="filterMatrixRisk" aria-label="Filter Matrix Risk">
+            <option value="">All Risk Tiers</option>
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </div>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Role</th>
+              <th>Permission Key</th>
+              <th>Scope</th>
+              <th>Effect</th>
+              <th>Risk</th>
+              <th>Maker-Checker</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="matrixTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Grant User Scoped Override / Elevation</h2>
+        <form id="userGrantForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="grantUserId">Target User ID</label>
+              <input id="grantUserId" type="number" min="1" required />
+            </div>
+            <div class="fc-field">
+              <label for="grantEffect">Effect</label>
+              <select id="grantEffect">
+                <option value="ALLOW">ALLOW</option>
+                <option value="DENY">DENY</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="grantPermissionKey">Permission Key</label>
+              <input id="grantPermissionKey" type="text" placeholder="bookings.refund.issue" required />
+            </div>
+            <div class="fc-field">
+              <label for="grantResourceScope">Resource Scope</label>
+              <input id="grantResourceScope" type="text" value="GLOBAL" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="grantMode">Elevation Mode</label>
+              <select id="grantMode">
+                <option value="TIME_BOUNDED">TIME_BOUNDED</option>
+                <option value="PERMANENT">PERMANENT</option>
+                <option value="EMERGENCY_BREAKGLASS">EMERGENCY_BREAKGLASS</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="grantTtlMinutes">TTL (Minutes, for time-bounded)</label>
+              <input id="grantTtlMinutes" type="number" min="1" value="120" />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="grantReason">Justification Reason</label>
+            <input id="grantReason" type="text" placeholder="Month-end reconciliation elevated window" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Create User Scoped Grant</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Initiate Maker-Checker Dual-Approval Request</h2>
+        <form id="makerCheckerForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="mcActionType">Action Type</label>
+              <select id="mcActionType">
+                <option value="GRANT_ELEVATION">GRANT_ELEVATION</option>
+                <option value="MATRIX_RULE_UPSERT">MATRIX_RULE_UPSERT</option>
+                <option value="REVOKE_GRANT">REVOKE_GRANT</option>
+                <option value="SENSITIVE_OPERATION">SENSITIVE_OPERATION</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="mcTargetUserId">Target User ID (optional)</label>
+              <input id="mcTargetUserId" type="number" min="1" />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="mcPermissionKey">Permission Key</label>
+              <input id="mcPermissionKey" type="text" placeholder="escrow.vault.release" required />
+            </div>
+            <div class="fc-field">
+              <label for="mcResourceScope">Resource Scope</label>
+              <input id="mcResourceScope" type="text" value="GLOBAL" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="mcRequiredQuorum">Required Quorum (1..5)</label>
+              <input id="mcRequiredQuorum" type="number" min="1" max="5" value="1" />
+            </div>
+            <div class="fc-field">
+              <label for="mcSlaHours">SLA Deadline (Hours)</label>
+              <input id="mcSlaHours" type="number" min="1" max="168" value="12" />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="mcJustification">Business Justification</label>
+            <input id="mcJustification" type="text" placeholder="Release high-value contractor escrow batch" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Submit to Checker Queue</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Active User Scoped Grants &amp; Elevations</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Grant Ref</th>
+              <th>User</th>
+              <th>Permission</th>
+              <th>Scope</th>
+              <th>Effect</th>
+              <th>Mode</th>
+              <th>Expires At</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="grantsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;">Maker-Checker Dual-Approval Queue</h2>
+        <select id="filterMcStatus" aria-label="Filter Maker-Checker Status">
+          <option value="">All Statuses</option>
+          <option value="PENDING">PENDING</option>
+          <option value="PARTIALLY_APPROVED">PARTIALLY_APPROVED</option>
+          <option value="EXECUTED">EXECUTED</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="REJECTED">REJECTED</option>
+          <option value="EXPIRED">EXPIRED</option>
+        </select>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Action</th>
+              <th>Permission / Scope</th>
+              <th>Risk</th>
+              <th>Maker / Target</th>
+              <th>Quorum</th>
+              <th>Status / SLA</th>
+              <th>Checker Decision</th>
+            </tr>
+          </thead>
+          <tbody id="mcQueueBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;">Immutable Sensitive Access Audit Trail</h2>
+        <select id="filterAuditDecision" aria-label="Filter Audit Decision">
+          <option value="">All Decisions</option>
+          <option value="ALLOWED">ALLOWED</option>
+          <option value="DENIED">DENIED</option>
+          <option value="CHALLENGE_REQUIRED">CHALLENGE_REQUIRED</option>
+          <option value="EXECUTED">EXECUTED</option>
+          <option value="REVOKED">REVOKED</option>
+        </select>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Audit Ref</th>
+              <th>Actor</th>
+              <th>Permission / Scope</th>
+              <th>Decision</th>
+              <th>Risk</th>
+              <th>Reason Code</th>
+              <th>Hash Prefix</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="auditsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/rbac_governance/rbac-matrix.js"></script>
+</body>
+</html>

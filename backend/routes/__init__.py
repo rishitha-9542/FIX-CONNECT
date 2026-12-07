@@ -56,6 +56,7 @@ from backend.domains.bi_cohorts.routes import bi_cohorts_bp
 from backend.domains.customer_feedback.routes import customer_feedback_bp
 from backend.domains.field_telemetry.routes import field_telemetry_bp
 from backend.domains.quote_negotiation.routes import quote_negotiation_bp
+from backend.domains.rbac_governance.routes import rbac_governance_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -110,7 +111,8 @@ ALL_BLUEPRINTS = [
     bi_cohorts_bp,
     customer_feedback_bp,
     field_telemetry_bp,
-    quote_negotiation_bp
+    quote_negotiation_bp,
+    rbac_governance_bp
 ]
 
 
