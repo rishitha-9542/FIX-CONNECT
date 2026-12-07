@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Reverse Logistics &amp; Spare Returns</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Spare Part Returns (RMA) &amp; Credit Memos</h1>
+    <p>Unused van stock returns &bull; Hub QC grading &bull; Defective DOA vendor recovery</p>
+  </header>
+
+  <main class="container" id="returnsApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Total RMAs</span><strong id="kpiRmas">0</strong></div>
+      <div class="kpi-card"><span>Credited RMAs</span><strong id="kpiCredited">0</strong></div>
+      <div class="kpi-card"><span>Net Credited</span><strong id="kpiNet">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Vendor Claims</span><strong id="kpiClaims">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Initiate Spare Part Return</h2>
+        <form id="rmaForm">
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>SKU Code <input type="text" name="sku_code" required placeholder="CMP-LG-220V" /></label>
+          <label>Qty Returned <input type="number" name="qty_returned" min="1" value="1" required /></label>
+          <label>Original Unit Cost (&#8377;) <input type="number" name="original_unit_cost_inr" step="0.01" min="1" required /></label>
+          <label>Reason
+            <select name="return_reason">
+              <option value="UNUSED_JOB_CANCELLED">UNUSED_JOB_CANCELLED</option>
+              <option value="DEFECTIVE_DOA">DEFECTIVE_DOA</option>
+              <option value="WRONG_SPEC">WRONG_SPEC</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Create RMA</button>
+        </form>
+        <p id="sprBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>RMA Queue</h2>
+      <table id="rmaTable">
+        <thead>
+          <tr><th>RMA Ref</th><th>Tech</th><th>SKU</th><th>Qty</th><th>Reason</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/spare_returns/returns.js"></script>
+</body>
+</html>

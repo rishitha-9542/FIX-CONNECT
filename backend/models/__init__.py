@@ -305,6 +305,12 @@ from backend.domains.holiday_capacity.models import (
     ZoneCapacityQuota,
     HolidayCapacityReservation,
 )
+from backend.domains.spare_returns.models import (
+    SpareReturnAuthorization,
+    ReturnHubInspection,
+    TechnicianCreditMemo,
+    DefectiveVendorClaim,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -549,6 +555,10 @@ __all__ = [
     'StandbyRosterSlot',
     'ZoneCapacityQuota',
     'HolidayCapacityReservation',
+    'SpareReturnAuthorization',
+    'ReturnHubInspection',
+    'TechnicianCreditMemo',
+    'DefectiveVendorClaim',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
