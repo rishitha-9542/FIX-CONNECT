@@ -9,14 +9,10 @@ from backend.domains.customer_subscriptions.models import (
     SubscriptionBenefitRedemption,
     SubscriptionDunningAttempt,
 )
-from backend.domains.customer_subscriptions.routes import customer_subscriptions_bp
-from backend.domains.customer_subscriptions.service import CustomerSubscriptionService
 
 __all__ = [
     'MembershipPlan',
     'CustomerSubscription',
     'SubscriptionBenefitRedemption',
     'SubscriptionDunningAttempt',
-    'CustomerSubscriptionService',
-    'customer_subscriptions_bp',
 ]
