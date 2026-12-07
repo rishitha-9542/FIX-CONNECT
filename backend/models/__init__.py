@@ -179,6 +179,12 @@ from backend.domains.customer_feedback.models import (
     ReviewModerationTicket,
     DetractorRecoveryAction,
 )
+from backend.domains.field_telemetry.models import (
+    TelemetryGeofenceZone,
+    TechnicianCheckinPing,
+    EtaDriftForecast,
+    OnSiteSafetyChecklist,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -339,6 +345,10 @@ __all__ = [
     'PostRepairSurveyResponse',
     'ReviewModerationTicket',
     'DetractorRecoveryAction',
+    'TelemetryGeofenceZone',
+    'TechnicianCheckinPing',
+    'EtaDriftForecast',
+    'OnSiteSafetyChecklist',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

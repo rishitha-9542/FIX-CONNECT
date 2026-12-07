@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Check-In &amp; Safety Console - FixConnect Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="bi bi-wrench"></i></div>
+        <span>FixConnect <span class="text-warning">Pro</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-technician">Technician</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Operations</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="requests.html" class="fc-sidebar-link"><i class="bi bi-inbox"></i> Booking Requests</a></li>
+        <li class="fc-sidebar-item"><a href="active-job.html" class="fc-sidebar-link"><i class="bi bi-gear-wide-connected"></i> Active Jobs &amp; Visit Flow</a></li>
+        <li class="fc-sidebar-item"><a href="field-checkin.html" class="fc-sidebar-link active"><i class="bi bi-geo-alt-fill"></i> Field Check-In &amp; Safety</a></li>
+        <li class="fc-sidebar-item"><a href="completed-jobs.html" class="fc-sidebar-link"><i class="bi bi-check2-all"></i> Completed Jobs</a></li>
+        <li class="fc-sidebar-label">Compliance &amp; Roster</li>
+        <li class="fc-sidebar-item"><a href="compliance.html" class="fc-sidebar-link"><i class="bi bi-shield-check"></i> KYC &amp; Compliance</a></li>
+        <li class="fc-sidebar-item"><a href="shifts-leave.html" class="fc-sidebar-link"><i class="bi bi-calendar-week"></i> Shifts &amp; Leave</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button type="button" class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Pro Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Field Telemetry &amp; Safety Console</li>
+          </ul>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary" id="ftTechIdentityBadge">Authenticating...</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="ftRefreshBtn">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Field Geo-Fence Check-In &amp; Safety Verification</h1>
+            <p class="fc-page-subtitle">Transmit live GPS telemetry, monitor traffic-band ETA drift, and clear mandatory electrical safety gates before repair.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-secondary p-2 px-3" id="ftCurrentStageBadge">Stage: IDLE</span>
+            <span class="badge bg-warning text-dark p-2 px-3" id="ftSafetyGateBadge">Safety Gate: PENDING</span>
+          </div>
+        </div>
+
+        <div id="ftAlertBanner" class="alert d-none mb-4" role="alert"></div>
+
+        <!-- Live Telemetry & ETA KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="text-muted small fw-semibold">Target Distance &amp; Bearing</div>
+              <div class="h4 fw-bold mb-1" id="ftKpiDistance">-- km</div>
+              <div class="small text-muted" id="ftKpiBearing">Bearing: --</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="text-muted small fw-semibold">Live ETA &amp; Traffic Drift</div>
+              <div class="h4 fw-bold mb-1" id="ftKpiEta">-- min</div>
+              <div class="small text-muted" id="ftKpiDrift">Baseline vs Drift: --</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="text-muted small fw-semibold">SLA Breach Risk</div>
+              <div class="h4 fw-bold mb-1" id="ftKpiRiskLevel">--</div>
+              <div class="small text-muted" id="ftKpiRiskScore">Score: -- / 100</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="text-muted small fw-semibold">Geo-Fence &amp; Route Integrity</div>
+              <div class="h4 fw-bold mb-1" id="ftKpiGeofence">Outside</div>
+              <div class="small text-muted" id="ftKpiAnomaly">Route: Normal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <!-- GPS Check-In & ETA Drift Form -->
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-broadcast-pin text-primary me-2"></i>Live Geo-Fence Check-In Ping</h2>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="ftUseDeviceGpsBtn">
+                  <i class="bi bi-crosshair"></i> Device GPS
+                </button>
+              </div>
+
+              <form id="ftCheckinForm">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftBookingSelect">Assigned Booking</label>
+                    <select class="form-select fc-input" id="ftBookingSelect">
+                      <option value="">-- Enter Booking ID below --</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftBookingIdInput">Booking ID <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="ftBookingIdInput" placeholder="e.g. BK-1001" required>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftStageSelect">Check-In Stage <span class="text-danger">*</span></label>
+                    <select class="form-select fc-input" id="ftStageSelect" required>
+                      <option value="DISPATCHED">DISPATCHED</option>
+                      <option value="EN_ROUTE" selected>EN_ROUTE</option>
+                      <option value="GEOFENCE_ENTERED">GEOFENCE_ENTERED</option>
+                      <option value="ON_SITE_ARRIVED">ON_SITE_ARRIVED</option>
+                      <option value="WORK_STARTED">WORK_STARTED</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftTrafficBandSelect">Traffic Band</label>
+                    <select class="form-select fc-input" id="ftTrafficBandSelect">
+                      <option value="">Auto (Time / Zone)</option>
+                      <option value="OFF_PEAK">OFF_PEAK (32 km/h)</option>
+                      <option value="MIDDAY">MIDDAY (26 km/h)</option>
+                      <option value="PEAK_MORNING">PEAK_MORNING (19 km/h)</option>
+                      <option value="PEAK_EVENING">PEAK_EVENING (17 km/h)</option>
+                      <option value="SEVERE_CONGESTION">SEVERE_CONGESTION (12 km/h)</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftCurrLatInput">Current Latitude <span class="text-danger">*</span></label>
+                    <input type="number" step="0.000001" class="form-control fc-input" id="ftCurrLatInput" placeholder="16.506200" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftCurrLonInput">Current Longitude <span class="text-danger">*</span></label>
+                    <input type="number" step="0.000001" class="form-control fc-input" id="ftCurrLonInput" placeholder="80.648000" required>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftTargetLatInput">Customer Target Lat</label>
+                    <input type="number" step="0.000001" class="form-control fc-input" id="ftTargetLatInput" placeholder="16.512500">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftTargetLonInput">Customer Target Lon</label>
+                    <input type="number" step="0.000001" class="form-control fc-input" id="ftTargetLonInput" placeholder="80.629000">
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftSpeedInput">Speed (km/h)</label>
+                    <input type="number" step="0.1" min="0" max="180" class="form-control fc-input" id="ftSpeedInput" value="24">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftAccuracyInput">Accuracy (m)</label>
+                    <input type="number" step="1" min="1" max="2000" class="form-control fc-input" id="ftAccuracyInput" value="12">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftZoneSelect">Zone Override</label>
+                    <select class="form-select fc-input" id="ftZoneSelect">
+                      <option value="">Auto-Detect Active Zone</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="fc-label" for="ftPingNotesInput">Telemetry Notes</label>
+                    <input type="text" class="form-control fc-input" id="ftPingNotesInput" placeholder="Crossing Benz Circle flyover towards customer lane">
+                  </div>
+
+                  <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                    <button type="submit" class="fc-btn fc-btn-primary">
+                      <i class="bi bi-send-fill me-1"></i> Transmit Check-In Ping
+                    </button>
+                    <button type="button" class="fc-btn fc-btn-secondary" id="ftRecomputeEtaBtn">
+                      <i class="bi bi-speedometer2 me-1"></i> Recompute ETA Drift
+                    </button>
+                    <button type="button" class="btn btn-outline-dark btn-sm ms-auto" id="ftLoadLiveBookingBtn">
+                      <i class="bi bi-search me-1"></i> Load Booking Telemetry
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Mandatory Pre-Repair Safety Checklist Form -->
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-shield-exclamation text-warning me-2"></i>Pre-Repair Electrical &amp; PPE Safety Gate</h2>
+                <span class="badge bg-info text-dark">IS / CEA Norm</span>
+              </div>
+
+              <form id="ftSafetyForm">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftSafetyBookingId">Booking ID <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control fc-input" id="ftSafetyBookingId" placeholder="e.g. BK-1001" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="fc-label" for="ftApplianceCatInput">Appliance Category</label>
+                    <select class="form-select fc-input" id="ftApplianceCatInput">
+                      <option value="AC">Air Conditioner</option>
+                      <option value="REFRIGERATOR">Refrigerator</option>
+                      <option value="WASHING_MACHINE">Washing Machine</option>
+                      <option value="MICROWAVE">Microwave Oven</option>
+                      <option value="RO_PURIFIER">RO Water Purifier</option>
+                      <option value="GENERAL">General Appliance</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftLineVoltageInput">Line Voltage (V) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.1" min="0" max="500" class="form-control fc-input" id="ftLineVoltageInput" value="230.0" required>
+                    <div class="form-text">Safe: 195V - 255V</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftNeutralEarthInput">Neutral-Earth (V) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.1" min="0" max="250" class="form-control fc-input" id="ftNeutralEarthInput" value="1.5" required>
+                    <div class="form-text">Safe: &le; 5.0V</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="fc-label" for="ftLeakageCurrentInput">Leakage (mA)</label>
+                    <input type="number" step="0.1" min="0" max="500" class="form-control fc-input" id="ftLeakageCurrentInput" value="2.0" required>
+                    <div class="form-text">Safe: &le; 30.0 mA</div>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="fc-label" for="ftEarthingSelect">Socket Earthing Continuity <span class="text-danger">*</span></label>
+                    <select class="form-select fc-input" id="ftEarthingSelect" required>
+                      <option value="PROPER" selected>PROPER (Verified Earth Continuity)</option>
+                      <option value="WEAK">WEAK (High Earth Resistance)</option>
+                      <option value="OPEN_GROUND">OPEN_GROUND (No Earth Connection)</option>
+                      <option value="REVERSED_POLARITY">REVERSED_POLARITY (Phase/Neutral Swapped)</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="form-check p-2 border rounded bg-light">
+                      <input class="form-check-input ms-1" type="checkbox" id="ftChkMcbIsolated">
+                      <label class="form-check-label ms-2 small fw-semibold" for="ftChkMcbIsolated">MCB / Mains Isolated</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check p-2 border rounded bg-light">
+                      <input class="form-check-input ms-1" type="checkbox" id="ftChkGloves">
+                      <label class="form-check-label ms-2 small fw-semibold" for="ftChkGloves">1000V Insulated Gloves</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check p-2 border rounded bg-light">
+                      <input class="form-check-input ms-1" type="checkbox" id="ftChkBoots">
+                      <label class="form-check-label ms-2 small fw-semibold" for="ftChkBoots">Dielectric Safety Boots</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check p-2 border rounded bg-light">
+                      <input class="form-check-input ms-1" type="checkbox" id="ftChkRefrigerant" checked>
+                      <label class="form-check-label ms-2 small fw-semibold" for="ftChkRefrigerant">Refrigerant / Gas Safe</label>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="fc-label" for="ftSafetyNotesInput">Inspection &amp; Hazard Notes</label>
+                    <input type="text" class="form-control fc-input" id="ftSafetyNotesInput" placeholder="Verified socket earthing with CAT-III tester before opening chassis">
+                  </div>
+
+                  <div class="col-12 pt-2">
+                    <button type="submit" class="fc-btn fc-btn-primary w-100">
+                      <i class="bi bi-shield-check me-1"></i> Submit Mandatory Safety Verification
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Logs & Zones -->
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Telemetry Pings &amp; ETA Drift</h2>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Booking</th>
+                      <th>Stage</th>
+                      <th>Dist / Zone</th>
+                      <th>Flags</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ftPingsTableBody">
+                    <tr><td colspan="5" class="text-muted text-center py-3">Loading telemetry pings...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h2 class="h6 fw-bold mb-3"><i class="bi bi-clipboard2-check text-success me-2"></i>Submitted Pre-Repair Safety Checklists</h2>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Ref / Booking</th>
+                      <th>Voltage / Earth</th>
+                      <th>Score</th>
+                      <th>Status</th>
+                      <th>Notes / Issues</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ftSafetyTableBody">
+                    <tr><td colspan="5" class="text-muted text-center py-3">Loading safety checklists...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="fc-card p-4">
+              <h2 class="h6 fw-bold mb-3"><i class="bi bi-bounding-box-circles text-info me-2"></i>Active Operational Geo-Fence Zones</h2>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Zone Code</th>
+                      <th>Name &amp; City</th>
+                      <th>Center (Lat, Lon)</th>
+                      <th>Radius</th>
+                      <th>SLA Target</th>
+                      <th>Traffic Band</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ftZonesTableBody">
+                    <tr><td colspan="6" class="text-muted text-center py-3">Loading geo-fence zones...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/field_telemetry/field-checkin.js"></script>
+</body>
+</html>

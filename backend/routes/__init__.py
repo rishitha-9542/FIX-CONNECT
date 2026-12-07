@@ -54,6 +54,7 @@ from backend.domains.workflow_rules.routes import workflow_rules_bp
 from backend.domains.scheduled_exports.routes import scheduled_exports_bp
 from backend.domains.bi_cohorts.routes import bi_cohorts_bp
 from backend.domains.customer_feedback.routes import customer_feedback_bp
+from backend.domains.field_telemetry.routes import field_telemetry_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -106,7 +107,8 @@ ALL_BLUEPRINTS = [
     workflow_rules_bp,
     scheduled_exports_bp,
     bi_cohorts_bp,
-    customer_feedback_bp
+    customer_feedback_bp,
+    field_telemetry_bp
 ]
 
 
