@@ -94,6 +94,7 @@ from backend.domains.customer_referral_tiers.routes import customer_referral_tie
 from backend.domains.api_webhook_dispatch.routes import api_webhook_dispatch_bp
 from backend.domains.appliance_recall_notices.routes import appliance_recall_notices_bp
 from backend.domains.b2b_contract_slas.routes import b2b_contract_slas_bp
+from backend.domains.support_call_qa.routes import support_call_qa_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -186,7 +187,8 @@ ALL_BLUEPRINTS = [
     customer_referral_tiers_bp,
     api_webhook_dispatch_bp,
     appliance_recall_notices_bp,
-    b2b_contract_slas_bp
+    b2b_contract_slas_bp,
+    support_call_qa_bp
 ]
 
 

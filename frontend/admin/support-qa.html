@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Support Call &amp; Chat QA Rubrics</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Support Call QA Rubrics &amp; Agent Coaching</h1>
+    <p>Weighted rubric evaluations &bull; Automatic coaching plans &bull; Reviewer calibration</p>
+  </header>
+
+  <main class="container" id="supportQaApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Rubrics</span><strong id="kpiRubrics">0</strong></div>
+      <div class="kpi-card"><span>Audits Completed</span><strong id="kpiAudits">0</strong></div>
+      <div class="kpi-card"><span>Average QA Score</span><strong id="kpiAvg">0.0</strong></div>
+      <div class="kpi-card"><span>Open Coaching Plans</span><strong id="kpiCoaching">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Grade Support Interaction</h2>
+        <form id="auditForm">
+          <label>Rubric ID <input type="number" name="rubric_id" min="1" required /></label>
+          <label>Agent ID <input type="number" name="agent_id" min="1" required /></label>
+          <label>Ticket Ref <input type="text" name="ticket_ref" required placeholder="TKT-8821" /></label>
+          <label>Empathy (0-100) <input type="number" name="empathy_score" value="88" min="0" max="100" required /></label>
+          <label>Policy Accuracy (0-100) <input type="number" name="policy_score" value="92" min="0" max="100" required /></label>
+          <label>Resolution (0-100) <input type="number" name="resolution_score" value="85" min="0" max="100" required /></label>
+          <button type="submit" class="btn-primary">Submit QA Audit</button>
+        </form>
+        <p id="cqaBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Recent QA Audits</h2>
+      <table id="auditsTable">
+        <thead>
+          <tr><th>Audit Ref</th><th>Agent</th><th>Ticket</th><th>Weighted Score</th><th>Passed</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/support_call_qa/support-qa.js"></script>
+</body>
+</html>
