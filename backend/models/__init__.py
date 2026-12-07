@@ -287,6 +287,12 @@ from backend.domains.cash_collection.models import (
     CodDepositBatch,
     CodShortfallAdjustment,
 )
+from backend.domains.customer_chat_ops.models import (
+    CannedQuickReply,
+    BookingChatThread,
+    ThreadMessage,
+    ChatSlaEscalation,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -519,6 +525,10 @@ __all__ = [
     'CodCollectionEntry',
     'CodDepositBatch',
     'CodShortfallAdjustment',
+    'CannedQuickReply',
+    'BookingChatThread',
+    'ThreadMessage',
+    'ChatSlaEscalation',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
