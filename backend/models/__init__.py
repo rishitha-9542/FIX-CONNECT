@@ -173,6 +173,12 @@ from backend.domains.bi_cohorts.models import (
     CategoryMarginWaterfall,
     TechnicianUnitEconomics,
 )
+from backend.domains.customer_feedback.models import (
+    CsatSurveyTemplate,
+    PostRepairSurveyResponse,
+    ReviewModerationTicket,
+    DetractorRecoveryAction,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -329,6 +335,10 @@ __all__ = [
     'CustomerCohortSnapshot',
     'CategoryMarginWaterfall',
     'TechnicianUnitEconomics',
+    'CsatSurveyTemplate',
+    'PostRepairSurveyResponse',
+    'ReviewModerationTicket',
+    'DetractorRecoveryAction',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
