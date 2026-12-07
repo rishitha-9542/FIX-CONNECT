@@ -203,6 +203,12 @@ from backend.domains.warranty_claims_hub.models import (
     FreeRevisitDispatch,
     TechnicianReworkChargeback,
 )
+from backend.domains.asset_lifecycle.models import (
+    HouseholdApplianceAsset,
+    ApplianceErrorTelemetry,
+    PredictivePmSchedule,
+    RepairReplaceEvaluation,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -379,6 +385,10 @@ __all__ = [
     'RepeatDefectCluster',
     'FreeRevisitDispatch',
     'TechnicianReworkChargeback',
+    'HouseholdApplianceAsset',
+    'ApplianceErrorTelemetry',
+    'PredictivePmSchedule',
+    'RepairReplaceEvaluation',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

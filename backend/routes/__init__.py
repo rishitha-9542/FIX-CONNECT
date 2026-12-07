@@ -58,6 +58,7 @@ from backend.domains.field_telemetry.routes import field_telemetry_bp
 from backend.domains.quote_negotiation.routes import quote_negotiation_bp
 from backend.domains.rbac_governance.routes import rbac_governance_bp
 from backend.domains.warranty_claims_hub.routes import warranty_claims_hub_bp
+from backend.domains.asset_lifecycle.routes import asset_lifecycle_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -114,7 +115,8 @@ ALL_BLUEPRINTS = [
     field_telemetry_bp,
     quote_negotiation_bp,
     rbac_governance_bp,
-    warranty_claims_hub_bp
+    warranty_claims_hub_bp,
+    asset_lifecycle_bp
 ]
 
 
