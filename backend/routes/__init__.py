@@ -60,6 +60,7 @@ from backend.domains.rbac_governance.routes import rbac_governance_bp
 from backend.domains.warranty_claims_hub.routes import warranty_claims_hub_bp
 from backend.domains.asset_lifecycle.routes import asset_lifecycle_bp
 from backend.domains.route_optimization.routes import route_optimization_bp
+from backend.domains.gst_compliance.routes import gst_compliance_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -118,7 +119,8 @@ ALL_BLUEPRINTS = [
     rbac_governance_bp,
     warranty_claims_hub_bp,
     asset_lifecycle_bp,
-    route_optimization_bp
+    route_optimization_bp,
+    gst_compliance_bp
 ]
 
 

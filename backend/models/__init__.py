@@ -215,6 +215,12 @@ from backend.domains.route_optimization.models import (
     EmergencySlotInsertion,
     MileageFuelClaim,
 )
+from backend.domains.gst_compliance.models import (
+    GstHsnSacCatalog,
+    GstTaxInvoiceLedger,
+    Gstr1FilingBatch,
+    GstItcCreditAdjustment,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -399,6 +405,10 @@ __all__ = [
     'TechnicianRouteStop',
     'EmergencySlotInsertion',
     'MileageFuelClaim',
+    'GstHsnSacCatalog',
+    'GstTaxInvoiceLedger',
+    'Gstr1FilingBatch',
+    'GstItcCreditAdjustment',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
