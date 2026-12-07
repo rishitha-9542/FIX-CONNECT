@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Technician PPE &amp; Safety Gear</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Technician PPE &amp; Voltage Calibration Ledger</h1>
+    <p>Insulated tool custody &bull; Pre-shift PPE safety audits &bull; Automated safety lockouts</p>
+  </header>
+
+  <main class="container" id="safetyGearApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Issued PPE Kits</span><strong id="kpiIssued">0</strong></div>
+      <div class="kpi-card"><span>Compliant Kits</span><strong id="kpiCompliant">0</strong></div>
+      <div class="kpi-card"><span>Active Lockouts</span><strong id="kpiLockouts">0</strong></div>
+      <div class="kpi-card"><span>Failed Audits</span><strong id="kpiFailed">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Issue Insulated PPE Kit</h2>
+        <form id="kitForm">
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Voltage Tester Serial <input type="text" name="voltage_tester_serial" required placeholder="FLUKE-T6-8812" /></label>
+          <label>Gloves Grade <input type="text" name="insulated_gloves_grade" value="CLASS_0_1000V" required /></label>
+          <label>Calibration Expiry <input type="date" name="calibration_expiry" required /></label>
+          <button type="submit" class="btn-primary">Issue PPE Kit</button>
+        </form>
+        <p id="tsgBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>PPE Kit Custody Ledger</h2>
+      <table id="kitsTable">
+        <thead>
+          <tr><th>Kit Ref</th><th>Tech</th><th>Gloves Grade</th><th>Tester Serial</th><th>Cal Expiry</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/technician_safety_gear/safety-gear.js"></script>
+</body>
+</html>

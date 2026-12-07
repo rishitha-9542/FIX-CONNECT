@@ -389,6 +389,12 @@ from backend.domains.warehouse_transfers.models import (
     GatepassDispatchManifest,
     TransferReceivingAudit,
 )
+from backend.domains.technician_safety_gear.models import (
+    TechnicianPpeKit,
+    PpeSafetyInspection,
+    ToolCalibrationLog,
+    SafetyDispatchLockout,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -689,6 +695,10 @@ __all__ = [
     'InterHubTransferOrder',
     'GatepassDispatchManifest',
     'TransferReceivingAudit',
+    'TechnicianPpeKit',
+    'PpeSafetyInspection',
+    'ToolCalibrationLog',
+    'SafetyDispatchLockout',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
