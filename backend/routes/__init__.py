@@ -92,6 +92,7 @@ from backend.domains.warehouse_transfers.routes import warehouse_transfers_bp
 from backend.domains.technician_safety_gear.routes import technician_safety_gear_bp
 from backend.domains.customer_referral_tiers.routes import customer_referral_tiers_bp
 from backend.domains.api_webhook_dispatch.routes import api_webhook_dispatch_bp
+from backend.domains.appliance_recall_notices.routes import appliance_recall_notices_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -182,7 +183,8 @@ ALL_BLUEPRINTS = [
     warehouse_transfers_bp,
     technician_safety_gear_bp,
     customer_referral_tiers_bp,
-    api_webhook_dispatch_bp
+    api_webhook_dispatch_bp,
+    appliance_recall_notices_bp
 ]
 
 
