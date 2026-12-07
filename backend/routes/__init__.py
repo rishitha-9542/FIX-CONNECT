@@ -88,6 +88,7 @@ from backend.domains.appointment_reminders.routes import appointment_reminders_b
 from backend.domains.settlement_disputes.routes import settlement_disputes_bp
 from backend.domains.service_catalog_v2.routes import service_catalog_v2_bp
 from backend.domains.amc_renewal_automation.routes import amc_renewal_automation_bp
+from backend.domains.warehouse_transfers.routes import warehouse_transfers_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -174,7 +175,8 @@ ALL_BLUEPRINTS = [
     appointment_reminders_bp,
     settlement_disputes_bp,
     service_catalog_v2_bp,
-    amc_renewal_automation_bp
+    amc_renewal_automation_bp,
+    warehouse_transfers_bp
 ]
 
 

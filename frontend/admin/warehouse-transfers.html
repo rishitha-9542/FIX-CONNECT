@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Inter-Hub Warehouse Transfers</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Inter-Hub Warehouse Stock Rebalancing</h1>
+    <p>Hub spare balances &bull; Gatepass manifests &bull; Transit variance audits</p>
+  </header>
+
+  <main class="container" id="transfersApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Hub-SKU Balances</span><strong id="kpiRows">0</strong></div>
+      <div class="kpi-card"><span>Low Stock Alerts</span><strong id="kpiLow">0</strong></div>
+      <div class="kpi-card"><span>In Transit</span><strong id="kpiTransit">0</strong></div>
+      <div class="kpi-card"><span>Discrepancy Audits</span><strong id="kpiDisc">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Dispatch Stock Transfer</h2>
+        <form id="transferForm">
+          <label>Source Hub <input type="text" name="source_hub_code" value="BLR-CEN" required /></label>
+          <label>Destination Hub <input type="text" name="dest_hub_code" value="BLR-ECITY" required /></label>
+          <label>SKU Code <input type="text" name="sku_code" required placeholder="CMP-LG-220V" /></label>
+          <label>Qty <input type="number" name="qty_requested" value="5" min="1" required /></label>
+          <button type="submit" class="btn-primary">Issue Gatepass</button>
+        </form>
+        <p id="whtBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Transfer Orders</h2>
+      <table id="transfersTable">
+        <thead>
+          <tr><th>Transfer Ref</th><th>From</th><th>To</th><th>SKU</th><th>Qty</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/warehouse_transfers/transfers.js"></script>
+</body>
+</html>

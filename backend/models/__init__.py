@@ -383,6 +383,12 @@ from backend.domains.amc_renewal_automation.models import (
     AmcRenewalQuote,
     AmcRenewalConversionLog,
 )
+from backend.domains.warehouse_transfers.models import (
+    HubStockBalance,
+    InterHubTransferOrder,
+    GatepassDispatchManifest,
+    TransferReceivingAudit,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -679,6 +685,10 @@ __all__ = [
     'AmcExpirationCandidate',
     'AmcRenewalQuote',
     'AmcRenewalConversionLog',
+    'HubStockBalance',
+    'InterHubTransferOrder',
+    'GatepassDispatchManifest',
+    'TransferReceivingAudit',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
