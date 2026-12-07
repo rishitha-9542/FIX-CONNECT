@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Option Quote Comparison &amp; Negotiation - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    .qn-tier-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      height: 100%;
+    }
+    .qn-tier-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .qn-tier-recommended {
+      border: 2px solid #2563eb;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.12);
+    }
+    .qn-tier-locked {
+      border: 2px solid #16a34a;
+      background: #f0fdf4;
+    }
+    .qn-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.42rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.9rem;
+    }
+    .qn-line:last-child {
+      border-bottom: none;
+    }
+    .qn-hash {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="find-service.html" class="fc-sidebar-link"><i class="bi bi-search"></i> Find Repair Service</a></li>
+        <li class="fc-sidebar-label">Quotes &amp; Bookings</li>
+        <li class="fc-sidebar-item"><a href="inspections.html" class="fc-sidebar-link"><i class="bi bi-clipboard-check"></i> Inspections</a></li>
+        <li class="fc-sidebar-item"><a href="estimates.html" class="fc-sidebar-link"><i class="bi bi-receipt"></i> Single Estimates</a></li>
+        <li class="fc-sidebar-item"><a href="quote-comparison.html" class="fc-sidebar-link active"><i class="bi bi-columns-gap"></i> Compare &amp; Negotiate</a></li>
+        <li class="fc-sidebar-item"><a href="payments.html" class="fc-sidebar-link"><i class="bi bi-credit-card"></i> Payments</a></li>
+        <li class="fc-sidebar-item"><a href="repair-history.html" class="fc-sidebar-link"><i class="bi bi-clock-history"></i> Repair History</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Multi-Option Quote Comparison</li>
+          </ul>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="bundleSelector" class="small text-muted mb-0 d-none d-md-inline">Quote Bundle:</label>
+          <select id="bundleSelector" class="form-select form-select-sm" style="min-width: 240px;">
+            <option value="">Loading quote bundles...</option>
+          </select>
+          <button id="refreshBundleBtn" type="button" class="fc-btn fc-btn-outline fc-btn-sm">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h1 class="fc-page-title">OEM vs Certified Aftermarket Quote Comparison</h1>
+            <p class="fc-page-subtitle">
+              Compare part grades, multi-part bundle discounts, 18% GST, and your INR 199 doorstep inspection credit before locking a repair option.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+              <i class="bi bi-shield-check me-1"></i> Booking Fee: INR 0
+            </span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2" id="bundleStatusBadge">
+              Status: -
+            </span>
+          </div>
+        </div>
+
+        <div id="qnAlertBox" class="alert d-none" role="alert"></div>
+
+        <!-- Bundle Metadata Summary -->
+        <div class="fc-card p-4 mb-4" id="bundleOverviewCard">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+              <div class="small text-muted">Bundle Reference &amp; Booking</div>
+              <h5 class="fw-bold mb-1" id="qnBundleTitle">Select or load a quote bundle</h5>
+              <div class="small text-secondary" id="qnDiagnosisSummary">Fetching diagnostic summary...</div>
+            </div>
+            <div class="col-md-2">
+              <div class="small text-muted">Appliance / Parts</div>
+              <div class="fw-semibold" id="qnCategoryParts">-</div>
+            </div>
+            <div class="col-md-2">
+              <div class="small text-muted">GST &amp; Inspection</div>
+              <div class="fw-semibold" id="qnTaxInspection">18% GST / INR 199 Credit</div>
+            </div>
+            <div class="col-md-3 text-md-end">
+              <div class="small text-muted">Quote Expiry</div>
+              <div class="fw-semibold text-dark" id="qnExpiresAt">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Comparison Grid -->
+        <section class="mb-4">
+          <div class="row g-4" id="tierComparisonGrid">
+            <div class="col-12">
+              <div class="fc-card p-5 text-center text-muted">
+                Loading quote tiers from FixConnect backend...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Protected Deferral Action Card -->
+        <div class="fc-card p-4 mb-4 border-warning-subtle">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-shield-lock text-warning me-2"></i>INR 199 Doorstep Inspection Fee Protection</h5>
+              <p class="small text-secondary mb-0">
+                Not ready to proceed with any repair tier? You can defer or decline repair with zero hidden cancellation penalty — you pay strictly the <strong>INR 199.00</strong> doorstep inspection fee.
+              </p>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="fc-btn fc-btn-outline text-dark" id="btnDeferInspectionOnly">
+                <i class="bi bi-pause-circle"></i> Repair Later (Pay INR 199 Only)
+              </button>
+              <button type="button" class="fc-btn fc-btn-danger" id="btnRejectBundle">
+                <i class="bi bi-x-circle"></i> Decline All Quotes
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Counter-Offer & Revision Ledger Tabs -->
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-dots text-primary me-2"></i>Counter-Offer History</h5>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Round</th>
+                      <th>Proposed Subtotal</th>
+                      <th>Discount %</th>
+                      <th>Net Payable</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="counterOffersBody">
+                    <tr><td colspan="5" class="text-muted text-center py-3">No counter-offers submitted yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3"><i class="bi bi-journal-check text-success me-2"></i>Immutable Revision Audit Ledger</h5>
+              <div id="revisionTimelineContainer" class="d-flex flex-column gap-3">
+                <div class="text-muted small">Revision history will appear once a quote bundle is loaded.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Counter-Offer Modal -->
+  <div class="modal fade" id="counterOfferModal" tabindex="-1" aria-labelledby="counterOfferModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="counterOfferModalLabel">Submit Counter-Offer</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="counterOfferForm">
+          <div class="modal-body">
+            <input type="hidden" id="coTierId" />
+            <div class="mb-3">
+              <div class="small text-muted">Selected Tier</div>
+              <div class="fw-bold" id="coTierSummary">-</div>
+            </div>
+            <div class="mb-3">
+              <label for="coDiscountPct" class="form-label fw-semibold">Requested Discount (%)</label>
+              <input type="number" class="form-control" id="coDiscountPct" min="1" max="25" step="0.5" value="8" required />
+              <div class="form-text">Margin guardrails validate your counter-offer against wholesale parts COGS &amp; 18% GST.</div>
+            </div>
+            <div class="mb-3">
+              <label for="coCustomerNote" class="form-label fw-semibold">Note to Technician (Optional)</label>
+              <textarea class="form-control" id="coCustomerNote" rows="2" maxlength="300" placeholder="e.g., Proceeding immediately if bundle discount matches budget."></textarea>
+            </div>
+            <div id="coPreviewBox" class="p-3 rounded bg-light border small d-none"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="fc-btn fc-btn-outline" id="btnPreviewCounterOffer">Preview GST &amp; Net Payable</button>
+            <button type="submit" class="fc-btn fc-btn-primary">Submit Counter-Offer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/quote_negotiation/quote-comparison.js"></script>
+</body>
+</html>

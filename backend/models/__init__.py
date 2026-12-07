@@ -185,6 +185,12 @@ from backend.domains.field_telemetry.models import (
     EtaDriftForecast,
     OnSiteSafetyChecklist,
 )
+from backend.domains.quote_negotiation.models import (
+    QuotePackageBundle,
+    QuoteOptionTier,
+    QuoteCounterOffer,
+    QuoteLockRevision,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -349,6 +355,10 @@ __all__ = [
     'TechnicianCheckinPing',
     'EtaDriftForecast',
     'OnSiteSafetyChecklist',
+    'QuotePackageBundle',
+    'QuoteOptionTier',
+    'QuoteCounterOffer',
+    'QuoteLockRevision',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
