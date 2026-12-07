@@ -401,6 +401,12 @@ from backend.domains.customer_referral_tiers.models import (
     ReferralAttributionEvent,
     ReferralRewardCredit,
 )
+from backend.domains.api_webhook_dispatch.models import (
+    WebhookSubscriptionEndpoint,
+    WebhookDeliveryJob,
+    WebhookAttemptTrace,
+    WebhookReplayAudit,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -709,6 +715,10 @@ __all__ = [
     'CustomerReferralCode',
     'ReferralAttributionEvent',
     'ReferralRewardCredit',
+    'WebhookSubscriptionEndpoint',
+    'WebhookDeliveryJob',
+    'WebhookAttemptTrace',
+    'WebhookReplayAudit',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
