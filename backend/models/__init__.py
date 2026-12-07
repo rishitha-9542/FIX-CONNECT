@@ -371,6 +371,12 @@ from backend.domains.settlement_disputes.models import (
     SettlementAdjustmentEntry,
     DisputeAuditLog,
 )
+from backend.domains.service_catalog_v2.models import (
+    CatalogServicePackage,
+    SeasonalServiceBundle,
+    BundlePackageItem,
+    CatalogBundleOrder,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -659,6 +665,10 @@ __all__ = [
     'DisputeEvidenceAttachment',
     'SettlementAdjustmentEntry',
     'DisputeAuditLog',
+    'CatalogServicePackage',
+    'SeasonalServiceBundle',
+    'BundlePackageItem',
+    'CatalogBundleOrder',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
