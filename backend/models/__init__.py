@@ -233,6 +233,12 @@ from backend.domains.disaster_recovery.models import (
     DbBackupVerificationRun,
     SreIncidentRunbook,
 )
+from backend.domains.escrow_settlements.models import (
+    SplitPayoutInstruction,
+    SettlementBatchRun,
+    TechnicianHoldbackReserve,
+    PayoutRetryQueueItem,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -429,6 +435,10 @@ __all__ = [
     'CircuitBreakerState',
     'DbBackupVerificationRun',
     'SreIncidentRunbook',
+    'SplitPayoutInstruction',
+    'SettlementBatchRun',
+    'TechnicianHoldbackReserve',
+    'PayoutRetryQueueItem',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
