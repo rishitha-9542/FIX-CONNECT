@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warranty Claims Hub, Free Revisit Dispatch &amp; Reserve Arbitration - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/complaints.html">Complaints</a>
+        <a href="/admin/finance-reconciliation.html">Finance Recon</a>
+        <a href="/admin/insurance-rma.html">Insurance &amp; RMA</a>
+        <a href="/admin/warranty-arbitration.html" class="active">Warranty Arbitration</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>Warranty Claims Hub, Free Revisit Dispatch &amp; Reserve Arbitration</h1>
+        <p>Enforce the 30-day INR 0.00 doorstep revisit guarantee, cluster repeat defects, arbitrate technician vs. OEM fault splits, and govern warranty reserve solvency.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="globalPeriodFilter" type="month" aria-label="Filter Period Month" />
+        <button id="refreshHubBtn" type="button" class="fc-btn fc-btn-secondary">Refresh Hub</button>
+        <button id="exportCsvBtn" type="button" class="fc-btn fc-btn-primary">Export Arbitration CSV</button>
+      </div>
+    </div>
+
+    <div id="wcAlert" class="fc-alert" style="display:none;" role="status"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Reserve Net Free Balance</div>
+          <div class="fc-kpi-value" id="kpiReserveBalance">INR 0.00</div>
+          <div class="fc-kpi-sub" id="kpiSolvencyRatio">Solvency Ratio: 0.00x</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Free Revisits (INR 0.00 Fee)</div>
+          <div class="fc-kpi-value" id="kpiTotalRevisits">0</div>
+          <div class="fc-kpi-sub" id="kpiActiveRevisits">0 active / 0 completed</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Open Defect Clusters</div>
+          <div class="fc-kpi-value" id="kpiOpenClusters">0</div>
+          <div class="fc-kpi-sub" id="kpiCriticalClusters">0 high/critical severity</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Pending Chargeback Appeals</div>
+          <div class="fc-kpi-value" id="kpiPendingAppeals">0</div>
+          <div class="fc-kpi-sub" id="kpiAssessedTotal">Total Assessed: INR 0.00</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-grid-2" style="margin-bottom:24px;">
+      <article class="fc-card">
+        <h2>Warranty Reserve Pool Ledger</h2>
+        <form id="reservePoolForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="poolMonth">Period Month (YYYY-MM)</label>
+              <input id="poolMonth" type="month" required />
+            </div>
+            <div class="fc-field">
+              <label for="poolCategory">Appliance Category</label>
+              <select id="poolCategory">
+                <option value="ALL">ALL</option>
+                <option value="AC">AC</option>
+                <option value="REFRIGERATOR">REFRIGERATOR</option>
+                <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                <option value="TV">TV</option>
+                <option value="RO_PURIFIER">RO_PURIFIER</option>
+                <option value="MICROWAVE">MICROWAVE</option>
+                <option value="GEYSER">GEYSER</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="poolOpeningBalance">Opening Balance (INR)</label>
+              <input id="poolOpeningBalance" type="number" min="0" step="0.01" value="50000.00" required />
+            </div>
+            <div class="fc-field">
+              <label for="poolSolvencyFloor">Min Solvency Floor (INR)</label>
+              <input id="poolSolvencyFloor" type="number" min="100" step="0.01" value="15000.00" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="poolNote">Ledger Note</label>
+            <input id="poolNote" type="text" placeholder="Monthly warranty reserve allocation" required />
+          </div>
+          <div class="fc-field">
+            <label style="display:flex;align-items:center;gap:6px;">
+              <input id="poolUpsert" type="checkbox" checked /> Upsert if period/category pool exists
+            </label>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Save Reserve Pool</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Schedule Free Revisit (INR 0.00 Invariant)</h2>
+        <form id="revisitForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="revBookingId">Original Booking ID</label>
+              <input id="revBookingId" type="text" placeholder="BK-1001" required />
+            </div>
+            <div class="fc-field">
+              <label for="revCategory">Appliance Category</label>
+              <select id="revCategory">
+                <option value="AC">AC</option>
+                <option value="REFRIGERATOR">REFRIGERATOR</option>
+                <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                <option value="TV">TV</option>
+                <option value="RO_PURIFIER">RO_PURIFIER</option>
+                <option value="MICROWAVE">MICROWAVE</option>
+                <option value="GEYSER">GEYSER</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="revCustomerId">Customer ID</label>
+              <input id="revCustomerId" type="number" min="1" placeholder="1" required />
+            </div>
+            <div class="fc-field">
+              <label for="revTechId">Original Technician ID</label>
+              <input id="revTechId" type="number" min="1" placeholder="4" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="revCompletedAt">Repair Completed At</label>
+              <input id="revCompletedAt" type="datetime-local" required />
+            </div>
+            <div class="fc-field">
+              <label for="revScheduledDate">Revisit Date</label>
+              <input id="revScheduledDate" type="date" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="revFaultParty">Fault Split Party</label>
+              <select id="revFaultParty">
+                <option value="TECHNICIAN_WORKMANSHIP">TECHNICIAN_WORKMANSHIP</option>
+                <option value="OEM_SPARE_PART">OEM_SPARE_PART</option>
+                <option value="SHARED_FAULT">SHARED_FAULT</option>
+                <option value="CUSTOMER_MISUSE">CUSTOMER_MISUSE</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="revEstCost">Internal Rework Cost (INR)</label>
+              <input id="revEstCost" type="number" min="0" step="0.01" value="800.00" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="revSymptom">Repeat Defect Symptom</label>
+            <input id="revSymptom" type="text" placeholder="AC not cooling after refrigerant refill" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Authorize INR 0.00 Revisit &amp; Arbitrate</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Warranty Reserve Pools &amp; Solvency</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Pool Code</th>
+              <th>Period / Category</th>
+              <th>Balance</th>
+              <th>Committed</th>
+              <th>Net Free</th>
+              <th>Floor / Ratio</th>
+              <th>Status</th>
+              <th>Ledger Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reservePoolsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <h2>Free Revisit Dispatches (INR 0.00 Customer Fee)</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Dispatch Code</th>
+              <th>Booking / Category</th>
+              <th>Days Elapsed</th>
+              <th>Doorstep Fee</th>
+              <th>Fault Split (Tech/OEM/Res)</th>
+              <th>Rework Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="revisitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Repeat-Defect Clusters</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Cluster</th>
+                <th>Category / Symptom</th>
+                <th>Claims</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Transition</th>
+              </tr>
+            </thead>
+            <tbody id="clustersBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Technician Rework Chargebacks &amp; Appeals</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Code / Tech</th>
+                <th>Assessed (Ratio)</th>
+                <th>Effective</th>
+                <th>Status / Appeal</th>
+                <th>Adjudicate</th>
+              </tr>
+            </thead>
+            <tbody id="chargebacksBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/warranty_claims_hub/warranty-arbitration.js"></script>
+</body>
+</html>

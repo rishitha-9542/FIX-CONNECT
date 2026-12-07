@@ -155,6 +155,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "rg_user_grants",
         "rg_maker_checker_requests",
         "rg_sensitive_audits",
+        "wc_reserve_pools",
+        "wc_defect_clusters",
+        "wc_revisit_dispatches",
+        "wc_rework_chargebacks",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -221,4 +225,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261207_29"
+    assert alembic_rev == "20261207_30"
