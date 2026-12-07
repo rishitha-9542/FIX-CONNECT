@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispatch Wave &amp; VRP Route Optimizer - FixConnect Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-diagram-3-fill"></i></div>
+        <span>FixConnect <span class="text-secondary">Ops</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="dispatch-waves.html" class="fc-sidebar-link active"><i class="bi bi-signpost-split"></i> Dispatch Waves</a></li>
+        <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
+        <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Bookings</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <span class="fw-bold text-dark">Multi-Technician VRP Dispatch Wave Planner</span>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-kpi-grid mb-4">
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-blue"><i class="bi bi-layers"></i></div>
+            <div><div class="fc-kpi-title">Dispatch Waves</div><div class="fc-kpi-value" id="roKpiWaves">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-teal"><i class="bi bi-pin-map"></i></div>
+            <div><div class="fc-kpi-title">Stops Sequenced</div><div class="fc-kpi-value" id="roKpiStops">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-emerald"><i class="bi bi-speedometer"></i></div>
+            <div><div class="fc-kpi-title">Total Tour Distance (km)</div><div class="fc-kpi-value" id="roKpiKm">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-amber"><i class="bi bi-fuel-pump"></i></div>
+            <div><div class="fc-kpi-title">Fuel Budget (INR)</div><div class="fc-kpi-value" id="roKpiFuel">0</div></div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-5">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Create Dispatch Wave</h5>
+              <form id="roCreateWaveForm">
+                <div class="mb-2">
+                  <label class="fc-label" for="roServiceDate">Service Date</label>
+                  <input type="date" class="form-control fc-input" id="roServiceDate" required>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="fc-label" for="roZone">Zone</label>
+                    <input type="text" class="form-control fc-input" id="roZone" value="Vijayawada Central" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="fc-label" for="roShift">Shift Window</label>
+                    <select class="form-select fc-select" id="roShift">
+                      <option value="MORNING">MORNING</option>
+                      <option value="AFTERNOON">AFTERNOON</option>
+                      <option value="EVENING">EVENING</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="fc-btn fc-btn-primary w-100">Create Wave Plan</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3">Add Route Stop &amp; Solve 2-Opt</h5>
+              <form id="roAddStopForm" class="row g-2">
+                <div class="col-md-4">
+                  <label class="fc-label" for="roWaveSelect">Wave</label>
+                  <select class="form-select fc-select" id="roWaveSelect"></select>
+                </div>
+                <div class="col-md-4">
+                  <label class="fc-label" for="roTechId">Technician ID</label>
+                  <input type="number" class="form-control fc-input" id="roTechId" value="1" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="fc-label" for="roBookingId">Booking Ref</label>
+                  <input type="text" class="form-control fc-input" id="roBookingId" placeholder="BK-9012" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="fc-label" for="roArea">Customer Area</label>
+                  <input type="text" class="form-control fc-input" id="roArea" value="Benz Circle" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="fc-label" for="roLat">Latitude</label>
+                  <input type="number" step="0.0001" class="form-control fc-input" id="roLat" value="16.5015" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="fc-label" for="roLon">Longitude</label>
+                  <input type="number" step="0.0001" class="form-control fc-input" id="roLon" value="80.6540" required>
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="fc-btn fc-btn-success">Append Stop &amp; Re-Optimize VRP</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-card p-0 overflow-hidden shadow-sm">
+          <div class="p-3 border-bottom bg-light fw-bold">Planned Dispatch Waves</div>
+          <div class="table-responsive">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Wave Code</th>
+                  <th>Date &amp; Shift</th>
+                  <th>Zone</th>
+                  <th>Distance (km)</th>
+                  <th>Drive (min)</th>
+                  <th>Fuel (INR)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="roWavesTbody">
+                <tr><td colspan="7" class="text-center py-4 text-muted">Loading dispatch waves...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/route_optimization/dispatch-waves.js"></script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>
