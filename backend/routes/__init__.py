@@ -84,6 +84,7 @@ from backend.domains.b2c_invoices.routes import b2c_invoices_bp
 from backend.domains.zone_expansion.routes import zone_expansion_bp
 from backend.domains.alert_routing.routes import alert_routing_bp
 from backend.domains.device_reconditioning.routes import device_reconditioning_bp
+from backend.domains.appointment_reminders.routes import appointment_reminders_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -166,7 +167,8 @@ ALL_BLUEPRINTS = [
     b2c_invoices_bp,
     zone_expansion_bp,
     alert_routing_bp,
-    device_reconditioning_bp
+    device_reconditioning_bp,
+    appointment_reminders_bp
 ]
 
 

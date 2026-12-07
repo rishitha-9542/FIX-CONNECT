@@ -359,6 +359,12 @@ from backend.domains.device_reconditioning.models import (
     RefurbishQcCertificate,
     RefurbishResaleListing,
 )
+from backend.domains.appointment_reminders.models import (
+    ReminderCadenceRule,
+    ScheduledReminderJob,
+    ReminderConfirmationLog,
+    CustomerReminderPreference,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -639,6 +645,10 @@ __all__ = [
     'RefurbishWorkOrder',
     'RefurbishQcCertificate',
     'RefurbishResaleListing',
+    'ReminderCadenceRule',
+    'ScheduledReminderJob',
+    'ReminderConfirmationLog',
+    'CustomerReminderPreference',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
