@@ -335,6 +335,12 @@ from backend.domains.technician_rewards.models import (
     MilestoneBonusPayout,
     TechnicianStreakRecord,
 )
+from backend.domains.b2c_invoices.models import (
+    CustomerTaxInvoice,
+    InvoiceLineItem,
+    InvoiceCreditNote,
+    InvoiceDeliveryLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -599,6 +605,10 @@ __all__ = [
     'TechnicianBadgeAward',
     'MilestoneBonusPayout',
     'TechnicianStreakRecord',
+    'CustomerTaxInvoice',
+    'InvoiceLineItem',
+    'InvoiceCreditNote',
+    'InvoiceDeliveryLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

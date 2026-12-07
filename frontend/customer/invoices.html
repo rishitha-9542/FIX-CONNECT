@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Customer Tax Invoices &amp; Credit Notes</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>B2C Customer GST Invoices &amp; Credit Notes</h1>
+    <p>CGST/SGST tax invoices &bull; &#8377;199 inspection cap enforcement &bull; Digital invoice dispatch</p>
+  </header>
+
+  <main class="container" id="invoicesApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Invoices Issued</span><strong id="kpiIssued">0</strong></div>
+      <div class="kpi-card"><span>Total Billed</span><strong id="kpiBilled">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Total GST</span><strong id="kpiGst">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Credit Notes</span><strong id="kpiCredits">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Generate Tax Invoice</h2>
+        <form id="invoiceForm">
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>State Code <input type="text" name="place_of_supply_state" value="KA" required /></label>
+          <label>Repair Labor (&#8377;) <input type="number" name="labor_inr" value="800" min="0" required /></label>
+          <label>Doorstep Inspection (&#8377;) <input type="number" name="inspection_inr" value="199" max="199" min="0" /></label>
+          <button type="submit" class="btn-primary">Issue GST Invoice</button>
+        </form>
+        <p id="invBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Issued Invoices</h2>
+      <table id="invoicesTable">
+        <thead>
+          <tr><th>Invoice No</th><th>Booking</th><th>State</th><th>Subtotal</th><th>CGST+SGST</th><th>Grand Total</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/b2c_invoices/invoices.js"></script>
+</body>
+</html>
