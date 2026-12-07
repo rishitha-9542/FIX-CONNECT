@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Customer Health Index</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="max-w-5xl mx-auto px-6 py-8">
+        <header class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Customer Health &amp; Retention Engine</h1>
+                <p class="text-sm text-slate-400">Churn risk scoring, cancellation signals &amp; proactive win-back offers</p>
+            </div>
+            <button id="refreshHealthBtn" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Refresh Health</button>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Snapshots Scored</p>
+                <p class="text-2xl font-semibold text-cyan-400" id="snapshotCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Retention Offers</p>
+                <p class="text-2xl font-semibold text-amber-400" id="offerCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Retained Outcomes</p>
+                <p class="text-2xl font-semibold text-emerald-400" id="outcomeCount">0</p>
+            </div>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800 mb-8">
+            <h2 class="text-lg font-semibold text-white mb-4">Evaluate Customer Risk</h2>
+            <form id="evaluateHealthForm" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" for="customerId">Customer ID</label>
+                    <input id="customerId" type="number" min="1" value="1" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" for="cancellations90d">Cancellations (90d)</label>
+                    <input id="cancellations90d" type="number" min="0" value="3" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" for="npsRating">NPS Rating (0-10)</label>
+                    <input id="npsRating" type="number" min="0" max="10" value="4" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-rose-600 hover:bg-rose-500 text-sm font-medium">Compute Health Score</button>
+            </form>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800">
+            <h2 class="text-lg font-semibold text-white mb-3">Recent Health Snapshots</h2>
+            <p id="healthStatusMsg" class="text-xs text-slate-400 mb-3"></p>
+            <div id="healthList" class="space-y-2 text-sm text-slate-300"></div>
+        </section>
+    </main>
+    <script src="../js/customer_health_index/customer-health.js"></script>
+</body>
+</html>
