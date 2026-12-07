@@ -76,6 +76,7 @@ from backend.domains.customer_chat_ops.routes import customer_chat_ops_bp
 from backend.domains.fleet_maintenance.routes import fleet_maintenance_bp
 from backend.domains.holiday_capacity.routes import holiday_capacity_bp
 from backend.domains.spare_returns.routes import spare_returns_bp
+from backend.domains.escalation_desk.routes import escalation_desk_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -150,7 +151,8 @@ ALL_BLUEPRINTS = [
     customer_chat_ops_bp,
     fleet_maintenance_bp,
     holiday_capacity_bp,
-    spare_returns_bp
+    spare_returns_bp,
+    escalation_desk_bp
 ]
 
 
