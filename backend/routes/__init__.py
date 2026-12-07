@@ -64,6 +64,7 @@ from backend.domains.gst_compliance.routes import gst_compliance_bp
 from backend.domains.parts_warranty_vault.routes import parts_warranty_vault_bp
 from backend.domains.disaster_recovery.routes import disaster_recovery_bp
 from backend.domains.escrow_settlements.routes import escrow_settlements_bp
+from backend.domains.skill_certification.routes import skill_certification_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -126,7 +127,8 @@ ALL_BLUEPRINTS = [
     gst_compliance_bp,
     parts_warranty_vault_bp,
     disaster_recovery_bp,
-    escrow_settlements_bp
+    escrow_settlements_bp,
+    skill_certification_bp
 ]
 
 

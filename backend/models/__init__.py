@@ -239,6 +239,12 @@ from backend.domains.escrow_settlements.models import (
     TechnicianHoldbackReserve,
     PayoutRetryQueueItem,
 )
+from backend.domains.skill_certification.models import (
+    CertificationTrack,
+    TechnicianSkillLicense,
+    MentorRideAlongAssessment,
+    DispatchEligibilityCheckLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -439,6 +445,10 @@ __all__ = [
     'SettlementBatchRun',
     'TechnicianHoldbackReserve',
     'PayoutRetryQueueItem',
+    'CertificationTrack',
+    'TechnicianSkillLicense',
+    'MentorRideAlongAssessment',
+    'DispatchEligibilityCheckLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
