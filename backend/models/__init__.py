@@ -227,6 +227,12 @@ from backend.domains.parts_warranty_vault.models import (
     RefrigerantCylTracking,
     PartRecallClaim,
 )
+from backend.domains.disaster_recovery.models import (
+    ServiceSloDefinition,
+    CircuitBreakerState,
+    DbBackupVerificationRun,
+    SreIncidentRunbook,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -419,6 +425,10 @@ __all__ = [
     'ManufacturerRecallCampaign',
     'RefrigerantCylTracking',
     'PartRecallClaim',
+    'ServiceSloDefinition',
+    'CircuitBreakerState',
+    'DbBackupVerificationRun',
+    'SreIncidentRunbook',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
