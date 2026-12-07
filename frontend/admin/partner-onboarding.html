@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Partner Onboarding &amp; KYC Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Partner Onboarding, KYC &amp; Starter Kit Desk</h1>
+    <p>Applicant verification &bull; Police/Address BGV &bull; Active partner provisioning</p>
+  </header>
+
+  <main class="container" id="onboardingApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Applications</span><strong id="kpiApps">0</strong></div>
+      <div class="kpi-card"><span>Active Partners</span><strong id="kpiActive">0</strong></div>
+      <div class="kpi-card"><span>BGV Cleared</span><strong id="kpiBgv">0</strong></div>
+      <div class="kpi-card"><span>Kits Dispatched</span><strong id="kpiKits">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Register Technician Application</h2>
+        <form id="appForm">
+          <label>Applicant Name <input type="text" name="applicant_name" required /></label>
+          <label>Phone <input type="text" name="phone" required placeholder="9876543210" /></label>
+          <label>City Code <input type="text" name="city_code" value="BLR" required /></label>
+          <label>Primary Trade <input type="text" name="primary_trade" value="REFRIGERATION" required /></label>
+          <label>Experience (yrs) <input type="number" name="experience_years" value="4" min="0" max="50" required /></label>
+          <button type="submit" class="btn-primary">Submit Application</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Verify KYC Document</h2>
+        <form id="kycForm">
+          <label>Application ID <input type="number" name="application_id" min="1" required /></label>
+          <label>Document Type
+            <select name="doc_type">
+              <option value="AADHAAR">AADHAAR</option>
+              <option value="PAN">PAN</option>
+              <option value="BANK_CANCELLED_CHEQUE">BANK_CANCELLED_CHEQUE</option>
+              <option value="TRADE_CERT">TRADE_CERT</option>
+            </select>
+          </label>
+          <label>Masked ID <input type="text" name="masked_number" placeholder="XXXX-XXXX-4412" required /></label>
+          <button type="submit" class="btn-secondary">Mark Verified</button>
+        </form>
+        <p id="pobBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Onboarding Pipeline</h2>
+      <table id="appsTable">
+        <thead>
+          <tr><th>Ref</th><th>Name</th><th>City</th><th>Trade</th><th>Stage</th><th>Readiness</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/partner_onboarding/onboarding.js"></script>
+</body>
+</html>
