@@ -323,6 +323,12 @@ from backend.domains.audit_compliance.models import (
     DataSubjectRequest,
     RetentionPurgeLog,
 )
+from backend.domains.diagnostic_knowledge.models import (
+    ApplianceSymptom,
+    FaultDiagnosisNode,
+    DiagnosticOutcomeLog,
+    DiagnosticRepairTip,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -579,6 +585,10 @@ __all__ = [
     'UserConsentReceipt',
     'DataSubjectRequest',
     'RetentionPurgeLog',
+    'ApplianceSymptom',
+    'FaultDiagnosisNode',
+    'DiagnosticOutcomeLog',
+    'DiagnosticRepairTip',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

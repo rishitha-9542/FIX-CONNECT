@@ -78,6 +78,7 @@ from backend.domains.holiday_capacity.routes import holiday_capacity_bp
 from backend.domains.spare_returns.routes import spare_returns_bp
 from backend.domains.escalation_desk.routes import escalation_desk_bp
 from backend.domains.audit_compliance.routes import audit_compliance_bp
+from backend.domains.diagnostic_knowledge.routes import diagnostic_knowledge_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -154,7 +155,8 @@ ALL_BLUEPRINTS = [
     holiday_capacity_bp,
     spare_returns_bp,
     escalation_desk_bp,
-    audit_compliance_bp
+    audit_compliance_bp,
+    diagnostic_knowledge_bp
 ]
 
 

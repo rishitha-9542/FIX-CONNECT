@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Diagnostic Knowledge Graph</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Diagnostic Symptom-Part Knowledge Graph</h1>
+    <p>Symptom taxonomy &bull; Pre-dispatch spare suggestions &bull; First-time-fix outcomes</p>
+  </header>
+
+  <main class="container" id="dkgApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Indexed Symptoms</span><strong id="kpiSymptoms">0</strong></div>
+      <div class="kpi-card"><span>Fault Hypotheses</span><strong id="kpiHypotheses">0</strong></div>
+      <div class="kpi-card"><span>Field Outcomes</span><strong id="kpiOutcomes">0</strong></div>
+      <div class="kpi-card"><span>First-Time-Fix Rate</span><strong id="kpiFtf">100%</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Lookup Likely Spare Parts</h2>
+        <form id="lookupForm">
+          <label>Symptom Code <input type="text" name="symptom_code" placeholder="SYM-AC-NO-COOL" required /></label>
+          <button type="submit" class="btn-primary">Recommend Parts</button>
+        </form>
+        <p id="dkgBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Top Diagnostic Hypotheses</h2>
+      <table id="hypothesesTable">
+        <thead>
+          <tr><th>Fault Code</th><th>Root Cause</th><th>Recommended SKU</th><th>Labor Mins</th><th>Prior Confidence</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/diagnostic_knowledge/knowledge.js"></script>
+</body>
+</html>
