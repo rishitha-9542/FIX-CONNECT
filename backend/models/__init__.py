@@ -419,6 +419,12 @@ from backend.domains.b2b_contract_slas.models import (
     B2bSlaCreditNote,
     B2bSlaBreachTicket,
 )
+from backend.domains.support_call_qa.models import (
+    SupportQaRubric,
+    SupportCallAudit,
+    AgentCoachingAction,
+    QaCalibrationSession,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -739,6 +745,10 @@ __all__ = [
     'B2bMonthlySlaScorecard',
     'B2bSlaCreditNote',
     'B2bSlaBreachTicket',
+    'SupportQaRubric',
+    'SupportCallAudit',
+    'AgentCoachingAction',
+    'QaCalibrationSession',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
