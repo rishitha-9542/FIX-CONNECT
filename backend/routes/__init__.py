@@ -90,6 +90,7 @@ from backend.domains.service_catalog_v2.routes import service_catalog_v2_bp
 from backend.domains.amc_renewal_automation.routes import amc_renewal_automation_bp
 from backend.domains.warehouse_transfers.routes import warehouse_transfers_bp
 from backend.domains.technician_safety_gear.routes import technician_safety_gear_bp
+from backend.domains.customer_referral_tiers.routes import customer_referral_tiers_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -178,7 +179,8 @@ ALL_BLUEPRINTS = [
     service_catalog_v2_bp,
     amc_renewal_automation_bp,
     warehouse_transfers_bp,
-    technician_safety_gear_bp
+    technician_safety_gear_bp,
+    customer_referral_tiers_bp
 ]
 
 

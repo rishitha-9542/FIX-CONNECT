@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Customer Ambassador Referral Tiers</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Customer Ambassador Referrals &amp; Wallet Rewards</h1>
+    <p>Two-sided credits &bull; Anti-self-referral device checks &bull; Ambassador tier milestones</p>
+  </header>
+
+  <main class="container" id="referralTiersApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Tiers</span><strong id="kpiTiers">0</strong></div>
+      <div class="kpi-card"><span>Ambassador Links</span><strong id="kpiLinks">0</strong></div>
+      <div class="kpi-card"><span>Verified Referrals</span><strong id="kpiVerified">0</strong></div>
+      <div class="kpi-card"><span>Rewards Disbursed</span><strong id="kpiDisbursed">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Generate Customer Referral Link</h2>
+        <form id="linkForm">
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <button type="submit" class="btn-primary">Generate Ambassador Code</button>
+        </form>
+        <p id="crtBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Top Ambassadors</h2>
+      <table id="linksTable">
+        <thead>
+          <tr><th>Referral Code</th><th>Customer</th><th>Tier</th><th>Verified Count</th><th>Earned (&#8377;)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/customer_referral_tiers/referrals.js"></script>
+</body>
+</html>
