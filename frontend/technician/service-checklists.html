@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Field Service SOP Checklists</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Appliance SOP Checklists &amp; Safety Signoff</h1>
+    <p>Critical safety verification &bull; Measured diagnostic readings &bull; Customer handover PIN</p>
+  </header>
+
+  <main class="container" id="checklistApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active SOP Templates</span><strong id="kpiTemplates">0</strong></div>
+      <div class="kpi-card"><span>Field Executions</span><strong id="kpiExecs">0</strong></div>
+      <div class="kpi-card"><span>Customer Signed-Off</span><strong id="kpiSigned">0</strong></div>
+      <div class="kpi-card"><span>Safety Gate Failures</span><strong id="kpiFailed">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Start Field Checklist</h2>
+        <form id="startExecForm">
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Template ID <input type="number" name="template_id" min="1" required /></label>
+          <label>Customer Signoff PIN <input type="text" name="customer_signoff_pin" value="4821" required /></label>
+          <button type="submit" class="btn-primary">Start Execution</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Record Step Observation</h2>
+        <form id="stepForm">
+          <label>Execution ID <input type="number" name="execution_id" min="1" required /></label>
+          <label>Step ID <input type="number" name="step_id" min="1" required /></label>
+          <label>Measured Value <input type="text" name="measured_value" placeholder="e.g. 12.4 A / 0.2 Ohm" /></label>
+          <label>Passed?
+            <select name="passed">
+              <option value="true" selected>PASSED</option>
+              <option value="false">FAILED</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-secondary">Save Step</button>
+        </form>
+        <p id="chkBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Checklist Executions</h2>
+      <table id="execTable">
+        <thead>
+          <tr><th>Ref</th><th>Booking</th><th>Tech</th><th>Progress</th><th>Safety</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/service_checklists/checklists.js"></script>
+</body>
+</html>

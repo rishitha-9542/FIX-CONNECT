@@ -275,6 +275,12 @@ from backend.domains.partner_onboarding.models import (
     PartnerBackgroundCheck,
     StarterKitAssignment,
 )
+from backend.domains.service_checklists.models import (
+    SopChecklistTemplate,
+    SopTemplateStep,
+    BookingChecklistExecution,
+    ChecklistStepObservation,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -499,6 +505,10 @@ __all__ = [
     'PartnerKycDocument',
     'PartnerBackgroundCheck',
     'StarterKitAssignment',
+    'SopChecklistTemplate',
+    'SopTemplateStep',
+    'BookingChecklistExecution',
+    'ChecklistStepObservation',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
