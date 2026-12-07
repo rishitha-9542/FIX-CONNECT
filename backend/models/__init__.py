@@ -197,6 +197,12 @@ from backend.domains.rbac_governance.models import (
     MakerCheckerRequest,
     SensitiveAccessAudit,
 )
+from backend.domains.warranty_claims_hub.models import (
+    WarrantyReservePool,
+    RepeatDefectCluster,
+    FreeRevisitDispatch,
+    TechnicianReworkChargeback,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -369,6 +375,10 @@ __all__ = [
     'UserScopedGrant',
     'MakerCheckerRequest',
     'SensitiveAccessAudit',
+    'WarrantyReservePool',
+    'RepeatDefectCluster',
+    'FreeRevisitDispatch',
+    'TechnicianReworkChargeback',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
