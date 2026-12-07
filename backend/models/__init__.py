@@ -467,6 +467,12 @@ from backend.domains.knowledge_base_cms.models import (
     KbArticleFeedbackVote,
     KbTranslationVariant,
 )
+from backend.domains.eco_disposal_recycling.models import (
+    EwastePickupRequest,
+    AuthorizedRecyclerManifest,
+    GreenCreditReward,
+    EcoComplianceCertificate,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -819,6 +825,10 @@ __all__ = [
     'ApplianceErrorCodeIndex',
     'KbArticleFeedbackVote',
     'KbTranslationVariant',
+    'EwastePickupRequest',
+    'AuthorizedRecyclerManifest',
+    'GreenCreditReward',
+    'EcoComplianceCertificate',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

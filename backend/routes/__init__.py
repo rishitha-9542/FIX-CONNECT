@@ -102,6 +102,7 @@ from backend.domains.slot_surge_throttling.routes import slot_surge_throttling_b
 from backend.domains.gst_tds_challans.routes import gst_tds_challans_bp
 from backend.domains.customer_health_index.routes import customer_health_index_bp
 from backend.domains.knowledge_base_cms.routes import knowledge_base_cms_bp
+from backend.domains.eco_disposal_recycling.routes import eco_disposal_recycling_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -202,7 +203,8 @@ ALL_BLUEPRINTS = [
     slot_surge_throttling_bp,
     gst_tds_challans_bp,
     customer_health_index_bp,
-    knowledge_base_cms_bp
+    knowledge_base_cms_bp,
+    eco_disposal_recycling_bp
 ]
 
 
