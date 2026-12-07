@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - GST &amp; TDS Challans</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="max-w-5xl mx-auto px-6 py-8">
+        <header class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">TDS Challans &amp; Form-16A Registry</h1>
+                <p class="text-sm text-slate-400">Section 194C/194J monthly challan deposits, BSR/CIN tracking &amp; technician Form-16A</p>
+            </div>
+            <button id="refreshTdsBtn" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Refresh Registry</button>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Challan Batches</p>
+                <p class="text-2xl font-semibold text-cyan-400" id="batchCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Form-16A Certificates</p>
+                <p class="text-2xl font-semibold text-emerald-400" id="certCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Total Deducted</p>
+                <p class="text-2xl font-semibold text-amber-400" id="tdsTotal">INR 0</p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <form id="createTdsBatchForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Create Monthly TDS Batch</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="fiscalPeriod">Fiscal Period</label>
+                        <input id="fiscalPeriod" type="text" value="2026-12" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="sectionCode">Section</label>
+                        <select id="sectionCode" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                            <option value="194C">194C</option>
+                            <option value="194J">194J</option>
+                            <option value="194H">194H</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="techId">Tech ID</label>
+                        <input id="techId" type="number" min="1" value="4" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="grossPayout">Gross INR</label>
+                        <input id="grossPayout" type="number" min="100" value="45000" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="tdsRate">TDS %</label>
+                        <input id="tdsRate" type="number" step="0.5" min="0.5" max="20" value="1" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Create Batch</button>
+            </form>
+
+            <form id="depositChallanForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Deposit Challan &amp; Issue Form-16A</h2>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="depositBatchId">Batch ID</label>
+                        <input id="depositBatchId" type="number" min="1" value="1" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="bsrCode">BSR Code</label>
+                        <input id="bsrCode" type="text" value="0510023" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="challanCin">Challan CIN</label>
+                        <input id="challanCin" type="text" value="CIN26120791" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">Mark Deposited</button>
+            </form>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800">
+            <h2 class="text-lg font-semibold text-white mb-3">Challan Batches</h2>
+            <p id="tdsStatusMsg" class="text-xs text-slate-400 mb-3"></p>
+            <div id="tdsList" class="space-y-2 text-sm text-slate-300"></div>
+        </section>
+    </main>
+    <script src="../js/gst_tds_challans/tds-challans.js"></script>
+</body>
+</html>
