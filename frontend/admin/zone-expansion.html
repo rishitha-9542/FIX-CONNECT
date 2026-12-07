@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Pincode Zone Expansion Planner</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>City &amp; Pincode Zone Expansion Console</h1>
+    <p>Waitlist demand heatmap scoring &bull; Supply readiness gates &bull; Hub launch budgets</p>
+  </header>
+
+  <main class="container" id="expansionApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Candidate Pincodes</span><strong id="kpiPins">0</strong></div>
+      <div class="kpi-card"><span>Ready To Launch</span><strong id="kpiReady">0</strong></div>
+      <div class="kpi-card"><span>Live Zones</span><strong id="kpiLive">0</strong></div>
+      <div class="kpi-card"><span>Approved Launch Budget</span><strong id="kpiBudget">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Evaluate Candidate Pincode</h2>
+        <form id="pincodeForm">
+          <label>6-Digit Pincode <input type="text" name="pincode" maxlength="6" required placeholder="560102" /></label>
+          <label>City Name <input type="text" name="city_name" required placeholder="Bengaluru" /></label>
+          <label>Tier Class
+            <select name="tier_class">
+              <option value="METRO">METRO</option>
+              <option value="TIER_2" selected>TIER_2</option>
+              <option value="TIER_3">TIER_3</option>
+            </select>
+          </label>
+          <label>Waitlist Signups <input type="number" name="waitlist_signups" value="90" min="0" required /></label>
+          <label>Verified Technicians <input type="number" name="verified_tech_supply" value="5" min="0" required /></label>
+          <button type="submit" class="btn-primary">Score Pincode</button>
+        </form>
+        <p id="zxpBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Expansion Funnel</h2>
+      <table id="pincodesTable">
+        <thead>
+          <tr><th>Pincode</th><th>City</th><th>Tier</th><th>Waitlist</th><th>Techs</th><th>Feasibility Score</th><th>Stage</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/zone_expansion/expansion.js"></script>
+</body>
+</html>

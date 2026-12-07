@@ -341,6 +341,12 @@ from backend.domains.b2c_invoices.models import (
     InvoiceCreditNote,
     InvoiceDeliveryLog,
 )
+from backend.domains.zone_expansion.models import (
+    PincodeFeasibilityLead,
+    WaitlistDemandSignal,
+    ZoneLaunchBudget,
+    ZoneGoLiveGate,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -609,6 +615,10 @@ __all__ = [
     'InvoiceLineItem',
     'InvoiceCreditNote',
     'InvoiceDeliveryLog',
+    'PincodeFeasibilityLead',
+    'WaitlistDemandSignal',
+    'ZoneLaunchBudget',
+    'ZoneGoLiveGate',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
