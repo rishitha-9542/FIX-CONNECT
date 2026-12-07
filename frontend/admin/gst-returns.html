@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Compliance &amp; GSTR-1 Returns - FixConnect Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-receipt-cutoff"></i></div>
+        <span>FixConnect <span class="text-secondary">Tax</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-admin">Admin</span>
+      </div>
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-item"><a href="dashboard.html" class="fc-sidebar-link"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li class="fc-sidebar-item"><a href="gst-returns.html" class="fc-sidebar-link active"><i class="bi bi-file-earmark-spreadsheet"></i> GST &amp; GSTR-1</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports</a></li>
+      </ul>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation"><i class="bi bi-list"></i></button>
+          <span class="fw-bold text-dark">Indian GST E-Invoice IRN &amp; GSTR-1 Ledger</span>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-kpi-grid mb-4">
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-blue"><i class="bi bi-file-text"></i></div>
+            <div><div class="fc-kpi-title">Issued E-Invoices</div><div class="fc-kpi-value" id="gcKpiCount">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-teal"><i class="bi bi-cash-coin"></i></div>
+            <div><div class="fc-kpi-title">Gross Output GST (INR)</div><div class="fc-kpi-value" id="gcKpiGross">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-emerald"><i class="bi bi-shield-plus"></i></div>
+            <div><div class="fc-kpi-title">Eligible ITC Offset (INR)</div><div class="fc-kpi-value" id="gcKpiItc">0</div></div>
+          </div>
+          <div class="fc-kpi-card">
+            <div class="fc-kpi-icon-box fc-kpi-amber"><i class="bi bi-bank"></i></div>
+            <div><div class="fc-kpi-title">Net Cash Payable (INR)</div><div class="fc-kpi-value" id="gcKpiNet">0</div></div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="fc-card p-4">
+              <h5 class="fw-bold mb-3">Issue GST E-Invoice (Auto CGST/SGST or IGST)</h5>
+              <form id="gcIssueInvoiceForm" class="row g-2">
+                <div class="col-6">
+                  <label class="fc-label" for="gcBookingId">Booking ID</label>
+                  <input type="text" class="form-control fc-input" id="gcBookingId" placeholder="BK-9100" required>
+                </div>
+                <div class="col-6">
+                  <label class="fc-label" for="gcPeriod">Filing Period (YYYY-MM)</label>
+                  <input type="text" class="form-control fc-input" id="gcPeriod" value="2026-12" required>
+                </div>
+                <div class="col-4">
+                  <label class="fc-label" for="gcTaxable">Taxable (INR)</label>
+                  <input type="number" class="form-control fc-input" id="gcTaxable" value="2000" required>
+                </div>
+                <div class="col-4">
+                  <label class="fc-label" for="gcRecState">Recipient State</label>
+                  <input type="text" class="form-control fc-input" id="gcRecState" value="37" maxlength="2">
+                </div>
+                <div class="col-4">
+                  <label class="fc-label" for="gcHsn">HSN/SAC Code</label>
+                  <input type="text" class="form-control fc-input" id="gcHsn" value="998717">
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="fc-btn fc-btn-primary">Generate E-Invoice &amp; IRN Hash</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="fc-card p-4 h-100">
+              <h5 class="fw-bold mb-3">Compile Monthly GSTR-1 Batch</h5>
+              <div class="d-flex gap-2 mb-3">
+                <input type="text" class="form-control fc-input" id="gcBatchPeriod" value="2026-12">
+                <button type="button" class="fc-btn fc-btn-success text-nowrap" id="gcCompileBatchBtn">Compile GSTR-1</button>
+              </div>
+              <div id="gcBatchResultBox" class="p-3 bg-light rounded border small text-muted">
+                Compile a filing period to inspect return checksum and CGST/SGST/IGST totals.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-card p-0 overflow-hidden shadow-sm">
+          <div class="p-3 border-bottom bg-light fw-bold">GST E-Invoice Ledger</div>
+          <div class="table-responsive">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Booking</th>
+                  <th>Type</th>
+                  <th>Taxable</th>
+                  <th>CGST / SGST</th>
+                  <th>IGST</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="gcInvoicesTbody">
+                <tr><td colspan="8" class="text-center py-4 text-muted">Loading GST invoices...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/gst_compliance/gst-returns.js"></script>
+  <script src="../js/i18n.js"></script>
+</body>
+</html>
