@@ -449,6 +449,12 @@ from backend.domains.slot_surge_throttling.models import (
     RescheduleIncentiveVoucher,
     HubLoadShedEvent,
 )
+from backend.domains.gst_tds_challans.models import (
+    TdsChallanBatch,
+    TdsTechnicianAllocation,
+    Form16ACertificate,
+    GstCreditReconcileLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -789,6 +795,10 @@ __all__ = [
     'OverflowWaitlistEntry',
     'RescheduleIncentiveVoucher',
     'HubLoadShedEvent',
+    'TdsChallanBatch',
+    'TdsTechnicianAllocation',
+    'Form16ACertificate',
+    'GstCreditReconcileLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
