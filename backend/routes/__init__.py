@@ -79,6 +79,7 @@ from backend.domains.spare_returns.routes import spare_returns_bp
 from backend.domains.escalation_desk.routes import escalation_desk_bp
 from backend.domains.audit_compliance.routes import audit_compliance_bp
 from backend.domains.diagnostic_knowledge.routes import diagnostic_knowledge_bp
+from backend.domains.technician_rewards.routes import technician_rewards_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -156,7 +157,8 @@ ALL_BLUEPRINTS = [
     spare_returns_bp,
     escalation_desk_bp,
     audit_compliance_bp,
-    diagnostic_knowledge_bp
+    diagnostic_knowledge_bp,
+    technician_rewards_bp
 ]
 
 

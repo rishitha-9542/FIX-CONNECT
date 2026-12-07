@@ -329,6 +329,12 @@ from backend.domains.diagnostic_knowledge.models import (
     DiagnosticOutcomeLog,
     DiagnosticRepairTip,
 )
+from backend.domains.technician_rewards.models import (
+    RewardMilestoneTier,
+    TechnicianBadgeAward,
+    MilestoneBonusPayout,
+    TechnicianStreakRecord,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -589,6 +595,10 @@ __all__ = [
     'FaultDiagnosisNode',
     'DiagnosticOutcomeLog',
     'DiagnosticRepairTip',
+    'RewardMilestoneTier',
+    'TechnicianBadgeAward',
+    'MilestoneBonusPayout',
+    'TechnicianStreakRecord',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
