@@ -5,9 +5,11 @@ multi-vendor procurement quotation comparison across Andhra Pradesh distributors
 and formal purchase order (PO) lifecycle state machine.
 """
 
+import json
 import math
 from datetime import datetime, date, timedelta
 from typing import Dict, List, Any, Optional, Tuple
+from flask import has_app_context
 
 
 class InventoryProcurementService:
@@ -47,6 +49,78 @@ class InventoryProcurementService:
     def __init__(self):
         self.purchase_orders: Dict[str, Dict[str, Any]] = {}
         self.stock_alerts: List[Dict[str, Any]] = []
+
+    def _distributor_name(self, distributor_id: str) -> str:
+        dist = next((d for d in self.APPROVED_DISTRIBUTORS if d["id"] == distributor_id), None)
+        return dist["name"] if dist else distributor_id
+
+    def _persist_po(self, po_record: Dict[str, Any], created_by_user_id: Optional[int] = None) -> None:
+        if not has_app_context():
+            return
+        from backend.extensions import db
+        from backend.models.inventory_operations import PurchaseOrder
+
+        row = db.session.get(PurchaseOrder, po_record["po_number"])
+        if row is None:
+            row = PurchaseOrder(
+                po_number=po_record["po_number"],
+                distributor_id=po_record["distributor_id"],
+                distributor_name=po_record.get("distributor_name") or self._distributor_name(po_record["distributor_id"]),
+                destination_hub=po_record["destination_hub"],
+                status=po_record["status"],
+                items_json=json.dumps(po_record["items"]),
+                subtotal=po_record["subtotal"],
+                gst_amount=po_record["gst_amount"],
+                grand_total=po_record["grand_total"],
+                audit_trail_json=json.dumps(po_record["audit_trail"]),
+                created_by_user_id=created_by_user_id,
+            )
+            db.session.add(row)
+        else:
+            row.status = po_record["status"]
+            row.items_json = json.dumps(po_record["items"])
+            row.subtotal = po_record["subtotal"]
+            row.gst_amount = po_record["gst_amount"]
+            row.grand_total = po_record["grand_total"]
+            row.audit_trail_json = json.dumps(po_record["audit_trail"])
+        db.session.commit()
+
+    def _load_po_if_present(self, po_number: str) -> Optional[Dict[str, Any]]:
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.inventory_operations import PurchaseOrder
+
+            row = db.session.get(PurchaseOrder, po_number)
+            if row is not None:
+                record = row.to_dict()
+                self.purchase_orders[po_number] = record
+                return record
+            return None
+        return self.purchase_orders.get(po_number)
+
+    def list_purchase_orders(self) -> List[Dict[str, Any]]:
+        if has_app_context():
+            from backend.models.inventory_operations import PurchaseOrder
+            rows = PurchaseOrder.query.order_by(PurchaseOrder.created_at.desc()).all()
+            return [r.to_dict() for r in rows]
+        return list(self.purchase_orders.values())
+
+    def get_procurement_summary(self) -> Dict[str, Any]:
+        orders = self.list_purchase_orders()
+        active_statuses = {"DRAFT", "ISSUED", "ACKNOWLEDGED", "IN_TRANSIT", "RECEIVED", "QC_PASSED"}
+        active_orders = [o for o in orders if o.get("status") in active_statuses]
+        committed_value = round(sum(float(o.get("grand_total", 0.0)) for o in active_orders), 2)
+        avg_lead = round(
+            sum(d["lead_time_days"] for d in self.APPROVED_DISTRIBUTORS) / len(self.APPROVED_DISTRIBUTORS),
+            1,
+        )
+        return {
+            "active_orders_count": len(active_orders),
+            "total_orders_count": len(orders),
+            "committed_value_inr": committed_value,
+            "average_lead_time_days": avg_lead,
+            "distributors": self.APPROVED_DISTRIBUTORS,
+        }
 
     def calculate_economic_order_quantity(
         self,
@@ -195,6 +269,7 @@ class InventoryProcurementService:
         po_record = {
             "po_number": po_number,
             "distributor_id": distributor_id,
+            "distributor_name": self._distributor_name(distributor_id),
             "created_at": datetime.now().isoformat(),
             "status": "ISSUED",
             "destination_hub": destination_hub,
@@ -208,17 +283,18 @@ class InventoryProcurementService:
         }
 
         self.purchase_orders[po_number] = po_record
+        self._persist_po(po_record)
         return po_record
 
     def advance_po_status(self, po_number: str, new_status: str, actor: str = "Admin") -> Dict[str, Any]:
         """Advances PO status along statutory compliance lifecycle."""
-        po = self.purchase_orders.get(po_number)
+        po = self._load_po_if_present(po_number)
         if not po:
             return {"success": False, "error": f"PO {po_number} not found"}
 
         valid_transitions = {
             "DRAFT": ["ISSUED", "CANCELLED"],
-            "ISSUED": ["ACKNOWLEDGED", "CANCELLED"],
+            "ISSUED": ["ACKNOWLEDGED", "IN_TRANSIT", "CANCELLED"],
             "ACKNOWLEDGED": ["IN_TRANSIT", "CANCELLED"],
             "IN_TRANSIT": ["RECEIVED"],
             "RECEIVED": ["QC_PASSED", "QC_REJECTED"],
@@ -240,6 +316,7 @@ class InventoryProcurementService:
             "action": f"STATUS_CHANGED_TO_{new_status}",
             "actor": actor
         })
+        self._persist_po(po)
 
         return {
             "success": True,

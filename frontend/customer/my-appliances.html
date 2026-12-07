@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - My Appliances &amp; Digital Passport</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .passport-shell { max-width: 1260px; margin: 1.5rem auto; padding: 0 1rem; }
+        .passport-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.2rem; }
+        .passport-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+        .asset-tile { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; background: #fff; }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Appliance Passport</a>
+            <div class="d-flex gap-2">
+                <a href="/customer/amc-plans.html" class="btn btn-outline-success btn-sm">AMC Protection</a>
+                <a href="/customer/dashboard.html" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="passport-shell">
+        <div id="passportAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="passport-card shadow-sm">
+            <h1 class="h5 fw-bold mb-3">Register Home Appliance Digital Passport</h1>
+            <form id="passportRegisterForm" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold" for="txtNick">Nickname</label>
+                    <input id="txtNick" type="text" class="form-control form-control-sm" required placeholder="Master Bedroom AC">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="selAppCategory">Category</label>
+                    <select id="selAppCategory" class="form-select form-select-sm">
+                        <option value="AIR_CONDITIONER">AIR_CONDITIONER</option>
+                        <option value="REFRIGERATOR">REFRIGERATOR</option>
+                        <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                        <option value="WATER_PURIFIER">WATER_PURIFIER</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtBrand">Brand</label>
+                    <input id="txtBrand" type="text" class="form-control form-control-sm" required placeholder="Daikin">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtModel">Model</label>
+                    <input id="txtModel" type="text" class="form-control form-control-sm" required placeholder="FTKM50TV">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold" for="txtSerial">Serial No.</label>
+                    <input id="txtSerial" type="text" class="form-control form-control-sm" required placeholder="DKN992024X">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtPurchaseDate">Purchase Date</label>
+                    <input id="txtPurchaseDate" type="date" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="numPurchasePrice">Price (INR)</label>
+                    <input id="numPurchasePrice" type="number" min="500" step="100" class="form-control form-control-sm" required value="42000">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="numTdsPpm">Water TDS (ppm)</label>
+                    <input id="numTdsPpm" type="number" min="0" class="form-control form-control-sm" placeholder="650">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold" for="txtAppPin">PIN Code</label>
+                    <input id="txtAppPin" type="text" maxlength="6" class="form-control form-control-sm" value="520010">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Create Digital Passport</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="passport-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Registered Appliance Passports</h2>
+            <div id="passportGrid" class="passport-grid">Loading registered appliances...</div>
+        </section>
+
+        <section class="passport-card shadow-sm" id="passportDetailSection" style="display:none;">
+            <h2 class="h5 fw-bold mb-2">Lifecycle, BER &amp; E-Waste Trade-In: <span id="selPassportTitle"></span></h2>
+            <div id="berResultBox" class="p-3 bg-light rounded small mb-3">Select "Evaluate BER" or "Trade-In Quote" on an appliance above.</div>
+            <div id="passportEventsBox" class="small"></div>
+        </section>
+    </main>
+
+    <script src="/js/appliance_passport/my-appliances.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+"""
+Verifies full Alembic migration chain (20261203_01 -> 20261204_05) upgrade/downgrade
+roundtrips on SQLite and validates ORM metadata parity across all tables.
+"""
+
+import os
+from alembic import command
+from alembic.config import Config as AlembicConfig
+import sqlalchemy as sa
+
+from backend.extensions import db
+from backend.utils.schema_audit import audit_metadata_parity
+
+
+def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
+    db_file = tmp_path / "alembic_schema_test.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    alembic_cfg = AlembicConfig(os.path.join(repo_root, "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", os.path.join(repo_root, "migrations"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+
+    # Upgrade to head on empty DB -> verifies all 5 revisions cleanly apply
+    command.upgrade(alembic_cfg, "head")
+    engine = sa.create_engine(db_url)
+    tables_after_up = set(sa.inspect(engine).get_table_names())
+    expected_migrated_tables = {
+        "disputes",
+        "complaint_escalation_logs",
+        "complaint_compensation_vouchers",
+        "warranty_certificates",
+        "sla_monitor_incidents",
+        "fraud_watchdog_incidents",
+        "password_reset_tokens",
+        "revoked_tokens",
+        "escrow_vaults",
+        "escrow_ledger_entries",
+        "contractor_tax_profiles",
+        "tds_withholding_entries",
+        "notification_preferences",
+        "communication_dispatch_logs",
+        "purchase_orders",
+        "warehouse_transfer_manifests",
+        "spare_parts",
+        "part_reservations",
+        "inventory_adjustment_logs",
+        "slot_reservations",
+        "technician_shift_logs",
+        "dispatch_assignment_logs",
+        "support_tickets",
+        "support_ticket_comments",
+        "support_canned_responses",
+        "support_ticket_audit_events",
+        "service_branches",
+        "branch_staff_assignments",
+        "branch_capacity_windows",
+        "branch_royalty_settlements",
+        "branch_escalation_transfers",
+        "amc_plans",
+        "amc_subscriptions",
+        "amc_visit_schedules",
+        "amc_renewal_events",
+        "b2b_accounts",
+        "facility_sites",
+        "facility_assets",
+        "b2b_consolidated_invoices",
+        "commercial_work_orders",
+        "qa_audit_templates",
+        "qa_inspection_runs",
+        "capa_rework_orders",
+        "technician_quality_holds",
+        "customer_appliances",
+        "appliance_service_events",
+        "appliance_ownership_transfers",
+        "ewaste_trade_in_quotes",
+        "finance_credit_debit_notes",
+        "finance_refund_batches",
+        "finance_chargebacks",
+        "finance_bank_statement_matches",
+        "insurance_protection_policies",
+        "insurance_claims",
+        "oem_rma_orders",
+        "oem_rma_credit_notes",
+        "academy_courses",
+        "academy_enrollments",
+        "academy_practical_signoffs",
+        "academy_toolkit_assets",
+        "academy_toolkit_calibration_logs",
+        "hub_partner_clients",
+        "hub_webhook_endpoints",
+        "hub_webhook_deliveries",
+        "hub_erp_sync_jobs",
+        "parts_serialized_units",
+        "parts_van_trunk_allocations",
+        "parts_custody_events",
+        "parts_quarantine_holds",
+        "proc_rfq_requisitions",
+        "proc_vendor_bids",
+        "proc_bid_awards",
+        "proc_rate_contracts",
+        "wh_bin_slots",
+        "wh_goods_receipt_notes",
+        "wh_dock_qc_inspections",
+        "wh_receipt_variance_claims",
+        "sup_supplier_profiles",
+        "sup_delivery_metrics",
+        "sup_capa_actions",
+        "fc_spare_demand_profiles",
+        "fc_demand_forecast_runs",
+        "fc_replenishment_proposals",
+        "wf_shift_assignments",
+        "wf_leave_compoff_requests",
+        "wf_shift_swap_requests",
+        "pay_incentive_tiers",
+        "pay_adjustment_entries",
+        "pay_monthly_slips",
+        "loy_wallets",
+        "loy_coin_transactions",
+        "loy_referrals",
+        "loy_vouchers",
+        "cmp_promo_campaigns",
+        "cmp_coupon_codes",
+        "cmp_redemption_logs",
+        "cp_saved_addresses",
+        "cp_household_delegates",
+        "cp_booking_templates",
+        "cmt_templates",
+        "cmt_template_variants",
+        "cmt_render_audit_logs",
+        "sla_policy_rules",
+        "sla_escalation_events",
+        "sla_breach_waivers",
+        "wfl_rule_definitions",
+        "wfl_execution_runs",
+        "exp_saved_filters",
+        "exp_scheduled_jobs",
+        "exp_export_artifacts",
+        "bi_customer_cohorts",
+        "bi_margin_waterfalls",
+        "bi_tech_economics",
+    }
+    assert expected_migrated_tables.issubset(tables_after_up)
+
+    # Idempotent re-upgrade on an already migrated DB should be a no-op
+    command.upgrade(alembic_cfg, "head")
+
+    # Downgrade cleanly back to base, then re-upgrade to head
+    command.downgrade(alembic_cfg, "base")
+    tables_after_down = set(sa.inspect(engine).get_table_names())
+    for table_name in expected_migrated_tables:
+        assert table_name not in tables_after_down
+
+    command.upgrade(alembic_cfg, "head")
+    reupgraded_tables = set(sa.inspect(engine).get_table_names())
+    assert expected_migrated_tables.issubset(reupgraded_tables)
+    engine.dispose()
+
+    # Validate full ORM metadata parity inside Flask app context
+    with app.app_context():
+        # Prior tests using the `client` fixture call `db.drop_all()` during teardown
+        db.create_all()
+        report = audit_metadata_parity(db)
+        assert report["is_consistent"] is True
+        assert report["orm_table_count"] >= 61
+        assert report["missing_tables"] == []
+        assert report["column_mismatches"] == {}
+
+
+def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_path, app):
+    legacy_db = tmp_path / "existing_fixconnect.db"
+    db_url = f"sqlite:///{legacy_db.as_posix()}"
+    engine = sa.create_engine(db_url)
+
+    # Simulate an existing DB that has core/legacy tables via metadata.create_all
+    # but is missing newer PR #3-#17 migration tables and has no alembic_version.
+    db.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        for drop_tbl in ("escrow_vaults", "spare_parts", "slot_reservations", "technician_shift_logs"):
+            conn.execute(sa.text(f"DROP TABLE IF EXISTS {drop_tbl}"))
+        conn.execute(
+            sa.text(
+                "INSERT INTO users (id, email, password_hash, role, phone, status, created_at, updated_at) "
+                "VALUES (9001, 'legacy@fixconnect.local', 'hash', 'CUSTOMER', '9000009001', 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            )
+        )
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    alembic_cfg = AlembicConfig(os.path.join(repo_root, "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", os.path.join(repo_root, "migrations"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+
+    command.upgrade(alembic_cfg, "head")
+
+    report = audit_metadata_parity(db, engine=engine)
+    assert report["is_consistent"] is True
+    assert report["missing_tables"] == []
+    assert report["column_mismatches"] == {}
+
+    with engine.connect() as conn:
+        preserved_email = conn.execute(
+            sa.text("SELECT email FROM users WHERE id = 9001")
+        ).scalar_one()
+        alembic_rev = conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one()
+    engine.dispose()
+
+    assert preserved_email == "legacy@fixconnect.local"
+    assert alembic_rev == "20261205_25"

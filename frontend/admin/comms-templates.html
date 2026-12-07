@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Communications Templates &amp; DLT Console - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .cmt-shell { max-width: 1360px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .cmt-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .cmt-brand { font-weight: 800; font-size: 1.15rem; color: #0f172a; text-decoration: none; }
+    .cmt-nav { display: flex; gap: 1rem; align-items: center; }
+    .cmt-nav a { font-size: 0.9rem; font-weight: 600; color: #475569; text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 6px; }
+    .cmt-nav a.active, .cmt-nav a:hover { background: #eff6ff; color: #2563eb; }
+    .cmt-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .cmt-kpi { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; }
+    .cmt-kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 700; }
+    .cmt-kpi-val { font-size: 1.55rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem; }
+    .cmt-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+    @media (max-width: 960px) { .cmt-grid-2 { grid-template-columns: 1fr; } }
+    .cmt-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .cmt-card h2 { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.9rem; color: #0f172a; }
+    .cmt-field { margin-bottom: 0.85rem; }
+    .cmt-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
+    .cmt-field input, .cmt-field select, .cmt-field textarea {
+      width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .cmt-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .cmt-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+    .cmt-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .cmt-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .cmt-btn-success { background: #0d9488; border-color: #0d9488; color: #ffffff; }
+    .cmt-btn-danger { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .cmt-btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+    .cmt-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600; display: none; }
+    .cmt-alert-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .cmt-alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .cmt-table-wrap { overflow-x: auto; }
+    .cmt-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .cmt-table th, .cmt-table td { text-align: left; padding: 0.6rem 0.65rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .cmt-table th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; background: #f8fafc; }
+    .cmt-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .cmt-badge-approved { background: #d1fae5; color: #065f46; }
+    .cmt-badge-draft { background: #fef3c7; color: #92400e; }
+    .cmt-badge-archived { background: #f1f5f9; color: #64748b; }
+    .cmt-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.85rem; margin-top: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; white-space: pre-wrap; }
+    .cmt-muted { color: #64748b; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <header class="cmt-topbar">
+    <a class="cmt-brand" href="/admin/dashboard.html">FixConnect Admin &middot; Comms Templates</a>
+    <nav class="cmt-nav">
+      <a href="/admin/dashboard.html">Dashboard</a>
+      <a href="/admin/integrations-hub.html">Integrations</a>
+      <a href="/admin/comms-templates.html" class="active">Comms Templates</a>
+    </nav>
+  </header>
+
+  <main class="cmt-shell">
+    <div class="fc-page-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h1 class="fc-page-title">Communications Templates, TRAI DLT &amp; A/B Variant Studio</h1>
+        <p class="fc-page-subtitle">Manage multi-channel SMS/WhatsApp/Email/Push templates, enforce 19-digit DLT compliance, run dry-run renders, and track A/B CTR performance.</p>
+      </div>
+      <button id="btnRefreshAll" type="button" class="cmt-btn">Refresh Console</button>
+    </div>
+
+    <div id="cmtAlert" class="cmt-alert" role="status"></div>
+
+    <section class="cmt-kpi-grid" aria-label="Communications KPIs">
+      <div class="cmt-kpi">
+        <div class="cmt-kpi-label">Total Templates</div>
+        <div class="cmt-kpi-val" id="kpiTotalTemplates">0</div>
+      </div>
+      <div class="cmt-kpi">
+        <div class="cmt-kpi-label">Approved Active</div>
+        <div class="cmt-kpi-val" id="kpiApprovedTemplates">0</div>
+      </div>
+      <div class="cmt-kpi">
+        <div class="cmt-kpi-label">Dispatches Sent</div>
+        <div class="cmt-kpi-val" id="kpiTotalSent">0</div>
+      </div>
+      <div class="cmt-kpi">
+        <div class="cmt-kpi-label">Delivery Rate</div>
+        <div class="cmt-kpi-val" id="kpiDeliveryRate">0%</div>
+      </div>
+      <div class="cmt-kpi">
+        <div class="cmt-kpi-label">Overall CTR</div>
+        <div class="cmt-kpi-val" id="kpiOverallCtr">0%</div>
+      </div>
+    </section>
+
+    <section class="cmt-grid-2">
+      <article class="cmt-card">
+        <h2>1. Create Template</h2>
+        <form id="createTemplateForm">
+          <div class="cmt-row-2">
+            <div class="cmt-field">
+              <label for="tplCode">Template Code</label>
+              <input id="tplCode" type="text" placeholder="BOOKING_CONF_SMS" required />
+            </div>
+            <div class="cmt-field">
+              <label for="tplName">Template Name</label>
+              <input id="tplName" type="text" placeholder="Booking Confirmed SMS Alert" required />
+            </div>
+          </div>
+          <div class="cmt-row-2">
+            <div class="cmt-field">
+              <label for="tplChannel">Channel</label>
+              <select id="tplChannel">
+                <option value="SMS">SMS (TRAI DLT 19-digit)</option>
+                <option value="WHATSAPP">WHATSAPP</option>
+                <option value="EMAIL">EMAIL</option>
+                <option value="PUSH">PUSH</option>
+              </select>
+            </div>
+            <div class="cmt-field">
+              <label for="tplEventTrigger">Event Trigger</label>
+              <select id="tplEventTrigger">
+                <option value="BOOKING_CONFIRMED">BOOKING_CONFIRMED</option>
+                <option value="TECH_DISPATCHED">TECH_DISPATCHED</option>
+                <option value="ESTIMATE_APPROVAL">ESTIMATE_APPROVAL</option>
+                <option value="INVOICE_READY">INVOICE_READY</option>
+                <option value="SLA_DELAY_ALERT">SLA_DELAY_ALERT</option>
+              </select>
+            </div>
+          </div>
+          <div class="cmt-row-2">
+            <div class="cmt-field">
+              <label for="tplDltId">TRAI DLT Template ID (19 digits for SMS)</label>
+              <input id="tplDltId" type="text" maxlength="19" placeholder="1107161234567890123" />
+            </div>
+            <div class="cmt-field">
+              <label for="tplRequiredVars">Required Vars (comma-separated)</label>
+              <input id="tplRequiredVars" type="text" placeholder="customer_name, booking_code, otp" />
+            </div>
+          </div>
+          <button type="submit" class="cmt-btn cmt-btn-primary">Create Draft Template</button>
+        </form>
+      </article>
+
+      <article class="cmt-card">
+        <h2>2. Template Registry</h2>
+        <div class="cmt-row-2" style="margin-bottom: 0.75rem;">
+          <div class="cmt-field" style="margin-bottom:0;">
+            <label for="filterChannel">Filter Channel</label>
+            <select id="filterChannel">
+              <option value="">All Channels</option>
+              <option value="SMS">SMS</option>
+              <option value="WHATSAPP">WHATSAPP</option>
+              <option value="EMAIL">EMAIL</option>
+              <option value="PUSH">PUSH</option>
+            </select>
+          </div>
+          <div class="cmt-field" style="margin-bottom:0;">
+            <label for="filterStatus">Filter Status</label>
+            <select id="filterStatus">
+              <option value="">All Statuses</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="ARCHIVED">ARCHIVED</option>
+            </select>
+          </div>
+        </div>
+        <div class="cmt-table-wrap">
+          <table class="cmt-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Channel</th>
+                <th>Trigger</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="templatesTableBody">
+              <tr><td colspan="5" class="cmt-muted">Loading templates...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="cmt-card" id="selectedTemplatePanel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <h2 style="margin-bottom:0.2rem;">3. Variant Authoring, Preview &amp; A/B Telemetry</h2>
+          <div id="selectedTemplateMeta" class="cmt-muted">Select a template from the registry above to author variants, preview renders, or simulate dispatches.</div>
+        </div>
+        <div id="selectedTemplateActions" style="display:none; gap:0.5rem;">
+          <button type="button" id="btnApproveSelected" class="cmt-btn cmt-btn-success">Approve Template</button>
+          <button type="button" id="btnArchiveSelected" class="cmt-btn cmt-btn-danger">Archive</button>
+        </div>
+      </div>
+
+      <div id="studioWorkspace" style="display:none;">
+        <div class="cmt-grid-2">
+          <div>
+            <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.65rem;">Publish Versioned Variant</h3>
+            <form id="publishVariantForm">
+              <div class="cmt-row-3">
+                <div class="cmt-field">
+                  <label for="varLanguage">Language</label>
+                  <select id="varLanguage">
+                    <option value="en">en (English)</option>
+                    <option value="hi">hi (Hindi)</option>
+                    <option value="te">te (Telugu)</option>
+                  </select>
+                </div>
+                <div class="cmt-field">
+                  <label for="varLabel">A/B Variant</label>
+                  <select id="varLabel">
+                    <option value="CONTROL_A">CONTROL_A</option>
+                    <option value="VARIANT_B">VARIANT_B</option>
+                  </select>
+                </div>
+                <div class="cmt-field">
+                  <label for="varWeight">Weight % (1-100)</label>
+                  <input id="varWeight" type="number" min="1" max="100" value="50" required />
+                </div>
+              </div>
+              <div class="cmt-field">
+                <label for="varSubject">Subject Line (Required for EMAIL)</label>
+                <input id="varSubject" type="text" placeholder="Booking {{booking_code}} Confirmed" />
+              </div>
+              <div class="cmt-field">
+                <label for="varBody">Body Text (Use {{var_name}} placeholders)</label>
+                <textarea id="varBody" rows="3" placeholder="Hi {{customer_name}}, your booking {{booking_code}} is confirmed. OTP: {{otp}}." required></textarea>
+              </div>
+              <div class="cmt-field" style="display:flex; align-items:center; gap:0.5rem;">
+                <input id="varBumpVersion" type="checkbox" style="width:auto;" />
+                <label for="varBumpVersion" style="margin:0;">Bump template version (creates new version &amp; requires re-approval)</label>
+              </div>
+              <button type="submit" class="cmt-btn cmt-btn-primary">Publish Variant</button>
+            </form>
+          </div>
+
+          <div>
+            <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.65rem;">Dry-Run Render &amp; A/B Dispatch Simulator</h3>
+            <form id="simulateForm">
+              <div class="cmt-row-3">
+                <div class="cmt-field">
+                  <label for="simLanguage">Language</label>
+                  <select id="simLanguage">
+                    <option value="en">en</option>
+                    <option value="hi">hi</option>
+                    <option value="te">te</option>
+                  </select>
+                </div>
+                <div class="cmt-field">
+                  <label for="simRecipient">Recipient</label>
+                  <input id="simRecipient" type="text" placeholder="+919876543210" value="+919876543210" />
+                </div>
+                <div class="cmt-field">
+                  <label for="simOutcome">Dispatch Outcome</label>
+                  <select id="simOutcome">
+                    <option value="DELIVERED">DELIVERED</option>
+                    <option value="DISPATCHED">DISPATCHED</option>
+                    <option value="BOUNCED">BOUNCED</option>
+                  </select>
+                </div>
+              </div>
+              <div class="cmt-row-2">
+                <div class="cmt-field">
+                  <label for="simSeed">Dispatch Seed (A/B Bucketing)</label>
+                  <input id="simSeed" type="text" placeholder="booking-1001" value="booking-1001" />
+                </div>
+                <div class="cmt-field" style="display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
+                  <input id="simClicked" type="checkbox" style="width:auto;" />
+                  <label for="simClicked" style="margin:0;">Simulate Link Click (CTR)</label>
+                </div>
+              </div>
+              <div class="cmt-field">
+                <label for="simVarsJson">Variables JSON</label>
+                <textarea id="simVarsJson" rows="3">{"customer_name": "Ananya", "booking_code": "FC-4091", "otp": "8821"}</textarea>
+              </div>
+              <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <button type="button" id="btnDryRunPreview" class="cmt-btn">Dry-Run Preview</button>
+                <button type="submit" class="cmt-btn cmt-btn-success">Simulate Dispatch</button>
+              </div>
+            </form>
+            <div id="renderOutputBox" class="cmt-preview-box" style="display:none;"></div>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.95rem; font-weight:700; margin:1rem 0 0.5rem;">Variants &amp; A/B Analytics</h3>
+        <div class="cmt-table-wrap">
+          <table class="cmt-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Ver</th>
+                <th>Lang</th>
+                <th>Variant</th>
+                <th>Weight</th>
+                <th>Sent</th>
+                <th>Delivered</th>
+                <th>Clicked</th>
+                <th>Deliv %</th>
+                <th>CTR %</th>
+                <th>Active</th>
+              </tr>
+            </thead>
+            <tbody id="variantsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="cmt-card">
+      <h2>4. Render &amp; Dispatch Audit Log</h2>
+      <div class="cmt-table-wrap">
+        <table class="cmt-table">
+          <thead>
+            <tr>
+              <th>Audit Ref</th>
+              <th>Channel</th>
+              <th>Lang</th>
+              <th>Masked Recipient</th>
+              <th>Status</th>
+              <th>Rendered Preview</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogsBody">
+            <tr><td colspan="6" class="cmt-muted">No render or dispatch audit logs recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/comms_templates/comms-templates.js"></script>
+</body>
+</html>

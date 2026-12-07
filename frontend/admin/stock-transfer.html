@@ -101,6 +101,29 @@
                 </button>
             </div>
         </div>
+
+        <!-- Persisted Warehouse Transfer Manifests Ledger -->
+        <div class="transfer-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">3. Recent Stock Transfer Manifests</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Manifest ID</th>
+                            <th>Route</th>
+                            <th>Total Units</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transferManifestsLedgerBody">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Loading warehouse transfer manifests...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <script src="/js/i18n.js"></script>

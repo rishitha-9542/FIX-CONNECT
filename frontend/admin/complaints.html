@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grievance & Complaint Desk - FixConnect Admin</title>
+  <title>Grievance &amp; Complaint Desk - FixConnect Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body>
-
   <div class="fc-app-layout">
     <aside class="fc-sidebar">
       <div class="fc-sidebar-brand">
@@ -30,11 +29,11 @@
         <li class="fc-sidebar-item"><a href="technicians.html" class="fc-sidebar-link"><i class="bi bi-tools"></i> Technicians</a></li>
         <li class="fc-sidebar-item"><a href="bookings.html" class="fc-sidebar-link"><i class="bi bi-calendar-range"></i> Master Bookings</a></li>
         <li class="fc-sidebar-label">Taxonomy</li>
-        <li class="fc-sidebar-item"><a href="knowledge-base.html" class="fc-sidebar-link"><i class="bi bi-cpu"></i> Problem & Solutions</a></li>
+        <li class="fc-sidebar-item"><a href="knowledge-base.html" class="fc-sidebar-link"><i class="bi bi-cpu"></i> Problem &amp; Solutions</a></li>
         <li class="fc-sidebar-label">Quality</li>
-        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link active"><i class="bi bi-exclamation-triangle"></i> Complaints & Disputes</a></li>
+        <li class="fc-sidebar-item"><a href="complaints.html" class="fc-sidebar-link active"><i class="bi bi-exclamation-triangle"></i> Complaints &amp; Disputes</a></li>
         <li class="fc-sidebar-item"><a href="reliability.html" class="fc-sidebar-link"><i class="bi bi-speedometer"></i> Reliability Monitoring</a></li>
-        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports & Analytics</a></li>
+        <li class="fc-sidebar-item"><a href="reports.html" class="fc-sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports &amp; Analytics</a></li>
       </ul>
     </aside>
 
@@ -45,8 +44,13 @@
           <ul class="fc-breadcrumb">
             <li><a href="dashboard.html" class="text-muted">Console</a></li>
             <li><i class="bi bi-chevron-right fs-7"></i></li>
-            <li class="fc-breadcrumb-item active">Customer Disputes & Grievances</li>
+            <li class="fc-breadcrumb-item active">Customer Disputes &amp; Grievances</li>
           </ul>
+        </div>
+        <div class="fc-topbar-right">
+          <button id="runSlaSweepBtn" class="btn btn-sm btn-danger">
+            <i class="bi bi-lightning-charge me-1"></i> Run SLA Escalation Sweep
+          </button>
         </div>
       </header>
 
@@ -54,17 +58,53 @@
         <div class="fc-page-header">
           <div>
             <h1 class="fc-page-title">Dispute Resolution Workbench</h1>
-            <p class="fc-page-subtitle">Track complaints, investigate technician logs, issue customer remedies, and escalate infractions.</p>
+            <p class="fc-page-subtitle">Track live complaint tickets, inspect evidence binders, escalate SLA breaches, and issue compensation vouchers.</p>
           </div>
-          <span class="badge bg-danger text-white p-2 px-3 fw-bold">
-            Average SLA Resolution: 1.8 Hours
-          </span>
+          <div class="d-flex gap-2 align-items-center">
+            <select id="complaintStatusFilter" class="form-select form-select-sm">
+              <option value="ALL">All Statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="INVESTIGATING">Investigating</option>
+              <option value="ESCALATED">Escalated</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+            <button id="refreshComplaintsBtn" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
         </div>
 
-        <!-- Complaints Master Ledger (Requirement 28) -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="fc-card p-3">
+              <div class="text-muted small fw-semibold">Total Tickets</div>
+              <div class="fs-3 fw-bold" id="kpiTotalComplaints">0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="fc-card p-3">
+              <div class="text-muted small fw-semibold">Open / Active</div>
+              <div class="fs-3 fw-bold text-warning" id="kpiOpenComplaints">0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="fc-card p-3">
+              <div class="text-muted small fw-semibold">Escalated</div>
+              <div class="fs-3 fw-bold text-danger" id="kpiEscalatedComplaints">0</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="fc-card p-3">
+              <div class="text-muted small fw-semibold">SLA Breached</div>
+              <div class="fs-3 fw-bold text-danger" id="kpiBreachedComplaints">0</div>
+            </div>
+          </div>
+        </div>
+
         <div class="fc-card p-0 overflow-hidden shadow-sm mb-4">
-          <div class="p-3 border-bottom bg-light">
+          <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
             <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-exclamation text-danger me-2"></i>Active Platform Dispute Tickets</h6>
+            <span class="small text-muted" id="complaintsLoadedLabel">Loading live tickets...</span>
           </div>
 
           <div class="table-responsive">
@@ -74,45 +114,41 @@
                   <th>Complaint ID</th>
                   <th>Customer</th>
                   <th>Technician</th>
-                  <th>Dispute Type</th>
-                  <th>Date Filed</th>
-                  <th>Priority</th>
+                  <th>Category</th>
+                  <th>Severity &amp; SLA</th>
                   <th>Status</th>
                   <th class="text-end">Operations Actions</th>
                 </tr>
               </thead>
               <tbody id="complaintWorkbenchTbody">
-                <tr id="cmp-row-1">
-                  <td><strong class="font-monospace text-primary">CMP-2026-001</strong></td>
-                  <td>Vivek Kumar</td>
-                  <td>Suresh Babu</td>
-                  <td><span class="badge bg-warning text-dark">Same Problem Returned</span></td>
-                  <td>28 Aug 2026</td>
-                  <td><span class="badge bg-warning text-dark">Medium</span></td>
-                  <td><span class="badge bg-warning-subtle text-warning fw-bold" id="cmp-st-1">Under Investigation</span></td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-secondary" onclick="investigateComplaint('CMP-2026-001')">Investigate</button>
-                      <button type="button" class="btn btn-outline-primary" onclick="respondComplaint('CMP-2026-001')">Respond</button>
-                      <button type="button" class="btn btn-outline-success" onclick="resolveComplaint('1')">Resolve</button>
-                      <button type="button" class="btn btn-outline-danger" onclick="escalateComplaint('1')">Escalate</button>
-                    </div>
-                  </td>
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">Loading live dispute queue...</td>
                 </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-                <tr id="cmp-row-2">
-                  <td><strong class="font-monospace text-primary">CMP-2026-002</strong></td>
-                  <td>Deepak Reddy</td>
-                  <td>Imran Khan</td>
-                  <td><span class="badge bg-danger text-white">Technician Late</span></td>
-                  <td>15 Aug 2026</td>
-                  <td><span class="badge bg-danger text-white">High</span></td>
-                  <td><span class="badge bg-success-subtle text-success fw-bold">Resolved</span></td>
-                  <td class="text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn btn-outline-secondary" onclick="investigateComplaint('CMP-2026-002')">Audit</button>
-                    </div>
-                  </td>
+        <div class="fc-card p-0 overflow-hidden shadow-sm mb-4">
+          <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bank text-primary me-2"></i>Formal Arbitration &amp; Escrow Disputes</h6>
+            <span class="small text-muted" id="disputesLoadedLabel">0 formal disputes</span>
+          </div>
+          <div class="table-responsive">
+            <table class="fc-table">
+              <thead>
+                <tr>
+                  <th>Dispute ID</th>
+                  <th>Booking</th>
+                  <th>Dispute Type</th>
+                  <th>Claimed Amount</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="arbitrationDisputesTbody">
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">Loading arbitration queue...</td>
                 </tr>
               </tbody>
             </table>
@@ -122,40 +158,25 @@
     </div>
   </div>
 
+  <!-- Evidence Binder Modal -->
+  <div class="modal fade" id="evidenceBinderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Dispute Evidence Binder</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="evidenceBinderBody">
+          <p class="text-muted">Select a complaint to inspect evidence.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    function investigateComplaint(id) {
-      FCUtils.showToast(`Pulling GPS telemetry, chat transcripts and estimate history for ${id}...`, 'info');
-    }
-
-    function respondComplaint(id) {
-      const resp = prompt(`Enter official admin response for ${id}:`, 'Free warranty revisit scheduled with zero fee.');
-      if (resp) {
-        FCUtils.showToast(`Response dispatched to customer and technician.`, 'success');
-      }
-    }
-
-    function resolveComplaint(id) {
-      const st = document.getElementById('cmp-st-' + id);
-      if (st) {
-        st.className = 'badge bg-success text-white fw-bold';
-        st.textContent = 'Resolved';
-        FCUtils.showToast(`Dispute ticket CMP-2026-00${id} marked as Resolved!`, 'success');
-      }
-    }
-
-    function escalateComplaint(id) {
-      const st = document.getElementById('cmp-st-' + id);
-      if (st) {
-        st.className = 'badge bg-danger text-white fw-bold';
-        st.textContent = 'Escalated to Director';
-        FCUtils.showToast(`Ticket CMP-2026-00${id} escalated to Head of Operations.`, 'danger');
-      }
-    }
-  </script>
+  <script src="../js/admin-complaints.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>

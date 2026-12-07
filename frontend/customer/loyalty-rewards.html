@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Loyalty Coins, Referrals &amp; Reward Vouchers</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .loyalty-shell { max-width: 1260px; margin: 1.5rem auto; padding: 0 1rem; }
+        .loyalty-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .kpi-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; }
+        .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
+        .kpi-value { font-size: 1.55rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem; }
+        .tier-progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+        .tier-progress-fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s ease; }
+        .voucher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+        .voucher-tile { border: 1px dashed #cbd5e1; border-radius: 10px; padding: 0.9rem; background: #f8fafc; }
+        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Loyalty &amp; Rewards</a>
+            <div class="d-flex gap-2">
+                <a href="/customer/payments.html" class="btn btn-outline-success btn-sm">Payments</a>
+                <a href="/customer/dashboard.html" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="loyalty-shell">
+        <div id="loyaltyAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="kpi-grid">
+            <div class="kpi-box shadow-sm">
+                <div class="kpi-label">Available Coins</div>
+                <div class="kpi-value" id="kpiCoinBalance">--</div>
+                <div class="small text-muted" id="kpiCoinValue">Worth Rs --</div>
+            </div>
+            <div class="kpi-box shadow-sm">
+                <div class="kpi-label">Loyalty Tier</div>
+                <div class="kpi-value" id="kpiTierBadge">--</div>
+                <div class="small text-muted" id="kpiTierMultiplier">Earn Multiplier: --</div>
+            </div>
+            <div class="kpi-box shadow-sm">
+                <div class="kpi-label">Lifetime Earned</div>
+                <div class="kpi-value" id="kpiLifetimeCoins">--</div>
+                <div class="tier-progress-track"><div id="tierProgressFill" class="tier-progress-fill"></div></div>
+                <div class="small text-muted mt-1" id="kpiTierNext">Loading tier progress...</div>
+            </div>
+            <div class="kpi-box shadow-sm">
+                <div class="kpi-label">Your Referral Code</div>
+                <div class="kpi-value fs-4" id="kpiReferralCode">--</div>
+                <button type="button" id="btnCopyReferral" class="btn btn-outline-primary btn-sm mt-2">Copy Code</button>
+            </div>
+        </section>
+
+        <div class="two-col">
+            <section class="loyalty-card shadow-sm">
+                <h2 class="h5 fw-bold mb-3">Redeem Coins &amp; Vouchers on Invoice</h2>
+                <form id="redeemForm" class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold" for="numInvoiceAmount">Invoice Amount (INR)</label>
+                        <input id="numInvoiceAmount" type="number" min="1" step="0.01" class="form-control form-control-sm" value="1000" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold" for="numCoinsToRedeem">Coins to Redeem (Max 20%)</label>
+                        <input id="numCoinsToRedeem" type="number" min="0" step="1" class="form-control form-control-sm" value="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold" for="txtVoucherCode">Voucher Code (Optional)</label>
+                        <input id="txtVoucherCode" type="text" class="form-control form-control-sm" placeholder="TIER-SIL-XXXXXX">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold" for="txtBookingRef">Booking ID (Optional)</label>
+                        <input id="txtBookingRef" type="text" class="form-control form-control-sm" placeholder="BK-1001">
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-2">
+                        <button type="button" id="btnPreviewRedeem" class="btn btn-outline-primary btn-sm">Preview Savings</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Apply &amp; Redeem</button>
+                    </div>
+                </form>
+                <div id="redeemBreakdownBox" class="p-2 bg-light rounded small mt-3 text-muted">
+                    Enter invoice amount and coins to preview the 20% cap and net payable amount.
+                </div>
+            </section>
+
+            <section class="loyalty-card shadow-sm">
+                <h2 class="h5 fw-bold mb-3">Birthday Perks &amp; Referral Program</h2>
+                <form id="birthMonthForm" class="row g-2 align-items-end mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold" for="selBirthMonth">Birth Month</label>
+                        <select id="selBirthMonth" class="form-select form-select-sm" required>
+                            <option value="">Select month...</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="col-3">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Save</button>
+                    </div>
+                    <div class="col-3">
+                        <button type="button" id="btnClaimBirthday" class="btn btn-outline-success btn-sm w-100">Claim Gift</button>
+                    </div>
+                </form>
+
+                <hr>
+                <form id="applyReferralForm" class="row g-2 align-items-end">
+                    <div class="col-8">
+                        <label class="form-label small fw-bold" for="txtApplyReferralCode">Have a Friend's Referral Code?</label>
+                        <input id="txtApplyReferralCode" type="text" class="form-control form-control-sm" placeholder="FIX0001ABCD" required>
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Apply Code</button>
+                    </div>
+                </form>
+                <div id="referralSummaryBox" class="small text-muted mt-3">Loading referral activity...</div>
+            </section>
+        </div>
+
+        <section class="loyalty-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Your Reward Vouchers</h2>
+            <div id="voucherGrid" class="voucher-grid">Loading vouchers...</div>
+        </section>
+
+        <section class="loyalty-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="h5 fw-bold mb-0">Coin Ledger History</h2>
+                <select id="selTxnFilter" class="form-select form-select-sm" style="width:auto;">
+                    <option value="">All Transactions</option>
+                    <option value="SIGNUP_BONUS">SIGNUP_BONUS</option>
+                    <option value="BOOKING_EARN">BOOKING_EARN</option>
+                    <option value="REFERRAL_REWARD">REFERRAL_REWARD</option>
+                    <option value="BIRTHDAY_GIFT">BIRTHDAY_GIFT</option>
+                    <option value="INVOICE_REDEEM">INVOICE_REDEEM</option>
+                    <option value="COIN_EXPIRY">COIN_EXPIRY</option>
+                    <option value="ADMIN_ADJUST">ADMIN_ADJUST</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Type</th>
+                            <th>Coins</th>
+                            <th>Balance After</th>
+                            <th>Booking</th>
+                            <th>Description</th>
+                            <th>Expires On</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledgerTableBody">
+                        <tr><td colspan="8" class="text-muted small">Loading coin ledger...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/customer_loyalty/loyalty-rewards.js"></script>
+</body>
+</html>

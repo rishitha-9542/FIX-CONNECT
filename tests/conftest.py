@@ -59,13 +59,16 @@ def app():
 
 @pytest.fixture(scope='function')
 def client(app):
-    """Test client with isolated database per test."""
+    """Test client with isolated database and cleared rate limits per test."""
+    from backend.services.auth_service import AuthService
+    AuthService.clear_rate_limits()
     with app.app_context():
         db.create_all()
         seed_via_models(app)
         yield app.test_client()
         db.session.remove()
         db.drop_all()
+    AuthService.clear_rate_limits()
 
 
 @pytest.fixture

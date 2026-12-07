@@ -12,88 +12,153 @@
     </style>
 </head>
 <body class="bg-light">
-    <!-- Header -->
     <header class="navbar bg-white border-bottom shadow-sm">
         <div class="container d-flex justify-content-between align-items-center py-2">
             <a href="/admin/dashboard.html" class="navbar-brand fw-bold text-primary">⚡ FixConnect Escrow Vault</a>
             <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-success px-3 py-2">● Escrow Custody Active</span>
+                <span id="escrowLedgerBalancePill" class="badge bg-secondary px-3 py-2">Ledger Status: Syncing...</span>
                 <a href="/admin/dashboard.html" class="btn btn-outline-secondary btn-sm">Admin Dashboard</a>
             </div>
         </div>
     </header>
 
     <main class="escrow-container">
-        <!-- Title -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h1 class="h3 fw-bold text-dark">Multi-Party Escrow Custody & Payout Release</h1>
-                <p class="text-muted mb-0">Protects customer payments until 4-digit OTP handshake, deducting 1% TDS 194C and 15% platform commission.</p>
+                <h1 class="h3 fw-bold text-dark">Multi-Party Escrow Custody &amp; Double-Entry Ledger</h1>
+                <p class="text-muted mb-0">Locks customer funds until hashed 4-digit OTP handshake verification, deducting 1% TDS and 15% platform fee.</p>
             </div>
-            <span id="escrowVaultStatusBadge" class="badge bg-warning text-dark fs-6 px-3 py-2">FUNDS LOCKED IN VAULT</span>
+            <span id="escrowVaultStatusBadge" class="badge bg-secondary fs-6 px-3 py-2">SELECT A VAULT</span>
         </div>
 
         <div id="escrowActionAlert" style="display: none;" class="alert mb-4"></div>
 
-        <!-- Case Study Escrow Details -->
+        <!-- Lock Funds into Escrow Custody -->
         <div class="escrow-card shadow-sm">
-            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <h2 class="h5 fw-bold mb-3">Initiate Escrow Custody Lock</h2>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Booking ID</label>
+                    <input type="text" id="txtEscrowBookingId" class="form-control" placeholder="e.g. BK-1001">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold">Gross Amount (₹ Incl. GST)</label>
+                    <input type="number" id="txtEscrowAmount" class="form-control" placeholder="1180.00" min="1" step="0.01">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold">Payment Rail</label>
+                    <select id="selEscrowMethod" class="form-select">
+                        <option value="UPI_SIMULATION">UPI Simulation</option>
+                        <option value="CARD_SIMULATION">Card Simulation</option>
+                        <option value="NETBANKING_SIMULATION">NetBanking Simulation</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button id="btnInitiateEscrow" class="btn btn-primary w-100 fw-bold">Lock Funds</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selected Vault Financial Breakdown & Handshake Controls -->
+        <div class="escrow-card shadow-sm">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3 flex-wrap gap-2">
                 <div>
-                    <h2 class="h5 fw-bold mb-1">Booking #BK-2001 Escrow Ledger</h2>
-                    <span class="text-muted small">Customer: K. Lakshmi Narayana | Technician: K. Venkat Rao (RAC Specialist)</span>
+                    <h2 id="lblSelectedVaultTitle" class="h5 fw-bold mb-1">No Escrow Vault Selected</h2>
+                    <span id="lblSelectedVaultMeta" class="text-muted small">Click any row below or initiate custody lock above.</span>
                 </div>
                 <div class="text-end">
-                    <span class="fs-4 fw-bold text-primary">₹1,155.22</span>
+                    <span id="lblEscrowGrossAmount" class="fs-4 fw-bold text-primary">₹0.00</span>
                     <span class="d-block small text-muted">Gross Custody Amount</span>
                 </div>
             </div>
 
-            <!-- Financial Breakdown Table -->
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
                     <div class="bg-light p-3 rounded">
                         <span class="text-muted small d-block">Taxable Base</span>
-                        <strong class="fs-5 text-dark">₹979.00</strong>
+                        <strong id="lblEscrowTaxableBase" class="fs-5 text-dark">₹0.00</strong>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="bg-light p-3 rounded">
-                        <span class="text-muted small d-block">GST 18% (9% CGST + 9% SGST)</span>
-                        <strong class="fs-5 text-dark">₹176.22</strong>
+                        <span class="text-muted small d-block">GST (18% Total)</span>
+                        <strong id="lblEscrowGstCollected" class="fs-5 text-dark">₹0.00</strong>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="bg-light p-3 rounded">
-                        <span class="text-muted small d-block">FixConnect Platform Fee (15%)</span>
-                        <strong class="fs-5 text-primary">₹146.85</strong>
+                        <span class="text-muted small d-block">Platform Commission (15%)</span>
+                        <strong id="lblEscrowPlatformFee" class="fs-5 text-primary">₹0.00</strong>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="bg-light p-3 rounded">
-                        <span class="text-muted small d-block">Technician Net Payout (TDS Deducted)</span>
-                        <strong class="fs-5 text-success">₹823.83</strong>
+                        <span class="text-muted small d-block">Tech Net Payout (1% TDS Deducted)</span>
+                        <strong id="lblEscrowTechNet" class="fs-5 text-success">₹0.00</strong>
                     </div>
                 </div>
             </div>
 
-            <!-- Handshake Controls -->
             <div class="border-top pt-3">
-                <h3 class="h6 fw-bold mb-2">Customer OTP Handshake Verification</h3>
+                <h3 class="h6 fw-bold mb-2">Verified Handshake Release, Dispute Hold &amp; Refund</h3>
                 <div class="row g-2 align-items-center">
-                    <div class="col-md-4">
-                        <input type="text" id="txtCustomerHandshakeOtp" class="form-control" placeholder="Enter 4-digit Customer OTP" value="4921">
+                    <div class="col-md-3">
+                        <input type="text" id="txtCustomerHandshakeOtp" class="form-control" maxlength="4" placeholder="Enter 4-digit OTP">
                     </div>
-                    <div class="col-md-4">
-                        <button id="btnReleaseEscrowOtp" class="btn btn-success w-100 fw-bold">
-                            ✓ Verify OTP & Release Payout
-                        </button>
+                    <div class="col-md-3">
+                        <button id="btnReleaseEscrowOtp" class="btn btn-success w-100 fw-bold" disabled>Verify OTP &amp; Release</button>
                     </div>
-                    <div class="col-md-4">
-                        <button id="btnRaiseDisputeHold" class="btn btn-outline-danger w-100">
-                            ⚠️ Place Dispute Hold
-                        </button>
+                    <div class="col-md-3">
+                        <button id="btnRaiseDisputeHold" class="btn btn-outline-warning w-100" disabled>Toggle Dispute Hold</button>
+                    </div>
+                    <div class="col-md-3">
+                        <button id="btnRefundEscrow" class="btn btn-outline-danger w-100" disabled>Process Customer Refund</button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Persisted Vaults Table -->
+        <div class="escrow-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Persisted Escrow Vaults</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Gross (₹)</th>
+                            <th>Tech Net (₹)</th>
+                            <th>TDS 194C (₹)</th>
+                            <th>Status</th>
+                            <th>Dispute Hold</th>
+                            <th>Inspect</th>
+                        </tr>
+                    </thead>
+                    <tbody id="escrowVaultsTableBody">
+                        <tr><td colspan="7" class="text-center text-muted py-3">Loading escrow vaults...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Double-Entry General Ledger -->
+        <div class="escrow-card shadow-sm">
+            <h2 class="h5 fw-bold mb-3">Double-Entry General Ledger Journal</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Entry ID</th>
+                            <th>Reference</th>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="escrowLedgerTableBody">
+                        <tr><td colspan="5" class="text-center text-muted py-3">Loading COA journal entries...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>

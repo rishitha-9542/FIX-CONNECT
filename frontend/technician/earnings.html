@@ -66,8 +66,8 @@
               <i class="bi bi-wallet2"></i>
             </div>
             <div>
-              <div class="fc-kpi-title">September Earnings</div>
-              <div class="fc-kpi-value text-success">₹42,500</div>
+              <div class="fc-kpi-title">Total Net Earnings</div>
+              <div class="fc-kpi-value text-success" id="earnGrossTotal">INR 0.00</div>
               <div class="fc-kpi-sub text-muted">Direct to bank account</div>
             </div>
           </div>
@@ -78,8 +78,8 @@
             </div>
             <div>
               <div class="fc-kpi-title">Inspection Fees Kept</div>
-              <div class="fc-kpi-value">₹6,368</div>
-              <div class="fc-kpi-sub text-muted">32 visits @ ₹199 fee</div>
+              <div class="fc-kpi-value" id="earnInspectionFees">INR 0.00</div>
+              <div class="fc-kpi-sub text-muted">Doorstep diagnostic visits</div>
             </div>
           </div>
 
@@ -88,9 +88,9 @@
               <i class="bi bi-gear-wide"></i>
             </div>
             <div>
-              <div class="fc-kpi-title">Repair Labor Payout</div>
-              <div class="fc-kpi-value">₹36,132</div>
-              <div class="fc-kpi-sub text-muted">18 completed repairs</div>
+              <div class="fc-kpi-title">Gross Repair Payout</div>
+              <div class="fc-kpi-value" id="earnRepairLabor">INR 0.00</div>
+              <div class="fc-kpi-sub text-muted">Completed service settlement</div>
             </div>
           </div>
         </div>
@@ -184,9 +184,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
+  <script src="../js/technician-portal.js"></script>
   <script src="../js/i18n.js"></script>
 </body>
 </html>

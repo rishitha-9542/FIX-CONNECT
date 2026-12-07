@@ -314,11 +314,22 @@ class TaxAccountingService:
         total_cr = sum(l.credit for l in lines)
         rounding_diff = round(total_dr - total_cr, 2)
         if abs(rounding_diff) > 0.0:
-            # Rebalance into platform revenue line
+            rebalanced = False
             for l in lines:
                 if l.account_code == "4001":
                     l.credit += rounding_diff
+                    rebalanced = True
                     break
+            if not rebalanced:
+                # For deferred inspection-only settlements, balance against Inspection Revenue
+                lines.append(JournalEntryLine(
+                    account_code="4002",
+                    account_name=cls._account_meta["4002"][0],
+                    account_type=AccountType.REVENUE,
+                    debit=max(0.0, -rounding_diff),
+                    credit=max(0.0, rounding_diff),
+                    narration=f"Inspection tax settlement balancing on {booking_id}"
+                ))
 
         tx = JournalTransaction(
             transaction_id=tx_id,
@@ -338,6 +349,43 @@ class TaxAccountingService:
                 cls._account_balances[l.account_code] = cls._account_balances.get(l.account_code, 0.0) + l.credit - l.debit
 
         return tx
+
+    @classmethod
+    def has_journal_for_booking(cls, booking_id: str) -> bool:
+        """Checks whether a balanced settlement journal has already been posted for a booking."""
+        return any(tx.booking_id == booking_id for tx in cls._journal)
+
+    @classmethod
+    def ensure_booking_journal(
+        cls,
+        booking_id: str,
+        invoice_calc: Dict[str, Any]
+    ) -> Tuple[JournalTransaction, bool]:
+        """Idempotently records a completion settlement journal for a booking."""
+        for existing in cls._journal:
+            if existing.booking_id == booking_id:
+                return existing, False
+        return cls.record_booking_completion_journal(booking_id, invoice_calc), True
+
+    @classmethod
+    def clear_ledger(cls) -> None:
+        """Resets in-memory ledger transactions and restores opening account balances (used in tests)."""
+        cls._journal.clear()
+        cls._account_balances = {
+            "1001": 500000.0,
+            "1002": 50000.0,
+            "1201": 0.0,
+            "2001": 0.0,
+            "2101": 0.0,
+            "2102": 0.0,
+            "2103": 0.0,
+            "2201": 0.0,
+            "2301": 0.0,
+            "3001": 550000.0,
+            "4001": 0.0,
+            "4002": 0.0,
+            "5001": 0.0,
+        }
 
     @classmethod
     def get_trial_balance(cls) -> Dict[str, Any]:

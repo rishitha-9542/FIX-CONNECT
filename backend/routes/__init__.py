@@ -26,6 +26,33 @@ from backend.routes.scheduler_routes import scheduler_bp
 from backend.routes.analytics_routes import analytics_bp
 from backend.routes.warranty_routes import warranty_bp
 from backend.routes.advanced_diagnostics_routes import advanced_diagnostics_bp
+from backend.routes.pricing_routes import pricing_bp
+from backend.routes.tax_withholding_routes import tax_withholding_bp
+from backend.domains.support_desk.routes import support_desk_bp
+from backend.domains.branch_ops.routes import branch_ops_bp
+from backend.domains.amc_contracts.routes import amc_contracts_bp
+from backend.domains.b2b_facilities.routes import b2b_facilities_bp
+from backend.domains.quality_ops.routes import quality_ops_bp
+from backend.domains.appliance_passport.routes import appliance_passport_bp
+from backend.domains.finance_reconciliation.routes import finance_recon_bp
+from backend.domains.insurance_rma.routes import insurance_rma_bp
+from backend.domains.academy_ops.routes import academy_ops_bp
+from backend.domains.integrations_hub.routes import integrations_hub_bp
+from backend.domains.parts_serialization.routes import parts_serial_bp
+from backend.domains.procurement_rfq.routes import procurement_rfq_bp
+from backend.domains.grn_warehouse.routes import grn_warehouse_bp
+from backend.domains.supplier_scorecards.routes import supplier_scorecards_bp
+from backend.domains.demand_forecasting.routes import demand_forecasting_bp
+from backend.domains.workforce_rostering.routes import workforce_rostering_bp
+from backend.domains.incentives_payroll.routes import incentives_payroll_bp
+from backend.domains.customer_loyalty.routes import customer_loyalty_bp
+from backend.domains.referral_campaigns.routes import referral_campaigns_bp
+from backend.domains.customer_prefs.routes import customer_prefs_bp
+from backend.domains.comms_templates.routes import comms_templates_bp
+from backend.domains.sla_automation.routes import sla_automation_bp
+from backend.domains.workflow_rules.routes import workflow_rules_bp
+from backend.domains.scheduled_exports.routes import scheduled_exports_bp
+from backend.domains.bi_cohorts.routes import bi_cohorts_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -50,7 +77,34 @@ ALL_BLUEPRINTS = [
     scheduler_bp,
     analytics_bp,
     warranty_bp,
-    advanced_diagnostics_bp
+    advanced_diagnostics_bp,
+    pricing_bp,
+    tax_withholding_bp,
+    support_desk_bp,
+    branch_ops_bp,
+    amc_contracts_bp,
+    b2b_facilities_bp,
+    quality_ops_bp,
+    appliance_passport_bp,
+    finance_recon_bp,
+    insurance_rma_bp,
+    academy_ops_bp,
+    integrations_hub_bp,
+    parts_serial_bp,
+    procurement_rfq_bp,
+    grn_warehouse_bp,
+    supplier_scorecards_bp,
+    demand_forecasting_bp,
+    workforce_rostering_bp,
+    incentives_payroll_bp,
+    customer_loyalty_bp,
+    referral_campaigns_bp,
+    customer_prefs_bp,
+    comms_templates_bp,
+    sla_automation_bp,
+    workflow_rules_bp,
+    scheduled_exports_bp,
+    bi_cohorts_bp
 ]
 
 

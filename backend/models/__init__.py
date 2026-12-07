@@ -4,6 +4,7 @@ Exports all SQLAlchemy models for easy importing.
 """
 
 from backend.models.user import User, Customer, Technician, Admin, TechnicianVerification
+from backend.models.auth_security import PasswordResetToken, RevokedToken
 from backend.models.device import Skill, DeviceCategory, Device, ProblemCategory, Problem, Solution, technician_skills
 from backend.models.location import ServiceArea
 from backend.models.booking import Booking, BookingStatusHistory
@@ -12,9 +13,166 @@ from backend.models.estimate import Estimate, EstimateItem
 from backend.models.payment import Payment
 from backend.models.review import Review
 from backend.models.complaint import Complaint, ComplaintUpdate
+from backend.models.complaint_sla import ComplaintEscalationLog, ComplaintCompensationVoucher
 from backend.models.notification import Notification
 from backend.models.reliability import Reliability, RepairRecord
+from backend.models.ops_monitoring import SLAMonitorIncident, FraudWatchdogIncident
+from backend.models.dispute import Dispute, DisputeEvidence, DisputeMessage
+from backend.models.warranty import WarrantyClaim, WarrantyCertificate, WarrantyClaimEvent
 from backend.models.activity_log import ActivityLog
+from backend.models.comms import NotificationPreference, CommunicationDispatchLog
+from backend.models.escrow import EscrowVault, EscrowLedgerEntry
+from backend.models.inventory_operations import (
+    PurchaseOrder,
+    WarehouseTransferManifest,
+    SparePartRecord,
+    PartReservationRecord,
+    InventoryAdjustmentLog,
+)
+from backend.models.scheduling import SlotReservation
+from backend.models.tax_withholding import ContractorTaxProfileRecord, TDSWithholdingRecord
+from backend.models.technician_dispatch import TechnicianShiftLog, DispatchAssignmentLog
+from backend.domains.support_desk.models import (
+    SupportTicket,
+    SupportTicketComment,
+    SupportCannedResponse,
+    SupportTicketAuditEvent,
+)
+from backend.domains.branch_ops.models import (
+    ServiceBranch,
+    BranchStaffAssignment,
+    BranchCapacityWindow,
+    BranchRoyaltySettlement,
+    BranchEscalationTransfer,
+)
+from backend.domains.amc_contracts.models import (
+    AMCPlan,
+    AMCSubscription,
+    AMCVisitSchedule,
+    AMCRenewalEvent,
+)
+from backend.domains.b2b_facilities.models import (
+    B2BAccount,
+    FacilitySite,
+    FacilityAsset,
+    CommercialWorkOrder,
+    B2BConsolidatedInvoice,
+)
+from backend.domains.quality_ops.models import (
+    QAAuditTemplate,
+    QAInspectionRun,
+    CAPAReworkOrder,
+    TechnicianQualityHold,
+)
+from backend.domains.appliance_passport.models import (
+    CustomerAppliance,
+    ApplianceServiceEvent,
+    ApplianceOwnershipTransfer,
+    EWasteTradeInQuote,
+)
+from backend.domains.finance_reconciliation.models import (
+    CreditDebitNote,
+    RefundDisbursementBatch,
+    GatewayChargebackCase,
+    BankStatementMatch,
+)
+from backend.domains.insurance_rma.models import (
+    ProtectionPolicy,
+    InsuranceClaim,
+    RMAReturnOrder,
+    VendorRMACreditNote,
+)
+from backend.domains.academy_ops.models import (
+    AcademyCourse,
+    TechnicianEnrollment,
+    PracticalSignoff,
+    ToolkitAsset,
+    ToolkitCalibrationLog,
+)
+from backend.domains.integrations_hub.models import (
+    PartnerIntegrationClient,
+    WebhookEndpoint,
+    WebhookDeliveryLog,
+    ERPSyncJob,
+)
+from backend.domains.parts_serialization.models import (
+    SerializedPartUnit,
+    VanTrunkAllocation,
+    PartCustodyEvent,
+    QuarantineDefectHold,
+)
+from backend.domains.procurement_rfq.models import (
+    RFQRequisition,
+    VendorRFQBid,
+    ProcurementBidAward,
+    SupplierRateContract,
+)
+from backend.domains.grn_warehouse.models import (
+    WarehouseBinSlot,
+    GoodsReceiptNote,
+    DockQCInspection,
+    ReceiptVarianceClaim,
+)
+from backend.domains.supplier_scorecards.models import (
+    SupplierProfile,
+    SupplierDeliveryMetric,
+    SupplierCAPAAction,
+)
+from backend.domains.demand_forecasting.models import (
+    SpareDemandProfile,
+    DemandForecastRun,
+    AutoReplenishmentProposal,
+)
+from backend.domains.workforce_rostering.models import (
+    TechnicianShiftAssignment,
+    LeaveCompOffRequest,
+    ShiftSwapRequest,
+)
+from backend.domains.incentives_payroll.models import (
+    IncentiveRuleTier,
+    TechnicianAdjustmentEntry,
+    MonthlyPayoutSlip,
+)
+from backend.domains.customer_loyalty.models import (
+    LoyaltyWallet,
+    CoinLedgerTransaction,
+    ReferralAttribution,
+    RewardVoucher,
+)
+from backend.domains.referral_campaigns.models import (
+    PromoCampaign,
+    CampaignCouponCode,
+    PromoRedemptionLog,
+)
+from backend.domains.customer_prefs.models import (
+    CustomerSavedAddress,
+    HouseholdDelegate,
+    BookingPreferenceTemplate,
+)
+from backend.domains.comms_templates.models import (
+    CommsTemplate,
+    CommsTemplateVariant,
+    CommsRenderAuditLog,
+)
+from backend.domains.sla_automation.models import (
+    SlaPolicyRule,
+    SlaEscalationEvent,
+    SlaBreachWaiver,
+)
+from backend.domains.workflow_rules.models import (
+    WorkflowRuleDefinition,
+    WorkflowExecutionRun,
+)
+from backend.domains.scheduled_exports.models import (
+    SavedReportFilter,
+    ScheduledBriefingJob,
+    AsyncExportArtifact,
+)
+from backend.domains.bi_cohorts.models import (
+    CustomerCohortSnapshot,
+    CategoryMarginWaterfall,
+    TechnicianUnitEconomics,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -33,6 +191,8 @@ __all__ = [
     'Technician',
     'Admin',
     'TechnicianVerification',
+    'PasswordResetToken',
+    'RevokedToken',
     'Skill',
     'DeviceCategory',
     'Device',
@@ -50,10 +210,125 @@ __all__ = [
     'Review',
     'Complaint',
     'ComplaintUpdate',
+    'ComplaintEscalationLog',
+    'ComplaintCompensationVoucher',
     'Notification',
     'Reliability',
     'RepairRecord',
+    'SLAMonitorIncident',
+    'FraudWatchdogIncident',
+    'Dispute',
+    'DisputeEvidence',
+    'DisputeMessage',
+    'WarrantyClaim',
+    'WarrantyCertificate',
+    'WarrantyClaimEvent',
     'ActivityLog',
+    'NotificationPreference',
+    'CommunicationDispatchLog',
+    'EscrowVault',
+    'EscrowLedgerEntry',
+    'PurchaseOrder',
+    'WarehouseTransferManifest',
+    'SparePartRecord',
+    'PartReservationRecord',
+    'InventoryAdjustmentLog',
+    'SlotReservation',
+    'ContractorTaxProfileRecord',
+    'TDSWithholdingRecord',
+    'TechnicianShiftLog',
+    'DispatchAssignmentLog',
+    'SupportTicket',
+    'SupportTicketComment',
+    'SupportCannedResponse',
+    'SupportTicketAuditEvent',
+    'ServiceBranch',
+    'BranchStaffAssignment',
+    'BranchCapacityWindow',
+    'BranchRoyaltySettlement',
+    'BranchEscalationTransfer',
+    'AMCPlan',
+    'AMCSubscription',
+    'AMCVisitSchedule',
+    'AMCRenewalEvent',
+    'B2BAccount',
+    'FacilitySite',
+    'FacilityAsset',
+    'CommercialWorkOrder',
+    'B2BConsolidatedInvoice',
+    'QAAuditTemplate',
+    'QAInspectionRun',
+    'CAPAReworkOrder',
+    'TechnicianQualityHold',
+    'CustomerAppliance',
+    'ApplianceServiceEvent',
+    'ApplianceOwnershipTransfer',
+    'EWasteTradeInQuote',
+    'CreditDebitNote',
+    'RefundDisbursementBatch',
+    'GatewayChargebackCase',
+    'BankStatementMatch',
+    'ProtectionPolicy',
+    'InsuranceClaim',
+    'RMAReturnOrder',
+    'VendorRMACreditNote',
+    'AcademyCourse',
+    'TechnicianEnrollment',
+    'PracticalSignoff',
+    'ToolkitAsset',
+    'ToolkitCalibrationLog',
+    'PartnerIntegrationClient',
+    'WebhookEndpoint',
+    'WebhookDeliveryLog',
+    'ERPSyncJob',
+    'SerializedPartUnit',
+    'VanTrunkAllocation',
+    'PartCustodyEvent',
+    'QuarantineDefectHold',
+    'RFQRequisition',
+    'VendorRFQBid',
+    'ProcurementBidAward',
+    'SupplierRateContract',
+    'WarehouseBinSlot',
+    'GoodsReceiptNote',
+    'DockQCInspection',
+    'ReceiptVarianceClaim',
+    'SupplierProfile',
+    'SupplierDeliveryMetric',
+    'SupplierCAPAAction',
+    'SpareDemandProfile',
+    'DemandForecastRun',
+    'AutoReplenishmentProposal',
+    'TechnicianShiftAssignment',
+    'LeaveCompOffRequest',
+    'ShiftSwapRequest',
+    'IncentiveRuleTier',
+    'TechnicianAdjustmentEntry',
+    'MonthlyPayoutSlip',
+    'LoyaltyWallet',
+    'CoinLedgerTransaction',
+    'ReferralAttribution',
+    'RewardVoucher',
+    'PromoCampaign',
+    'CampaignCouponCode',
+    'PromoRedemptionLog',
+    'CustomerSavedAddress',
+    'HouseholdDelegate',
+    'BookingPreferenceTemplate',
+    'CommsTemplate',
+    'CommsTemplateVariant',
+    'CommsRenderAuditLog',
+    'SlaPolicyRule',
+    'SlaEscalationEvent',
+    'SlaBreachWaiver',
+    'WorkflowRuleDefinition',
+    'WorkflowExecutionRun',
+    'SavedReportFilter',
+    'ScheduledBriefingJob',
+    'AsyncExportArtifact',
+    'CustomerCohortSnapshot',
+    'CategoryMarginWaterfall',
+    'TechnicianUnitEconomics',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

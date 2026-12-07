@@ -8,8 +8,10 @@ and dispute escrow reserve lifecycle management.
 Zero external banking or payment API dependencies - internal automated ledger engine.
 """
 
+import json
 from datetime import datetime
 from typing import Dict, List, Tuple, Optional, Any
+from flask import has_app_context
 
 
 class EscrowLedgerEngine:
@@ -146,7 +148,12 @@ class EscrowLedgerEngine:
                 "error": f"Out of balance transaction: Total Debits ({total_debits}) != Total Credits ({total_credits})"
             }
 
-        entry_id = f"JRNL-{len(self._journal_entries) + 1:06d}"
+        if has_app_context():
+            from backend.models.escrow import EscrowLedgerEntry
+            existing_count = EscrowLedgerEntry.query.count()
+            entry_id = f"JRNL-{existing_count + 1:06d}"
+        else:
+            entry_id = f"JRNL-{len(self._journal_entries) + 1:06d}"
         timestamp = datetime.utcnow().isoformat()
 
         # Update ledger balances
@@ -166,7 +173,30 @@ class EscrowLedgerEngine:
         }
 
         self._journal_entries.append(entry_record)
+        if has_app_context():
+            from backend.extensions import db
+            from backend.models.escrow import EscrowLedgerEntry
+
+            row = EscrowLedgerEntry(
+                entry_id=entry_id,
+                reference_id=reference_id,
+                description=description,
+                total_amount=entry_record["total_amount"],
+                debits_json=json.dumps(entry_record["debits"]),
+                credits_json=json.dumps(entry_record["credits"]),
+                timestamp=timestamp,
+            )
+            db.session.add(row)
+            db.session.commit()
         return entry_record
+
+    def list_journal_entries(self) -> List[Dict[str, Any]]:
+        """Returns double-entry journal entries from DB when in app context."""
+        if has_app_context():
+            from backend.models.escrow import EscrowLedgerEntry
+            rows = EscrowLedgerEntry.query.order_by(EscrowLedgerEntry.created_at.desc()).all()
+            return [r.to_dict() for r in rows]
+        return list(self._journal_entries)
 
     def process_booking_payment_into_escrow(self, booking_id: int, invoice_breakdown: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -236,8 +266,19 @@ class EscrowLedgerEngine:
         accounts_summary = []
         total_balance = 0.0
 
+        entries = self.list_journal_entries()
+        if has_app_context():
+            balances = {code: 0.0 for code in self.ACCOUNT_CODES.values()}
+            for entry in entries:
+                for d in entry.get("debits", []):
+                    balances[d["account_code"]] = balances.get(d["account_code"], 0.0) + float(d["amount"])
+                for c in entry.get("credits", []):
+                    balances[c["account_code"]] = balances.get(c["account_code"], 0.0) - float(c["amount"])
+        else:
+            balances = self._account_balances
+
         for name, code in self.ACCOUNT_CODES.items():
-            bal = self._account_balances.get(code, 0.0)
+            bal = balances.get(code, 0.0)
             total_balance += bal
             accounts_summary.append({
                 "account_name": name,
@@ -247,7 +288,7 @@ class EscrowLedgerEngine:
 
         return {
             "accounts": accounts_summary,
-            "total_entries_count": len(self._journal_entries),
+            "total_entries_count": len(entries),
             "trial_balance_net_diff": round(total_balance, 4),
             "is_balanced": abs(total_balance) < 0.05
         }

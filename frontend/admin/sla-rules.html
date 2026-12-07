@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLA Policy Rules &amp; Escalation Console - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .sla-shell { max-width: 1380px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .sla-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .sla-brand { font-weight: 800; font-size: 1.15rem; color: #0f172a; text-decoration: none; }
+    .sla-nav { display: flex; gap: 1rem; align-items: center; }
+    .sla-nav a { font-size: 0.9rem; font-weight: 600; color: #475569; text-decoration: none; padding: 0.35rem 0.7rem; border-radius: 6px; }
+    .sla-nav a.active, .sla-nav a:hover { background: #eff6ff; color: #2563eb; }
+    .sla-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .sla-kpi { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; }
+    .sla-kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 700; }
+    .sla-kpi-val { font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem; }
+    .sla-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+    @media (max-width: 980px) { .sla-grid-2 { grid-template-columns: 1fr; } }
+    .sla-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .sla-card h2 { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.9rem; color: #0f172a; }
+    .sla-field { margin-bottom: 0.85rem; }
+    .sla-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
+    .sla-field input, .sla-field select, .sla-field textarea {
+      width: 100%; padding: 0.52rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .sla-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .sla-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+    .sla-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: 0.48rem 0.85rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .sla-btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .sla-btn-success { background: #0d9488; border-color: #0d9488; color: #ffffff; }
+    .sla-btn-warning { background: #d97706; border-color: #d97706; color: #ffffff; }
+    .sla-btn-danger { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .sla-btn-sm { padding: 0.28rem 0.56rem; font-size: 0.76rem; }
+    .sla-alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600; display: none; }
+    .sla-alert-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .sla-alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .sla-table-wrap { overflow-x: auto; }
+    .sla-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .sla-table th, .sla-table td { text-align: left; padding: 0.58rem 0.65rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .sla-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; background: #f8fafc; }
+    .sla-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .sla-badge-ok { background: #d1fae5; color: #065f46; }
+    .sla-badge-warn { background: #fef3c7; color: #92400e; }
+    .sla-badge-breach { background: #fed7aa; color: #9a3412; }
+    .sla-badge-crit { background: #fee2e2; color: #991b1b; }
+    .sla-badge-muted { background: #f1f5f9; color: #64748b; }
+    .sla-result-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.85rem; margin-top: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem; white-space: pre-wrap; }
+    .sla-muted { color: #64748b; font-size: 0.83rem; }
+    .sla-actions-inline { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="sla-topbar">
+    <a class="sla-brand" href="/admin/dashboard.html">FixConnect Admin &middot; SLA Automation</a>
+    <nav class="sla-nav">
+      <a href="/admin/dashboard.html">Dashboard</a>
+      <a href="/admin/sla-monitoring.html">Live SLA Monitor</a>
+      <a href="/admin/sla-rules.html" class="active">SLA Rules &amp; Escalations</a>
+    </nav>
+  </header>
+
+  <main class="sla-shell">
+    <div class="fc-page-header" style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+      <div>
+        <h1 class="fc-page-title">SLA Policy Rules, Multi-Tier Escalations &amp; Breach Waivers</h1>
+        <p class="fc-page-subtitle">Configure L1/L2/L3 threshold ladders, deduplicate cooldown bursts, sync live SLA monitor incidents, and audit breach waivers with rollback.</p>
+      </div>
+      <div class="sla-actions-inline">
+        <button id="btnSyncMonitor" type="button" class="sla-btn sla-btn-warning">Sync Monitor Incidents</button>
+        <button id="btnRefreshAll" type="button" class="sla-btn">Refresh Console</button>
+      </div>
+    </div>
+
+    <div id="slaAlert" class="sla-alert" role="status"></div>
+
+    <section class="sla-kpi-grid" aria-label="SLA Compliance KPIs">
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">SLA Compliance</div>
+        <div class="sla-kpi-val" id="kpiCompliancePct">100%</div>
+      </div>
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">Active Rules</div>
+        <div class="sla-kpi-val" id="kpiActiveRules">0</div>
+      </div>
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">Active Escalations</div>
+        <div class="sla-kpi-val" id="kpiActiveEscalations">0</div>
+      </div>
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">Waived Breaches</div>
+        <div class="sla-kpi-val" id="kpiWaivedBreaches">0</div>
+      </div>
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">Voucher Liability</div>
+        <div class="sla-kpi-val" id="kpiVoucherLiability">INR 0.00</div>
+      </div>
+      <div class="sla-kpi">
+        <div class="sla-kpi-label">Open Monitor Delays</div>
+        <div class="sla-kpi-val" id="kpiMonitorOpen">0</div>
+      </div>
+    </section>
+
+    <section class="sla-grid-2">
+      <article class="sla-card">
+        <h2>1. Create SLA Policy Rule</h2>
+        <form id="createRuleForm">
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="ruleCode">Rule Code</label>
+              <input id="ruleCode" type="text" placeholder="VJW_AC_ARRIVAL_SLA" required />
+            </div>
+            <div class="sla-field">
+              <label for="ruleName">Rule Name</label>
+              <input id="ruleName" type="text" placeholder="Vijayawada AC Arrival Delay SLA" required />
+            </div>
+          </div>
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="ruleMetricType">Metric Type</label>
+              <select id="ruleMetricType">
+                <option value="ARRIVAL_DELAY_MIN">ARRIVAL_DELAY_MIN</option>
+                <option value="RESPONSE_WAIT_MIN">RESPONSE_WAIT_MIN</option>
+                <option value="REPAIR_DURATION_HRS">REPAIR_DURATION_HRS</option>
+                <option value="DISPUTE_OPEN_HRS">DISPUTE_OPEN_HRS</option>
+              </select>
+            </div>
+            <div class="sla-field">
+              <label for="ruleTargetRole">Escalation Target Role</label>
+              <select id="ruleTargetRole">
+                <option value="HUB_SUPERVISOR">HUB_SUPERVISOR</option>
+                <option value="OPS_MANAGER">OPS_MANAGER</option>
+                <option value="ONCALL_LEAD">ONCALL_LEAD</option>
+                <option value="DIRECTOR">DIRECTOR</option>
+              </select>
+            </div>
+          </div>
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="ruleCityScope">City Scope</label>
+              <input id="ruleCityScope" type="text" value="ALL" placeholder="ALL or Vijayawada" />
+            </div>
+            <div class="sla-field">
+              <label for="ruleCategoryScope">Appliance Category Scope</label>
+              <input id="ruleCategoryScope" type="text" value="ALL" placeholder="ALL or AC" />
+            </div>
+          </div>
+          <div class="sla-row-3">
+            <div class="sla-field">
+              <label for="ruleWarn">L1 Warn</label>
+              <input id="ruleWarn" type="number" step="0.1" min="0" value="10" required />
+            </div>
+            <div class="sla-field">
+              <label for="ruleBreach">L2 Breach</label>
+              <input id="ruleBreach" type="number" step="0.1" min="0" value="20" required />
+            </div>
+            <div class="sla-field">
+              <label for="ruleCritical">L3 Critical</label>
+              <input id="ruleCritical" type="number" step="0.1" min="0" value="35" required />
+            </div>
+          </div>
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="ruleVoucher">Auto Voucher (INR)</label>
+              <input id="ruleVoucher" type="number" step="0.01" min="0" value="75.00" />
+            </div>
+            <div class="sla-field">
+              <label for="ruleCooldown">Cooldown (mins)</label>
+              <input id="ruleCooldown" type="number" min="1" max="1440" value="30" />
+            </div>
+          </div>
+          <button type="submit" class="sla-btn sla-btn-primary">Create Policy Rule</button>
+        </form>
+      </article>
+
+      <article class="sla-card">
+        <h2>2. Evaluate Metric Observation</h2>
+        <form id="evaluateMetricForm">
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="evalMetricType">Metric Type</label>
+              <select id="evalMetricType">
+                <option value="ARRIVAL_DELAY_MIN">ARRIVAL_DELAY_MIN</option>
+                <option value="RESPONSE_WAIT_MIN">RESPONSE_WAIT_MIN</option>
+                <option value="REPAIR_DURATION_HRS">REPAIR_DURATION_HRS</option>
+                <option value="DISPUTE_OPEN_HRS">DISPUTE_OPEN_HRS</option>
+              </select>
+            </div>
+            <div class="sla-field">
+              <label for="evalBookingId">Booking ID</label>
+              <input id="evalBookingId" type="text" placeholder="BK-1001" required />
+            </div>
+          </div>
+          <div class="sla-row-3">
+            <div class="sla-field">
+              <label for="evalObservedValue">Observed Value</label>
+              <input id="evalObservedValue" type="number" step="0.1" min="0" value="25" required />
+            </div>
+            <div class="sla-field">
+              <label for="evalTechId">Technician ID</label>
+              <input id="evalTechId" type="number" min="1" placeholder="Optional" />
+            </div>
+            <div class="sla-field">
+              <label for="evalCity">City</label>
+              <input id="evalCity" type="text" placeholder="Optional" />
+            </div>
+          </div>
+          <div class="sla-row-2">
+            <div class="sla-field">
+              <label for="evalCategory">Appliance Category</label>
+              <input id="evalCategory" type="text" placeholder="Optional" />
+            </div>
+            <div class="sla-field">
+              <label for="evalNotes">Notes</label>
+              <input id="evalNotes" type="text" placeholder="Dispatch telemetry check" />
+            </div>
+          </div>
+          <button type="submit" class="sla-btn sla-btn-success">Run SLA Threshold Check</button>
+        </form>
+        <div id="evalResultBox" class="sla-result-box" style="display:none;"></div>
+      </article>
+    </section>
+
+    <section class="sla-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <h2 style="margin-bottom:0;">3. SLA Policy Rules Registry</h2>
+        <div class="sla-actions-inline">
+          <select id="filterRuleMetric" aria-label="Filter rules by metric" class="sla-btn">
+            <option value="">All Metrics</option>
+            <option value="ARRIVAL_DELAY_MIN">ARRIVAL_DELAY_MIN</option>
+            <option value="RESPONSE_WAIT_MIN">RESPONSE_WAIT_MIN</option>
+            <option value="REPAIR_DURATION_HRS">REPAIR_DURATION_HRS</option>
+            <option value="DISPUTE_OPEN_HRS">DISPUTE_OPEN_HRS</option>
+          </select>
+          <select id="filterRuleActive" aria-label="Filter rules by active state" class="sla-btn">
+            <option value="">All States</option>
+            <option value="true">Active Only</option>
+            <option value="false">Inactive Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="sla-table-wrap">
+        <table class="sla-table">
+          <thead>
+            <tr>
+              <th>Rule Code</th>
+              <th>Metric &amp; Scope</th>
+              <th>Ladder (W / B / C)</th>
+              <th>Target Role</th>
+              <th>Voucher / Cooldown</th>
+              <th>State</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody">
+            <tr><td colspan="7" class="sla-muted">Loading SLA policy rules...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sla-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <h2 style="margin-bottom:0;">4. Escalation Events Queue</h2>
+        <div class="sla-actions-inline">
+          <select id="filterEscStatus" aria-label="Filter escalations by status" class="sla-btn">
+            <option value="">All Statuses</option>
+            <option value="OPEN">OPEN</option>
+            <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+            <option value="RESOLVED">RESOLVED</option>
+            <option value="WAIVED">WAIVED</option>
+          </select>
+          <select id="filterEscTier" aria-label="Filter escalations by tier" class="sla-btn">
+            <option value="">All Tiers</option>
+            <option value="L1_WARN">L1_WARN</option>
+            <option value="L2_BREACH">L2_BREACH</option>
+            <option value="L3_CRITICAL_PAGE">L3_CRITICAL_PAGE</option>
+          </select>
+        </div>
+      </div>
+      <div class="sla-table-wrap">
+        <table class="sla-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Booking / Rule</th>
+              <th>Observed</th>
+              <th>Tier &amp; Channel</th>
+              <th>Voucher</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="escalationsTableBody">
+            <tr><td colspan="7" class="sla-muted">Loading escalation events...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sla-grid-2">
+      <article class="sla-card" id="waiverPanelCard">
+        <h2>5. Approve Breach Waiver</h2>
+        <form id="applyWaiverForm">
+          <div class="sla-field">
+            <label for="waiverEscalationId">Target Escalation ID</label>
+            <input id="waiverEscalationId" type="number" min="1" placeholder="Select from Escalation Queue or enter ID" required />
+          </div>
+          <div class="sla-field">
+            <label for="waiverReasonCode">Reason Code</label>
+            <select id="waiverReasonCode">
+              <option value="EXTREME_WEATHER">EXTREME_WEATHER</option>
+              <option value="CUSTOMER_RESCHEDULED">CUSTOMER_RESCHEDULED</option>
+              <option value="PARTS_OEM_DELAY">PARTS_OEM_DELAY</option>
+              <option value="TRAFFIC_DISRUPTION">TRAFFIC_DISRUPTION</option>
+            </select>
+          </div>
+          <div class="sla-field">
+            <label for="waiverJustification">Audit Justification (min 10 chars)</label>
+            <textarea id="waiverJustification" rows="3" placeholder="Explain verified operational evidence supporting waiver..." required></textarea>
+          </div>
+          <button type="submit" class="sla-btn sla-btn-warning">Approve SLA Breach Waiver</button>
+        </form>
+      </article>
+
+      <article class="sla-card">
+        <h2>6. Breach Waivers &amp; Rollback Log</h2>
+        <div class="sla-table-wrap">
+          <table class="sla-table">
+            <thead>
+              <tr>
+                <th>Waiver Ref</th>
+                <th>Escalation</th>
+                <th>Reason</th>
+                <th>State</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="waiversTableBody">
+              <tr><td colspan="5" class="sla-muted">Loading breach waivers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/sla_automation/sla-rules.js"></script>
+</body>
+</html>

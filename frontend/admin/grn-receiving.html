@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRN Dock Receiving, QC &amp; Bin Putaway - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/rfq-bidding.html">RFQ Bidding</a>
+        <a href="/admin/grn-receiving.html" class="active">GRN &amp; Putaway</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Warehouse GRN Dock Receiving, AQL Sampling &amp; Bin Putaway</h1>
+      <p>Log inbound vendor shipments, run ISO 2859-1 AQL QC inspections, assign bin locations, and track vendor shortage claims.</p>
+    </div>
+
+    <div id="grnAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Log Inbound GRN at Dock</h2>
+        <form id="grnCreateForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="poRef">PO Reference</label>
+              <input id="poRef" type="text" placeholder="PO-2026-4401" required />
+            </div>
+            <div class="fc-field">
+              <label for="vendorName">Vendor Name</label>
+              <input id="vendorName" type="text" placeholder="Daikin Authorized Hub" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="invoiceNumber">Challan / Invoice #</label>
+              <input id="invoiceNumber" type="text" placeholder="VND-INV-902" required />
+            </div>
+            <div class="fc-field">
+              <label for="grnSku">SKU</label>
+              <input id="grnSku" type="text" placeholder="PCB-DAIKIN-15T" required />
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="grnDesc">Part Description</label>
+            <input id="grnDesc" type="text" placeholder="Inverter Main Control PCB" required />
+          </div>
+          <div class="fc-grid-3">
+            <div class="fc-field">
+              <label for="expectedQty">Expected Qty</label>
+              <input id="expectedQty" type="number" min="1" value="40" required />
+            </div>
+            <div class="fc-field">
+              <label for="receivedQty">Received Qty</label>
+              <input id="receivedQty" type="number" min="0" value="40" required />
+            </div>
+            <div class="fc-field">
+              <label for="unitCost">Unit Cost (INR)</label>
+              <input id="unitCost" type="number" min="1" step="0.01" value="3800" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Create GRN</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Warehouse Bin Slots</h2>
+        <form id="binCreateForm" class="fc-form" style="margin-bottom:14px;">
+          <div class="fc-grid-3">
+            <input id="binCode" type="text" placeholder="VJA-ESD-A1-L2" required />
+            <select id="zoneType">
+              <option value="ESD_SENSITIVE">ESD Sensitive</option>
+              <option value="SMALL_PARTS_SHELF">Small Parts Shelf</option>
+              <option value="BULK_PALLET">Bulk Pallet</option>
+              <option value="QUARANTINE_CAGE">Quarantine Cage</option>
+            </select>
+            <input id="binCapacity" type="number" min="1" value="200" required />
+          </div>
+          <button type="submit" class="fc-btn fc-btn-secondary" style="margin-top:8px;">Register Bin</button>
+        </form>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr><th>Bin</th><th>Zone</th><th>Available</th></tr>
+            </thead>
+            <tbody id="binsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Inbound GRNs &amp; Dock QC Queue</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>GRN #</th>
+              <th>Vendor / SKU</th>
+              <th>Exp / Rec</th>
+              <th>Acc / Rej</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="grnsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Shortage &amp; Rejection Variance Claims</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>Amount (INR)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="varianceClaimsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/grn_warehouse/grn-receiving.js"></script>
+</body>
+</html>

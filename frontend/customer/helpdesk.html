@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Customer Support Helpdesk</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .helpdesk-shell { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem; }
+        .helpdesk-grid { display: grid; grid-template-columns: 380px 1fr; gap: 1.25rem; align-items: start; }
+        @media (max-width: 960px) { .helpdesk-grid { grid-template-columns: 1fr; } }
+        .hd-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+        .ticket-row { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.6rem; cursor: pointer; transition: border-color .15s ease; }
+        .ticket-row:hover, .ticket-row.active { border-color: #2563eb; background: #eff6ff; }
+        .comment-item { border-left: 3px solid #2563eb; padding: 0.5rem 0.75rem; margin-bottom: 0.65rem; background: #f8fafc; border-radius: 0 8px 8px 0; }
+        .badge-pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; color: #1e293b; }
+        .badge-urgent { background: #fee2e2; color: #991b1b; }
+        .badge-resolved { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="navbar bg-white border-bottom shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center py-2">
+            <a href="/customer/dashboard.html" class="navbar-brand fw-bold text-primary">FixConnect Support Helpdesk</a>
+            <div class="d-flex gap-2">
+                <a href="/customer/complaints.html" class="btn btn-outline-secondary btn-sm">Formal Complaints</a>
+                <a href="/customer/dashboard.html" class="btn btn-outline-primary btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="helpdesk-shell">
+        <div id="helpdeskAlert" class="alert mb-3" style="display:none;" role="status"></div>
+
+        <section class="helpdesk-grid">
+            <div>
+                <div class="hd-card shadow-sm">
+                    <h1 class="h5 fw-bold mb-3">Open a Support Ticket</h1>
+                    <form id="newTicketForm">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold" for="txtSubject">Subject</label>
+                            <input id="txtSubject" type="text" class="form-control" required maxlength="255" placeholder="Brief summary of your issue">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="selCategory">Category</label>
+                                <select id="selCategory" class="form-select">
+                                    <option value="GENERAL">General</option>
+                                    <option value="BILLING">Billing &amp; GST</option>
+                                    <option value="TECHNICAL">Technical</option>
+                                    <option value="LOGISTICS">Technician Arrival</option>
+                                    <option value="SAFETY">Safety Hazard</option>
+                                    <option value="FRAUD">Trust &amp; Fraud</option>
+                                    <option value="ACCOUNT">Account</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="selChannel">Channel</label>
+                                <select id="selChannel" class="form-select">
+                                    <option value="WEB_PORTAL">Web Portal</option>
+                                    <option value="IN_APP">In-App</option>
+                                    <option value="WHATSAPP_SIM">WhatsApp Support</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="selPriority">Priority</label>
+                                <select id="selPriority" class="form-select">
+                                    <option value="LOW">Low</option>
+                                    <option value="MEDIUM" selected>Medium</option>
+                                    <option value="HIGH">High</option>
+                                    <option value="URGENT">Urgent</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold" for="txtBookingId">Booking ID (optional)</label>
+                                <input id="txtBookingId" type="text" class="form-control" maxlength="40" placeholder="BK-1001">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="txtDescription">Description</label>
+                            <textarea id="txtDescription" class="form-control" rows="4" required maxlength="5000" placeholder="Describe the problem and any error codes"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Submit Ticket</button>
+                    </form>
+                </div>
+
+                <div class="hd-card shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h6 fw-bold mb-0">My Support Tickets</h2>
+                        <select id="selFilterStatus" class="form-select form-select-sm" style="width:auto;">
+                            <option value="">All Statuses</option>
+                            <option value="OPEN">Open</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="WAITING_ON_CUSTOMER">Waiting on You</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+                    <div id="myTicketList">Loading tickets...</div>
+                </div>
+            </div>
+
+            <div class="hd-card shadow-sm">
+                <div id="ticketDetailEmpty" class="text-muted">Select a support ticket from your list to inspect conversation history, reply, reopen, or rate support quality.</div>
+                <div id="ticketDetailPane" style="display:none;">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 id="detailSubject" class="h5 fw-bold mb-1"></h2>
+                            <div id="detailMeta" class="small text-muted"></div>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span id="detailPriorityBadge" class="badge-pill"></span>
+                            <span id="detailStatusBadge" class="badge-pill"></span>
+                        </div>
+                    </div>
+
+                    <p id="detailDescription" class="mb-3"></p>
+                    <div id="detailSlaSummary" class="small text-muted mb-3"></div>
+
+                    <h3 class="h6 fw-bold">Conversation</h3>
+                    <div id="detailComments" class="mb-3"></div>
+
+                    <form id="replyForm" class="mb-3">
+                        <label class="form-label small fw-bold" for="txtReplyBody">Add Public Reply</label>
+                        <textarea id="txtReplyBody" class="form-control mb-2" rows="3" maxlength="5000" required placeholder="Share additional context or reply to the support agent..."></textarea>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">Send Reply</button>
+                            <button id="btnReopenTicket" type="button" class="btn btn-outline-warning btn-sm" style="display:none;">Reopen Ticket</button>
+                        </div>
+                    </form>
+
+                    <div id="csatPanel" class="border-top pt-3" style="display:none;">
+                        <h3 class="h6 fw-bold mb-2">Rate Support Experience (CSAT)</h3>
+                        <form id="csatForm" class="row g-2 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label small" for="selCsatScore">Rating (1-5)</label>
+                                <select id="selCsatScore" class="form-select form-select-sm">
+                                    <option value="5">5 - Excellent</option>
+                                    <option value="4">4 - Good</option>
+                                    <option value="3">3 - Okay</option>
+                                    <option value="2">2 - Poor</option>
+                                    <option value="1">1 - Unresolved</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label small" for="txtCsatFeedback">Feedback (optional)</label>
+                                <input id="txtCsatFeedback" type="text" class="form-control form-control-sm" maxlength="2000" placeholder="How was our resolution speed?">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-success btn-sm w-100">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/support_desk/customer-helpdesk.js"></script>
+</body>
+</html>

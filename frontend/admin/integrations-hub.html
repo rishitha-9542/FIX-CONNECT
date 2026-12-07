@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner Integrations &amp; ERP Sync Hub - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/finance-reconciliation.html">Finance Recon</a>
+        <a href="/admin/integrations-hub.html" class="active">Integrations Hub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Partner API Keys, HMAC Webhooks &amp; Tally/Zoho ERP Sync</h1>
+      <p>Provision scoped partner credentials, monitor webhook delivery retries &amp; DLQ replay, and generate Tally Prime XML / Zoho Books JSON vouchers.</p>
+    </div>
+
+    <div id="hubAlert" class="fc-alert" style="display:none;"></div>
+    <div id="oneTimeKeyBanner" class="fc-card" style="display:none; margin-bottom:18px;">
+      <strong>Store credential securely (shown once):</strong> <code id="oneTimeKeyText"></code>
+    </div>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Register Partner API Client</h2>
+        <form id="partnerClientForm" class="fc-form">
+          <div class="fc-field">
+            <label for="partnerName">Partner Name</label>
+            <input id="partnerName" type="text" placeholder="LG India Warranty Gateway" required />
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="partnerType">Partner Type</label>
+              <select id="partnerType">
+                <option value="OEM_WARRANTY">OEM Warranty</option>
+                <option value="INSURER">Insurer</option>
+                <option value="B2B_ENTERPRISE">B2B Enterprise</option>
+                <option value="ERP_CONNECTOR">ERP Connector</option>
+                <option value="LOGISTICS_3PL">3PL Logistics</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="rateLimit">Rate Limit / Min</label>
+              <input id="rateLimit" type="number" min="10" max="10000" value="300" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Create Client &amp; Issue API Key</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Generate ERP Ledger / Invoice Sync</h2>
+        <form id="erpSyncForm" class="fc-form">
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="erpTarget">Target ERP</label>
+              <select id="erpTarget">
+                <option value="TALLY_PRIME">Tally Prime (XML)</option>
+                <option value="ZOHO_BOOKS">Zoho Books (JSON)</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label for="erpEntityId">Invoice / Voucher #</label>
+              <input id="erpEntityId" type="text" placeholder="INV-2026-9012" required />
+            </div>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="erpPartyName">Party Ledger Name</label>
+              <input id="erpPartyName" type="text" placeholder="Apollo Facilities Pvt Ltd" required />
+            </div>
+            <div class="fc-field">
+              <label for="erpTaxable">Taxable Amount (INR)</label>
+              <input id="erpTaxable" type="number" min="1" step="0.01" value="5000" required />
+            </div>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Build &amp; Queue ERP Voucher</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Partner Clients</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Partner</th>
+              <th>Type</th>
+              <th>Key Prefix</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="hubClientsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Webhook Deliveries &amp; DLQ Replay</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Event</th>
+              <th>Attempts</th>
+              <th>HTTP</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="hubDeliveriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>ERP Sync Jobs</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Sync Ref</th>
+              <th>ERP</th>
+              <th>Entity</th>
+              <th>Format</th>
+              <th>Status</th>
+              <th>External Doc ID</th>
+            </tr>
+          </thead>
+          <tbody id="hubErpBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/integrations_hub/integrations-hub.js"></script>
+</body>
+</html>

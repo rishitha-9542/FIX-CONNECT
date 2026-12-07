@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workforce Rostering &amp; Leave Governance - FixConnect Admin</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-wf-mode="admin">
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/admin/dashboard.html">FixConnect Admin</a>
+      <nav class="fc-nav">
+        <a href="/admin/dashboard.html">Overview</a>
+        <a href="/admin/academy-ops.html">Academy &amp; Toolkits</a>
+        <a href="/admin/workforce-rostering.html" class="active">Workforce Rostering</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Workforce Rostering, AP Holiday OT &amp; Leave Governance</h1>
+      <p>Schedule zone shifts across Vijayawada circles, review leave/comp-off requests, and finalize peer-accepted shift swaps.</p>
+    </div>
+
+    <div id="wfAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h2>Daily Zone Coverage &amp; Holiday Health</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="coverageDateInput" type="date" />
+          <button type="button" id="coverageRefreshBtn" class="fc-btn fc-btn-secondary">Check Coverage</button>
+        </div>
+      </div>
+      <p id="coverageSummary" style="margin-top:10px;">Loading zone coverage...</p>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Zone</th>
+              <th>Morning</th>
+              <th>Afternoon</th>
+              <th>Evening</th>
+              <th>Emergency Standby</th>
+            </tr>
+          </thead>
+          <tbody id="coverageMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Assign Technician Shift</h2>
+        <form id="createShiftForm" class="fc-form">
+          <div class="fc-field">
+            <label for="shiftTechSelect">Technician</label>
+            <select id="shiftTechSelect" required></select>
+          </div>
+          <div class="fc-grid-2">
+            <div class="fc-field">
+              <label for="shiftDateInput">Shift Date</label>
+              <input id="shiftDateInput" type="date" required />
+            </div>
+            <div class="fc-field">
+              <label for="shiftSlotSelect">Slot</label>
+              <select id="shiftSlotSelect" required>
+                <option value="MORNING">MORNING (08:30 - 12:30)</option>
+                <option value="AFTERNOON">AFTERNOON (13:00 - 17:00)</option>
+                <option value="EVENING">EVENING (17:30 - 20:30)</option>
+                <option value="EMERGENCY_STANDBY">EMERGENCY_STANDBY</option>
+              </select>
+            </div>
+          </div>
+          <div class="fc-field">
+            <label for="shiftZoneSelect">Vijayawada Zone</label>
+            <select id="shiftZoneSelect" required>
+              <option value="Circle I">Circle I</option>
+              <option value="Circle II">Circle II</option>
+              <option value="Circle III">Circle III</option>
+            </select>
+          </div>
+          <button type="submit" class="fc-btn fc-btn-primary">Create Shift Assignment</button>
+        </form>
+      </article>
+
+      <article class="fc-card">
+        <h2>Andhra Pradesh 2026 Holiday Calendar</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Holiday</th>
+              </tr>
+            </thead>
+            <tbody id="wfHolidayList"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Scheduled Shifts Roster</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Shift Ref</th>
+              <th>Technician</th>
+              <th>Date</th>
+              <th>Slot</th>
+              <th>Zone</th>
+              <th>OT Multiplier</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminShiftsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Leave &amp; Comp-Off Approvals</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Technician</th>
+                <th>Type</th>
+                <th>Dates</th>
+                <th>Units</th>
+                <th>Status</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody id="adminLeaveBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>Shift Swap Escalations</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Swap Ref</th>
+                <th>Shift</th>
+                <th>From -&gt; To</th>
+                <th>Status</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody id="adminSwapsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/workforce_rostering/workforce-rostering.js"></script>
+</body>
+</html>

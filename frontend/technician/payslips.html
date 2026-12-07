@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Monthly Payslips &amp; Incentives - FixConnect Pro</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body data-payroll-role="technician">
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/technician/dashboard.html">FixConnect Pro</a>
+      <nav class="fc-nav">
+        <a href="/technician/dashboard.html">Dashboard</a>
+        <a href="/technician/earnings.html">Earnings Ledger</a>
+        <a href="/technician/payslips.html" class="active">Monthly Payslips &amp; TDS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Monthly Payslips, SLA Incentives &amp; Section 194C TDS</h1>
+      <p>Review your SILVER / GOLD / PLATINUM performance tier bonuses, SLA streak multipliers, itemized deductions, and bank UTR settlements.</p>
+    </div>
+
+    <div id="payrollAlert" class="fc-alert" style="display:none;" role="status"></div>
+
+    <section class="fc-kpi-grid" style="margin-bottom:24px;">
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Total Net Payable</div>
+          <div class="fc-kpi-value" id="kpiNetPayable">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Incentive Bonuses Earned</div>
+          <div class="fc-kpi-value" id="kpiIncentiveTotal">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Deductions &amp; Recoveries</div>
+          <div class="fc-kpi-value" id="kpiDeductionsTotal">INR 0.00</div>
+        </div>
+      </article>
+      <article class="fc-kpi-card">
+        <div>
+          <div class="fc-kpi-title">Section 194C TDS Withheld</div>
+          <div class="fc-kpi-value" id="kpiTdsTotal">INR 0.00</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <h2>My Monthly Payout Slips</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="month" id="techMonthFilter" class="fc-input" aria-label="Filter by month" />
+          <button type="button" id="btnTechRefresh" class="fc-btn fc-btn-sm">Refresh</button>
+        </div>
+      </div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Slip No.</th>
+              <th>Month</th>
+              <th>Jobs / SLA %</th>
+              <th>Tier</th>
+              <th>Base</th>
+              <th>Bonuses</th>
+              <th>Deductions</th>
+              <th>TDS 194C</th>
+              <th>Net Payable</th>
+              <th>Status / UTR</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="techSlipsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-card" id="slipDetailPanel" style="display:none; margin-bottom:24px;">
+      <h2>Slip Breakdown: <span id="detailSlipTitle">-</span></h2>
+      <div id="detailSlipSummary" style="margin-bottom:12px;"></div>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="detailAdjustmentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fc-grid-2">
+      <article class="fc-card">
+        <h2>Performance Incentive Tiers</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Min SLA %</th>
+                <th>Min Jobs</th>
+                <th>Bonus / Job</th>
+                <th>Streak %</th>
+              </tr>
+            </thead>
+            <tbody id="techTiersBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>My Bonus &amp; Deduction Entries</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Month</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="techAdjustmentsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/incentives_payroll/payroll-incentives.js"></script>
+</body>
+</html>

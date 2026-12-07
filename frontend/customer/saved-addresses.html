@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Addresses &amp; Household Preferences - FixConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <div class="fc-app-layout">
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon"><i class="bi bi-tools"></i></div>
+        <span>Fix<span class="text-primary">Connect</span></span>
+        <span class="fc-sidebar-role-badge fc-sidebar-role-customer">Customer</span>
+      </div>
+
+      <ul class="fc-sidebar-menu">
+        <li class="fc-sidebar-label">Main Menu</li>
+        <li class="fc-sidebar-item">
+          <a href="dashboard.html" class="fc-sidebar-link">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="find-service.html" class="fc-sidebar-link">
+            <i class="bi bi-search"></i> Find Repair Service
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="map-view.html" class="fc-sidebar-link">
+            <i class="bi bi-geo-alt"></i> Nearby Map View
+          </a>
+        </li>
+
+        <li class="fc-sidebar-label">Account &amp; Preferences</li>
+        <li class="fc-sidebar-item">
+          <a href="saved-addresses.html" class="fc-sidebar-link active">
+            <i class="bi bi-house-heart"></i> Saved Addresses &amp; Prefs
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="profile.html" class="fc-sidebar-link">
+            <i class="bi bi-person-gear"></i> Profile &amp; Settings
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="notifications.html" class="fc-sidebar-link">
+            <i class="bi bi-bell"></i> Notifications
+          </a>
+        </li>
+        <li class="fc-sidebar-item">
+          <a href="#" id="logoutNavBtn" class="fc-sidebar-link text-danger">
+            <i class="bi bi-box-arrow-left text-danger"></i> Logout
+          </a>
+        </li>
+      </ul>
+
+      <div class="fc-sidebar-footer">
+        <div class="fc-user-card">
+          <div class="fc-user-avatar" id="sideUserAvatar">CU</div>
+          <div class="fc-user-meta">
+            <div class="fc-user-name" id="sideUserName">Customer</div>
+            <div class="fc-user-subtext" id="sideUserZone">Vijayawada Metro</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="fc-main-content">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <button class="fc-sidebar-toggle-btn" aria-label="Toggle Navigation">
+            <i class="bi bi-list"></i>
+          </button>
+          <ul class="fc-breadcrumb">
+            <li><a href="dashboard.html" class="text-muted">Dashboard</a></li>
+            <li><i class="bi bi-chevron-right fs-7"></i></li>
+            <li class="fc-breadcrumb-item active">Saved Addresses &amp; Preferences</li>
+          </ul>
+        </div>
+
+        <div class="fc-topbar-right">
+          <button type="button" id="refreshAllBtn" class="fc-btn fc-btn-outline fc-btn-sm">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+          <a href="find-service.html" class="fc-btn fc-btn-primary fc-btn-sm">
+            <i class="bi bi-plus-lg"></i> Book Repair
+          </a>
+        </div>
+      </header>
+
+      <main class="fc-page-body">
+        <div class="fc-page-header">
+          <div>
+            <h1 class="fc-page-title">Saved Addresses, Delegates &amp; Booking Templates</h1>
+            <p class="fc-page-subtitle">
+              Manage doorstep service locations, Vijayawada PIN zone coverage, trusted family delegates (max 5), and quick 1-click booking templates.
+            </p>
+          </div>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="small text-muted fw-semibold">Active Addresses</div>
+              <div class="fs-3 fw-bold text-dark mt-1" id="kpiAddressCount">0</div>
+              <div class="small text-primary mt-1" id="kpiDefaultLabel">No default set</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="small text-muted fw-semibold">Default Dispatch Zone</div>
+              <div class="fs-6 fw-bold text-dark mt-2" id="kpiDefaultZone">--</div>
+              <div class="small text-muted mt-1" id="kpiDefaultSla">Add an address to classify</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="small text-muted fw-semibold">Household Delegates</div>
+              <div class="fs-3 fw-bold text-dark mt-1" id="kpiDelegateCount">0 / 5</div>
+              <div class="small text-success mt-1" id="kpiDelegateSlots">5 slots available</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="fc-card p-3 h-100">
+              <div class="small text-muted fw-semibold">Booking Templates</div>
+              <div class="fs-3 fw-bold text-dark mt-1" id="kpiTemplateCount">0</div>
+              <div class="small text-muted mt-1">1-click slot &amp; language presets</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2" id="prefsTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-addresses-btn" data-bs-toggle="pill" data-bs-target="#tab-addresses" type="button" role="tab">
+              <i class="bi bi-geo-alt-fill me-1"></i> Saved Addresses
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-delegates-btn" data-bs-toggle="pill" data-bs-target="#tab-delegates" type="button" role="tab">
+              <i class="bi bi-people-fill me-1"></i> Household Delegates
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-templates-btn" data-bs-toggle="pill" data-bs-target="#tab-templates" type="button" role="tab">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Booking Templates
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- ================================================================
+               TAB 1: SAVED ADDRESSES
+               ================================================================ -->
+          <div class="tab-pane fade show active" id="tab-addresses" role="tabpanel">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <div class="fc-card p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" id="addressFormTitle">Add Saved Address</h5>
+                    <button type="button" id="resetAddressFormBtn" class="btn btn-sm btn-outline-secondary d-none">
+                      Cancel Edit
+                    </button>
+                  </div>
+
+                  <form id="addressForm" novalidate>
+                    <input type="hidden" id="addrEditId" value="">
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrLabel">Address Label</label>
+                        <select class="form-select fc-input" id="addrLabel" required>
+                          <option value="HOME">HOME</option>
+                          <option value="OFFICE">OFFICE</option>
+                          <option value="PARENTS">PARENTS</option>
+                          <option value="RENTAL_PROPERTY">RENTAL_PROPERTY</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrPincode">6-Digit PIN Code</label>
+                        <div class="input-group">
+                          <input type="text" class="form-control fc-input" id="addrPincode" maxlength="6" placeholder="520010" required>
+                          <button type="button" id="checkPinBtn" class="btn btn-outline-primary">Check</button>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div id="pinZonePreview" class="alert alert-light border small py-2 px-3 mb-0 d-none"></div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrRecipient">Recipient Name</label>
+                        <input type="text" class="form-control fc-input" id="addrRecipient" placeholder="e.g. Lakshmi Narayana" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrPhone">Contact Phone (10-digit)</label>
+                        <input type="tel" class="form-control fc-input" id="addrPhone" placeholder="9876543210" required>
+                      </div>
+                      <div class="col-12">
+                        <label class="fc-label" for="addrStreet">Flat / Door No. &amp; Street</label>
+                        <input type="text" class="form-control fc-input" id="addrStreet" placeholder="Flat 302, Sai Enclave, MG Road" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrLandmark">Landmark</label>
+                        <input type="text" class="form-control fc-input" id="addrLandmark" placeholder="Near Benz Circle">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="addrCity">City</label>
+                        <input type="text" class="form-control fc-input" id="addrCity" value="Vijayawada" required>
+                      </div>
+                      <div class="col-12">
+                        <label class="fc-label" for="addrFloorLift">Floor &amp; Lift Access Info</label>
+                        <input type="text" class="form-control fc-input" id="addrFloorLift" placeholder="3rd Floor, Service Lift Available">
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="addrIsDefault">
+                          <label class="form-check-label small fw-semibold" for="addrIsDefault">
+                            Set as primary default doorstep address
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <button type="submit" class="fc-btn fc-btn-primary w-100" id="saveAddressBtn">
+                          <i class="bi bi-check2-circle me-1"></i> Save Address
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="col-lg-7">
+                <div class="fc-card p-4">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Your Saved Addresses</h5>
+                    <select class="form-select form-select-sm w-auto" id="zoneFilterSelect">
+                      <option value="">All Zones</option>
+                      <option value="VIJAYAWADA_CORE">Vijayawada Core</option>
+                      <option value="VIJAYAWADA_PERI_URBAN">Vijayawada Peri-Urban</option>
+                      <option value="EXTERNAL_SERVICE_ZONE">External Service Zone</option>
+                    </select>
+                  </div>
+                  <div id="addressesListContainer" class="d-flex flex-column gap-3">
+                    <div class="text-muted small py-4 text-center">Loading saved addresses...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               TAB 2: HOUSEHOLD DELEGATES
+               ================================================================ -->
+          <div class="tab-pane fade" id="tab-delegates" role="tabpanel">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <div class="fc-card p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" id="delegateFormTitle">Add Household Delegate</h5>
+                    <button type="button" id="resetDelegateFormBtn" class="btn btn-sm btn-outline-secondary d-none">
+                      Cancel Edit
+                    </button>
+                  </div>
+                  <p class="text-muted small mb-3">
+                    Authorize up to 5 trusted family members or caretakers to receive technicians and approve repair estimates within an INR cap.
+                  </p>
+                  <form id="delegateForm" novalidate>
+                    <input type="hidden" id="delEditId" value="">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="fc-label" for="delFullName">Full Name</label>
+                        <input type="text" class="form-control fc-input" id="delFullName" placeholder="e.g. Padmavathi Devi" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="delRelationship">Relationship</label>
+                        <select class="form-select fc-input" id="delRelationship" required>
+                          <option value="SPOUSE">SPOUSE</option>
+                          <option value="PARENT">PARENT</option>
+                          <option value="SIBLING">SIBLING</option>
+                          <option value="TENANT">TENANT</option>
+                          <option value="CARETAKER">CARETAKER</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="delPhone">Mobile Number (10-digit)</label>
+                        <input type="tel" class="form-control fc-input" id="delPhone" placeholder="9123456789" required>
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="delCanApprove">
+                          <label class="form-check-label small fw-semibold" for="delCanApprove">
+                            Allow delegate to approve repair estimates on my behalf
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <label class="fc-label" for="delMaxLimit">Max Estimate Approval Cap (INR, max 50,000)</label>
+                        <input type="number" step="0.01" min="0" max="50000" class="form-control fc-input" id="delMaxLimit" value="0.00">
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="delEmergency">
+                          <label class="form-check-label small fw-semibold" for="delEmergency">
+                            Mark as Emergency Contact
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <button type="submit" class="fc-btn fc-btn-primary w-100" id="saveDelegateBtn">
+                          <i class="bi bi-person-plus-fill me-1"></i> Save Delegate
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="col-lg-7">
+                <div class="fc-card p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Registered Household Delegates</h5>
+                    <span class="badge bg-primary-subtle text-primary" id="delegateSlotBadge">0 / 5 used</span>
+                  </div>
+                  <div id="delegatesListContainer" class="d-flex flex-column gap-3">
+                    <div class="text-muted small py-4 text-center">Loading household delegates...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               TAB 3: BOOKING PREFERENCE TEMPLATES
+               ================================================================ -->
+          <div class="tab-pane fade" id="tab-templates" role="tabpanel">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <div class="fc-card p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" id="templateFormTitle">Create Booking Template</h5>
+                    <button type="button" id="resetTemplateFormBtn" class="btn btn-sm btn-outline-secondary d-none">
+                      Cancel Edit
+                    </button>
+                  </div>
+                  <form id="templateForm" novalidate>
+                    <input type="hidden" id="tplEditId" value="">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="fc-label" for="tplName">Template Name</label>
+                        <input type="text" class="form-control fc-input" id="tplName" placeholder="e.g. Home Split AC Morning Check" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="tplCategory">Appliance Category</label>
+                        <select class="form-select fc-input" id="tplCategory" required>
+                          <option value="AC">AC</option>
+                          <option value="REFRIGERATOR">REFRIGERATOR</option>
+                          <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                          <option value="TELEVISION">TELEVISION</option>
+                          <option value="MICROWAVE">MICROWAVE</option>
+                          <option value="RO_WATER_PURIFIER">RO_WATER_PURIFIER</option>
+                          <option value="GEYSER">GEYSER</option>
+                          <option value="LAPTOP">LAPTOP</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="fc-label" for="tplSlot">Preferred Time Slot</label>
+                        <select class="form-select fc-input" id="tplSlot" required>
+                          <option value="MORNING">MORNING</option>
+                          <option value="AFTERNOON">AFTERNOON</option>
+                          <option value="EVENING">EVENING</option>
+                        </select>
+                      </div>
+                      <div class="col-md-7">
+                        <label class="fc-label" for="tplAddressId">Linked Saved Address</label>
+                        <select class="form-select fc-input" id="tplAddressId">
+                          <option value="">Auto-use default address</option>
+                        </select>
+                      </div>
+                      <div class="col-md-5">
+                        <label class="fc-label" for="tplLanguage">Preferred Language</label>
+                        <select class="form-select fc-input" id="tplLanguage" required>
+                          <option value="en">English (en)</option>
+                          <option value="te">Telugu (te)</option>
+                          <option value="hi">Hindi (hi)</option>
+                        </select>
+                      </div>
+                      <div class="col-12">
+                        <label class="fc-label" for="tplInstructions">Special Arrival Instructions</label>
+                        <textarea class="form-control fc-input" id="tplInstructions" rows="2" placeholder="Ring bell twice; security gate code at reception."></textarea>
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="tplCallBefore" checked>
+                          <label class="form-check-label small fw-semibold" for="tplCallBefore">
+                            Call before technician arrival
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <button type="submit" class="fc-btn fc-btn-primary w-100" id="saveTemplateBtn">
+                          <i class="bi bi-bookmark-plus-fill me-1"></i> Save Template
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="col-lg-7">
+                <div class="fc-card p-4 mb-4">
+                  <h5 class="fw-bold mb-3">Saved Booking Templates</h5>
+                  <div id="templatesListContainer" class="d-flex flex-column gap-3">
+                    <div class="text-muted small py-4 text-center">Loading booking templates...</div>
+                  </div>
+                </div>
+
+                <div class="fc-card p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Live Booking Prefill Summary</h6>
+                    <span class="badge bg-info-subtle text-info">Auto-Resolved</span>
+                  </div>
+                  <div id="prefillSummaryContainer" class="small text-secondary">
+                    Loading prefill summary...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile App Bottom Navigation Bar -->
+  <nav class="fc-bottom-nav">
+    <a href="dashboard.html" class="fc-bottom-nav-item">
+      <i class="bi bi-speedometer2"></i>
+      <span>Home</span>
+    </a>
+    <a href="find-service.html" class="fc-bottom-nav-item">
+      <i class="bi bi-search"></i>
+      <span>Book &#8377;0</span>
+    </a>
+    <a href="saved-addresses.html" class="fc-bottom-nav-item active">
+      <i class="bi bi-house-heart"></i>
+      <span>Addresses</span>
+    </a>
+    <a href="payments.html" class="fc-bottom-nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pay</span>
+    </a>
+    <a href="profile.html" class="fc-bottom-nav-item">
+      <i class="bi bi-person"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/customer_prefs/saved-addresses.js"></script>
+</body>
+</html>

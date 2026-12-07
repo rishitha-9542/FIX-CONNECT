@@ -149,6 +149,12 @@ class ApiClient {
       }
     },
 
+    forgotPassword: (identifier) => this.post('/auth/forgot-password', { identifier }),
+
+    verifyResetToken: (token) => this.post('/auth/verify-reset-token', { token }),
+
+    resetPassword: (token, newPassword) => this.post('/auth/reset-password', { token, new_password: newPassword }),
+
     getMe: async () => {
       const res = await this.get('/auth/me');
       if (res && res.data && res.data.user) {

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technician Academy &amp; Calibrated Toolkits - FixConnect</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <header class="fc-header">
+    <div class="fc-container fc-header-inner">
+      <a class="fc-brand" href="/technician/dashboard.html">FixConnect Technician</a>
+      <nav class="fc-nav">
+        <a href="/technician/dashboard.html">Job Queue</a>
+        <a href="/technician/academy.html" class="active">Academy &amp; Toolkits</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="fc-container fc-section">
+    <div class="fc-page-head">
+      <h1>Technician Academy, Safety Certifications &amp; Tool Custody</h1>
+      <p>Complete mandatory safety exams, track practical supervisor signoffs, and verify calibrated instrument readiness.</p>
+    </div>
+
+    <div id="techAcademyAlert" class="fc-alert" style="display:none;"></div>
+
+    <section class="fc-card" id="readinessPanel">
+      <h2>Dispatch Readiness Status</h2>
+      <p id="readinessSummary">Loading readiness checks...</p>
+      <ul id="readinessReasons"></ul>
+    </section>
+
+    <section class="fc-grid-2" style="margin-top:24px;">
+      <article class="fc-card">
+        <h2>Available Curriculum Courses</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>Passing %</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="techCoursesBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="fc-card">
+        <h2>My Enrollments &amp; Certificates</h2>
+        <div class="fc-table-wrap">
+          <table class="fc-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Score %</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="techEnrollmentsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="fc-card" style="margin-top:24px;">
+      <h2>Assigned Calibrated Toolkits</h2>
+      <div class="fc-table-wrap">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th>Asset Tag</th>
+              <th>Tool Type</th>
+              <th>Model</th>
+              <th>Next Calibration Due</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="techToolkitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/academy_ops/technician-academy.js"></script>
+</body>
+</html>
