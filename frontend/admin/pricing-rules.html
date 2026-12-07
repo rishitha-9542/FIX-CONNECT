@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Dynamic Pricing & Quote Simulator</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Dynamic Pricing Rules &amp; Quote Simulator</h1>
+    <p>Transparent zone multipliers &bull; &#8377;0 booking fee &bull; &#8377;199 capped doorstep inspection</p>
+  </header>
+
+  <main class="container" id="pricingApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Rules</span><strong id="kpiRules">0</strong></div>
+      <div class="kpi-card"><span>Active Vouchers</span><strong id="kpiVouchers">0</strong></div>
+      <div class="kpi-card"><span>Avg Multiplier</span><strong id="kpiMultiplier">1.000x</strong></div>
+      <div class="kpi-card"><span>Total Rebates</span><strong id="kpiRebates">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Publish Pricing Rule (Admin)</h2>
+        <form id="ruleForm">
+          <label>Zone Code <input type="text" name="zone_code" value="BLR-SOUTH" required /></label>
+          <label>Device Category <input type="text" name="device_category" value="AIR_CONDITIONER" required /></label>
+          <label>Season
+            <select name="season_tag">
+              <option value="STANDARD">STANDARD</option>
+              <option value="SUMMER_PEAK">SUMMER_PEAK</option>
+              <option value="MONSOON">MONSOON</option>
+              <option value="FESTIVE">FESTIVE</option>
+            </select>
+          </label>
+          <label>Time Band
+            <select name="time_band">
+              <option value="OFF_PEAK">OFF_PEAK</option>
+              <option value="STANDARD" selected>STANDARD</option>
+              <option value="EVENING_PEAK">EVENING_PEAK</option>
+              <option value="EMERGENCY">EMERGENCY</option>
+            </select>
+          </label>
+          <label>Multiplier <input type="number" name="multiplier" step="0.05" min="0.5" max="2.5" value="1.15" required /></label>
+          <label>Flat Rebate (&#8377;) <input type="number" name="flat_rebate_inr" min="0" value="0" /></label>
+          <button type="submit" class="btn-primary">Save Pricing Rule</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Simulate Live Customer Quote</h2>
+        <form id="simulateForm">
+          <label>Zone Code <input type="text" name="zone_code" value="BLR-SOUTH" required /></label>
+          <label>Device Category <input type="text" name="device_category" value="AIR_CONDITIONER" required /></label>
+          <label>Base Labor (&#8377;) <input type="number" name="base_labor_inr" value="1200" min="100" required /></label>
+          <label>Voucher Code <input type="text" name="voucher_code" placeholder="SENIOR15 (optional)" /></label>
+          <button type="submit" class="btn-secondary">Run Quote Simulation</button>
+        </form>
+        <div id="simBreakdownBox"></div>
+        <p id="pricingBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Recent Simulated Quotes</h2>
+      <table id="quotesTable">
+        <thead>
+          <tr><th>Ref</th><th>Zone</th><th>Category</th><th>Multiplier</th><th>Inspection (&#8377;)</th><th>Rebate (&#8377;)</th><th>Final (&#8377;)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/dynamic_pricing_rules/pricing.js"></script>
+</body>
+</html>

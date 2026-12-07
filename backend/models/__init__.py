@@ -251,6 +251,12 @@ from backend.domains.customer_subscriptions.models import (
     SubscriptionBenefitRedemption,
     SubscriptionDunningAttempt,
 )
+from backend.domains.dynamic_pricing_rules.models import (
+    DynamicPricingRule,
+    PricingRebateVoucher,
+    PricingQuoteSimulation,
+    PricingSurgeOverride,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -459,6 +465,10 @@ __all__ = [
     'CustomerSubscription',
     'SubscriptionBenefitRedemption',
     'SubscriptionDunningAttempt',
+    'DynamicPricingRule',
+    'PricingRebateVoucher',
+    'PricingQuoteSimulation',
+    'PricingSurgeOverride',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
