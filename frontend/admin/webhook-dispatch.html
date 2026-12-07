@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Outbound Webhook Dispatch &amp; DLQ Replay</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Partner Webhook Dispatch &amp; Dead-Letter Replay</h1>
+    <p>HMAC-SHA256 signatures &bull; Exponential retry backoff &bull; Dead-letter replay queue</p>
+  </header>
+
+  <main class="container" id="webhookApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Endpoints</span><strong id="kpiEndpoints">0</strong></div>
+      <div class="kpi-card"><span>Delivered</span><strong id="kpiDelivered">0</strong></div>
+      <div class="kpi-card"><span>Retry Scheduled</span><strong id="kpiRetry">0</strong></div>
+      <div class="kpi-card"><span>Dead-Letter Queue</span><strong id="kpiDlq">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Register Partner Webhook</h2>
+        <form id="endpointForm">
+          <label>Partner Name <input type="text" name="partner_name" required placeholder="Tally ERP Adapter" /></label>
+          <label>Target URL <input type="url" name="target_url" required placeholder="https://erp.partner.local/hooks" /></label>
+          <label>Event Topic <input type="text" name="event_topic" value="INVOICE.ISSUED" required /></label>
+          <button type="submit" class="btn-primary">Register Endpoint</button>
+        </form>
+        <p id="whkBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Webhook Deliveries</h2>
+      <table id="deliveriesTable">
+        <thead>
+          <tr><th>Delivery Ref</th><th>Topic</th><th>Attempts</th><th>Backoff</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/api_webhook_dispatch/webhooks.js"></script>
+</body>
+</html>
