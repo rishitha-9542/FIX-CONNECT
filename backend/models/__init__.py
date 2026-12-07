@@ -461,6 +461,12 @@ from backend.domains.customer_health_index.models import (
     ProactiveRetentionOffer,
     RetentionOutcomeLog,
 )
+from backend.domains.knowledge_base_cms.models import (
+    KbSafetyArticle,
+    ApplianceErrorCodeIndex,
+    KbArticleFeedbackVote,
+    KbTranslationVariant,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -809,6 +815,10 @@ __all__ = [
     'ChurnSignalEvent',
     'ProactiveRetentionOffer',
     'RetentionOutcomeLog',
+    'KbSafetyArticle',
+    'ApplianceErrorCodeIndex',
+    'KbArticleFeedbackVote',
+    'KbTranslationVariant',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
