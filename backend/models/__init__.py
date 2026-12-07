@@ -293,6 +293,12 @@ from backend.domains.customer_chat_ops.models import (
     ThreadMessage,
     ChatSlaEscalation,
 )
+from backend.domains.fleet_maintenance.models import (
+    TechnicianVehicle,
+    VehicleServiceLog,
+    EvChargeSession,
+    VehicleComplianceAlert,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -529,6 +535,10 @@ __all__ = [
     'BookingChatThread',
     'ThreadMessage',
     'ChatSlaEscalation',
+    'TechnicianVehicle',
+    'VehicleServiceLog',
+    'EvChargeSession',
+    'VehicleComplianceAlert',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

@@ -73,6 +73,7 @@ from backend.domains.partner_onboarding.routes import partner_onboarding_bp
 from backend.domains.service_checklists.routes import service_checklists_bp
 from backend.domains.cash_collection.routes import cash_collection_bp
 from backend.domains.customer_chat_ops.routes import customer_chat_ops_bp
+from backend.domains.fleet_maintenance.routes import fleet_maintenance_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -144,7 +145,8 @@ ALL_BLUEPRINTS = [
     partner_onboarding_bp,
     service_checklists_bp,
     cash_collection_bp,
-    customer_chat_ops_bp
+    customer_chat_ops_bp,
+    fleet_maintenance_bp
 ]
 
 

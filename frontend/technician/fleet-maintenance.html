@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Field Fleet Maintenance &amp; EV Tracker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Technician Fleet &amp; EV Compliance Desk</h1>
+    <p>Insurance &amp; PUC validity alerts &bull; Odometer service schedules &bull; EV charging claims</p>
+  </header>
+
+  <main class="container" id="fleetApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Fleet Size</span><strong id="kpiFleet">0</strong></div>
+      <div class="kpi-card"><span>Grounded Vehicles</span><strong id="kpiGrounded">0</strong></div>
+      <div class="kpi-card"><span>EV Reimbursed</span><strong id="kpiEv">&#8377;0.00</strong></div>
+      <div class="kpi-card"><span>Service Spend</span><strong id="kpiSpend">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Register Field Vehicle</h2>
+        <form id="vehicleForm">
+          <label>Registration No <input type="text" name="vehicle_reg" required placeholder="KA05EV1099" /></label>
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Type
+            <select name="vehicle_type">
+              <option value="EV_SCOOTER">EV_SCOOTER</option>
+              <option value="MOTORBIKE">MOTORBIKE</option>
+              <option value="SERVICE_VAN">SERVICE_VAN</option>
+            </select>
+          </label>
+          <label>Odometer (km) <input type="number" name="odometer_km" value="1200" min="0" required /></label>
+          <label>Insurance Expiry <input type="date" name="insurance_expiry" required /></label>
+          <button type="submit" class="btn-primary">Register Vehicle</button>
+        </form>
+        <p id="fleetBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Registered Technician Vehicles</h2>
+      <table id="fleetTable">
+        <thead>
+          <tr><th>Reg No</th><th>Tech</th><th>Type</th><th>Odometer</th><th>Insurance Exp</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/fleet_maintenance/fleet.js"></script>
+</body>
+</html>
