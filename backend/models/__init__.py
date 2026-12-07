@@ -221,6 +221,12 @@ from backend.domains.gst_compliance.models import (
     Gstr1FilingBatch,
     GstItcCreditAdjustment,
 )
+from backend.domains.parts_warranty_vault.models import (
+    OemPartAuthenticitySeal,
+    ManufacturerRecallCampaign,
+    RefrigerantCylTracking,
+    PartRecallClaim,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -409,6 +415,10 @@ __all__ = [
     'GstTaxInvoiceLedger',
     'Gstr1FilingBatch',
     'GstItcCreditAdjustment',
+    'OemPartAuthenticitySeal',
+    'ManufacturerRecallCampaign',
+    'RefrigerantCylTracking',
+    'PartRecallClaim',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
