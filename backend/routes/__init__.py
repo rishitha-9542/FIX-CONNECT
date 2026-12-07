@@ -69,6 +69,7 @@ from backend.domains.customer_subscriptions.routes import customer_subscriptions
 from backend.domains.dynamic_pricing_rules.routes import dynamic_pricing_rules_bp
 from backend.domains.vendor_portal_sync.routes import vendor_portal_sync_bp
 from backend.domains.fraud_telemetry.routes import fraud_telemetry_bp
+from backend.domains.partner_onboarding.routes import partner_onboarding_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -136,7 +137,8 @@ ALL_BLUEPRINTS = [
     customer_subscriptions_bp,
     dynamic_pricing_rules_bp,
     vendor_portal_sync_bp,
-    fraud_telemetry_bp
+    fraud_telemetry_bp,
+    partner_onboarding_bp
 ]
 
 

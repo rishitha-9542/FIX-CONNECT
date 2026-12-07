@@ -269,6 +269,12 @@ from backend.domains.fraud_telemetry.models import (
     DeviceFingerprintLedger,
     FraudPayoutHold,
 )
+from backend.domains.partner_onboarding.models import (
+    PartnerApplication,
+    PartnerKycDocument,
+    PartnerBackgroundCheck,
+    StarterKitAssignment,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -489,6 +495,10 @@ __all__ = [
     'FraudAnomalySignal',
     'DeviceFingerprintLedger',
     'FraudPayoutHold',
+    'PartnerApplication',
+    'PartnerKycDocument',
+    'PartnerBackgroundCheck',
+    'StarterKitAssignment',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
