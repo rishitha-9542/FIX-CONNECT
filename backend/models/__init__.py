@@ -377,6 +377,12 @@ from backend.domains.service_catalog_v2.models import (
     BundlePackageItem,
     CatalogBundleOrder,
 )
+from backend.domains.amc_renewal_automation.models import (
+    AmcRenewalRule,
+    AmcExpirationCandidate,
+    AmcRenewalQuote,
+    AmcRenewalConversionLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -669,6 +675,10 @@ __all__ = [
     'SeasonalServiceBundle',
     'BundlePackageItem',
     'CatalogBundleOrder',
+    'AmcRenewalRule',
+    'AmcExpirationCandidate',
+    'AmcRenewalQuote',
+    'AmcRenewalConversionLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

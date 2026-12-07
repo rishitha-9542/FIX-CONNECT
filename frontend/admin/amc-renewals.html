@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect AMC Renewal Automation</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>AMC Renewal Automation &amp; Retention Desk</h1>
+    <p>Early-bird loyalty rebates &bull; Multi-appliance bundle bonuses &bull; Automated quotes</p>
+  </header>
+
+  <main class="container" id="amcRenewalApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Rules</span><strong id="kpiRules">0</strong></div>
+      <div class="kpi-card"><span>Expiring Contracts</span><strong id="kpiExpiring">0</strong></div>
+      <div class="kpi-card"><span>Quotes Sent</span><strong id="kpiQuotes">0</strong></div>
+      <div class="kpi-card"><span>Renewed Revenue</span><strong id="kpiRevenue">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Register Expiring AMC Contract</h2>
+        <form id="candForm">
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>Contract Ref <input type="text" name="contract_ref" required placeholder="AMC-2025-1102" /></label>
+          <label>Appliances Covered <input type="number" name="appliance_count" value="2" min="1" required /></label>
+          <label>Days To Expiry <input type="number" name="days_to_expiry" value="20" required /></label>
+          <label>Base Renewal (&#8377;) <input type="number" name="base_renewal_inr" value="3000" min="100" required /></label>
+          <button type="submit" class="btn-primary">Register Candidate</button>
+        </form>
+        <p id="amcBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>AMC Renewal Pipeline</h2>
+      <table id="candsTable">
+        <thead>
+          <tr><th>Candidate Ref</th><th>Contract</th><th>Units</th><th>Days Left</th><th>Base (&#8377;)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/amc_renewal_automation/renewals.js"></script>
+</body>
+</html>
