@@ -267,6 +267,10 @@ def test_alembic_full_schema_roundtrip_and_orm_parity(tmp_path, app):
         "arm_scheduled_jobs",
         "arm_customer_responses",
         "arm_opt_out_prefs",
+        "sdp_dispute_tickets",
+        "sdp_evidence_items",
+        "sdp_ledger_adjustments",
+        "sdp_payout_holds_log",
     }
     assert expected_migrated_tables.issubset(tables_after_up)
 
@@ -333,4 +337,4 @@ def test_alembic_upgrade_on_existing_db_preserves_data_and_achieves_parity(tmp_p
     engine.dispose()
 
     assert preserved_email == "legacy@fixconnect.local"
-    assert alembic_rev == "20261207_57"
+    assert alembic_rev == "20261207_58"

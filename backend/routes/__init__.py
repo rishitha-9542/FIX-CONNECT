@@ -85,6 +85,7 @@ from backend.domains.zone_expansion.routes import zone_expansion_bp
 from backend.domains.alert_routing.routes import alert_routing_bp
 from backend.domains.device_reconditioning.routes import device_reconditioning_bp
 from backend.domains.appointment_reminders.routes import appointment_reminders_bp
+from backend.domains.settlement_disputes.routes import settlement_disputes_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -168,7 +169,8 @@ ALL_BLUEPRINTS = [
     zone_expansion_bp,
     alert_routing_bp,
     device_reconditioning_bp,
-    appointment_reminders_bp
+    appointment_reminders_bp,
+    settlement_disputes_bp
 ]
 
 

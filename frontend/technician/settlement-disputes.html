@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Settlement Disputes &amp; Payout Adjustments</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Technician Settlement Disputes Desk</h1>
+    <p>Payout adjustment tickets &bull; Evidence review &bull; Ledger credit/debit reversals</p>
+  </header>
+
+  <main class="container" id="disputesApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Open Disputes</span><strong id="kpiOpen">0</strong></div>
+      <div class="kpi-card"><span>Approved Credits</span><strong id="kpiApproved">0</strong></div>
+      <div class="kpi-card"><span>Rejected</span><strong id="kpiRejected">0</strong></div>
+      <div class="kpi-card"><span>Total Credited</span><strong id="kpiCredited">&#8377;0.00</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Raise Payout Dispute</h2>
+        <form id="disputeForm">
+          <label>Technician ID <input type="number" name="technician_id" min="1" required /></label>
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Category
+            <select name="dispute_category">
+              <option value="COMMISSION_ERROR">COMMISSION_ERROR</option>
+              <option value="PENALTY_WAIVER">PENALTY_WAIVER</option>
+              <option value="TRAVEL_ALLOWANCE">TRAVEL_ALLOWANCE</option>
+              <option value="PARTS_REIMBURSEMENT">PARTS_REIMBURSEMENT</option>
+            </select>
+          </label>
+          <label>Claimed Amount (&#8377;) <input type="number" name="claimed_amount_inr" step="0.01" min="1" required /></label>
+          <button type="submit" class="btn-primary">Submit Dispute</button>
+        </form>
+        <p id="sdpBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Dispute Queue</h2>
+      <table id="disputesTable">
+        <thead>
+          <tr><th>Ticket Ref</th><th>Tech</th><th>Booking</th><th>Category</th><th>Claimed (&#8377;)</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/settlement_disputes/disputes.js"></script>
+</body>
+</html>

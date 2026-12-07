@@ -365,6 +365,12 @@ from backend.domains.appointment_reminders.models import (
     ReminderConfirmationLog,
     CustomerReminderPreference,
 )
+from backend.domains.settlement_disputes.models import (
+    PayoutDisputeTicket,
+    DisputeEvidenceAttachment,
+    SettlementAdjustmentEntry,
+    DisputeAuditLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -649,6 +655,10 @@ __all__ = [
     'ScheduledReminderJob',
     'ReminderConfirmationLog',
     'CustomerReminderPreference',
+    'PayoutDisputeTicket',
+    'DisputeEvidenceAttachment',
+    'SettlementAdjustmentEntry',
+    'DisputeAuditLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
