@@ -104,6 +104,7 @@ from backend.domains.customer_health_index.routes import customer_health_index_b
 from backend.domains.knowledge_base_cms.routes import knowledge_base_cms_bp
 from backend.domains.eco_disposal_recycling.routes import eco_disposal_recycling_bp
 from backend.domains.promo_budget_controls.routes import promo_budget_controls_bp
+from backend.domains.dispatch_sla_heatmap.routes import dispatch_sla_heatmap_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -206,7 +207,8 @@ ALL_BLUEPRINTS = [
     customer_health_index_bp,
     knowledge_base_cms_bp,
     eco_disposal_recycling_bp,
-    promo_budget_controls_bp
+    promo_budget_controls_bp,
+    dispatch_sla_heatmap_bp
 ]
 
 
