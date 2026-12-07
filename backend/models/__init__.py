@@ -425,6 +425,12 @@ from backend.domains.support_call_qa.models import (
     AgentCoachingAction,
     QaCalibrationSession,
 )
+from backend.domains.spare_demand_spikes.models import (
+    RegionalWeatherSignal,
+    SpareBufferOverride,
+    EmergencyReplenishTrigger,
+    SpikeStockoutSaveLog,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -749,6 +755,10 @@ __all__ = [
     'SupportCallAudit',
     'AgentCoachingAction',
     'QaCalibrationSession',
+    'RegionalWeatherSignal',
+    'SpareBufferOverride',
+    'EmergencyReplenishTrigger',
+    'SpikeStockoutSaveLog',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
