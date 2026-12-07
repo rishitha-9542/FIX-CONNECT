@@ -431,6 +431,12 @@ from backend.domains.spare_demand_spikes.models import (
     EmergencyReplenishTrigger,
     SpikeStockoutSaveLog,
 )
+from backend.domains.technician_mentorship.models import (
+    MentorApprenticePairing,
+    MentorshipShadowSession,
+    ApprenticeReadinessScore,
+    MentorStipendLedger,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -759,6 +765,10 @@ __all__ = [
     'SpareBufferOverride',
     'EmergencyReplenishTrigger',
     'SpikeStockoutSaveLog',
+    'MentorApprenticePairing',
+    'MentorshipShadowSession',
+    'ApprenticeReadinessScore',
+    'MentorStipendLedger',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

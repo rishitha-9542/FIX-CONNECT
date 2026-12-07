@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Technician Mentorship</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        <header class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Technician Mentorship &amp; Apprenticeship</h1>
+                <p class="text-sm text-slate-400">Mentor-apprentice pairings, supervised job signoffs &amp; solo readiness scoring</p>
+            </div>
+            <button id="refreshMentorshipBtn" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Refresh Board</button>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Active Pairings</p>
+                <p class="text-2xl font-semibold text-cyan-400" id="pairingCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Shadow Sessions</p>
+                <p class="text-2xl font-semibold text-emerald-400" id="sessionCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Mentor Stipends</p>
+                <p class="text-2xl font-semibold text-amber-400" id="stipendTotal">INR 0</p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <form id="createPairingForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Assign Mentor Pairing</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="mentorId">Mentor Tech ID</label>
+                        <input id="mentorId" type="number" min="1" value="4" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="apprenticeId">Apprentice Tech ID</label>
+                        <input id="apprenticeId" type="number" min="1" value="9" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="applianceTrack">Appliance Track</label>
+                        <select id="applianceTrack" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                            <option value="AC">AC</option>
+                            <option value="REFRIGERATOR">REFRIGERATOR</option>
+                            <option value="WASHING_MACHINE">WASHING_MACHINE</option>
+                            <option value="MICROWAVE">MICROWAVE</option>
+                            <option value="RO_PURIFIER">RO_PURIFIER</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="targetSessions">Target Sessions</label>
+                        <input id="targetSessions" type="number" min="1" max="30" value="3" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Create Pairing</button>
+            </form>
+
+            <form id="logSessionForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Log Supervised Co-Signoff</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="pairingId">Pairing ID</label>
+                        <input id="pairingId" type="number" min="1" value="1" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="bookingRef">Booking Ref</label>
+                        <input id="bookingRef" type="text" value="BK-1091" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="mentorScore">Mentor Score (1-10)</label>
+                        <input id="mentorScore" type="number" min="1" max="10" value="9" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="inline-flex items-center gap-2 text-sm text-slate-300">
+                            <input id="safetyPassed" type="checkbox" checked>
+                            Safety Checklist Passed
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">Log Signoff</button>
+            </form>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800">
+            <h2 class="text-lg font-semibold text-white mb-3">Readiness &amp; Stipend Ledger</h2>
+            <p id="mentorshipStatusMsg" class="text-xs text-slate-400 mb-3"></p>
+            <div id="mentorshipList" class="space-y-2 text-sm text-slate-300"></div>
+        </section>
+    </main>
+    <script src="../js/technician_mentorship/mentorship.js"></script>
+</body>
+</html>

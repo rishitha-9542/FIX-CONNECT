@@ -96,6 +96,7 @@ from backend.domains.appliance_recall_notices.routes import appliance_recall_not
 from backend.domains.b2b_contract_slas.routes import b2b_contract_slas_bp
 from backend.domains.support_call_qa.routes import support_call_qa_bp
 from backend.domains.spare_demand_spikes.routes import spare_demand_spikes_bp
+from backend.domains.technician_mentorship.routes import technician_mentorship_bp
 
 ALL_BLUEPRINTS = [
     auth_bp,
@@ -190,7 +191,8 @@ ALL_BLUEPRINTS = [
     appliance_recall_notices_bp,
     b2b_contract_slas_bp,
     support_call_qa_bp,
-    spare_demand_spikes_bp
+    spare_demand_spikes_bp,
+    technician_mentorship_bp
 ]
 
 
