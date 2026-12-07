@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Holiday Surge Capacity &amp; Standby Roster</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>Festival &amp; Holiday Surge Capacity Planner</h1>
+    <p>City blackout calendars &bull; Zone slot caps &bull; Technician overtime standby pools</p>
+  </header>
+
+  <main class="container" id="holidayApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Holiday Events</span><strong id="kpiEvents">0</strong></div>
+      <div class="kpi-card"><span>Blackout Dates</span><strong id="kpiBlackouts">0</strong></div>
+      <div class="kpi-card"><span>Standby Techs</span><strong id="kpiStandby">0</strong></div>
+      <div class="kpi-card"><span>Booked Slots</span><strong id="kpiBooked">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Publish Holiday Event</h2>
+        <form id="eventForm">
+          <label>Event Name <input type="text" name="event_name" required placeholder="Diwali Weekend Peak" /></label>
+          <label>City Code <input type="text" name="city_code" value="BLR" required /></label>
+          <label>Date <input type="date" name="event_date" required /></label>
+          <label>Demand Factor <input type="number" name="demand_factor" step="0.05" value="1.5" required /></label>
+          <label>Overtime Bonus (&#8377;) <input type="number" name="overtime_bonus_inr" value="350" required /></label>
+          <button type="submit" class="btn-primary">Create Holiday Rule</button>
+        </form>
+        <p id="hcapBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Holiday Calendar &amp; Quotas</h2>
+      <table id="eventsTable">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>City</th><th>Date</th><th>Demand</th><th>OT Bonus (&#8377;)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/holiday_capacity/holiday.js"></script>
+</body>
+</html>

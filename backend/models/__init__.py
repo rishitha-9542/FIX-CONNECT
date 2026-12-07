@@ -299,6 +299,12 @@ from backend.domains.fleet_maintenance.models import (
     EvChargeSession,
     VehicleComplianceAlert,
 )
+from backend.domains.holiday_capacity.models import (
+    HolidayCalendarEvent,
+    StandbyRosterSlot,
+    ZoneCapacityQuota,
+    HolidayCapacityReservation,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -539,6 +545,10 @@ __all__ = [
     'VehicleServiceLog',
     'EvChargeSession',
     'VehicleComplianceAlert',
+    'HolidayCalendarEvent',
+    'StandbyRosterSlot',
+    'ZoneCapacityQuota',
+    'HolidayCapacityReservation',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
