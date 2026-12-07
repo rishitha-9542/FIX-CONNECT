@@ -245,6 +245,12 @@ from backend.domains.skill_certification.models import (
     MentorRideAlongAssessment,
     DispatchEligibilityCheckLog,
 )
+from backend.domains.customer_subscriptions.models import (
+    MembershipPlan,
+    CustomerSubscription,
+    SubscriptionBenefitRedemption,
+    SubscriptionDunningAttempt,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -449,6 +455,10 @@ __all__ = [
     'TechnicianSkillLicense',
     'MentorRideAlongAssessment',
     'DispatchEligibilityCheckLog',
+    'MembershipPlan',
+    'CustomerSubscription',
+    'SubscriptionBenefitRedemption',
+    'SubscriptionDunningAttempt',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',

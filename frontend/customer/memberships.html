@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect Concierge Memberships & Inspection Benefits</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>FixConnect Concierge Memberships</h1>
+    <p>Zero booking fee &bull; Waived &#8377;199 doorstep inspection benefits &bull; Priority SLA dispatch</p>
+  </header>
+
+  <main class="container" id="subscriptionsApp">
+    <section class="kpi-grid" aria-label="Subscription KPIs">
+      <div class="kpi-card"><span>Active Plans</span><strong id="kpiPlans">0</strong></div>
+      <div class="kpi-card"><span>Active Members</span><strong id="kpiActiveSubs">0</strong></div>
+      <div class="kpi-card"><span>Estimated MRR</span><strong id="kpiMrr">&#8377;0</strong></div>
+      <div class="kpi-card"><span>Member Savings</span><strong id="kpiSavings">&#8377;0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Create Membership Plan (Admin)</h2>
+        <form id="planForm">
+          <label>Plan Name <input type="text" name="plan_name" required placeholder="FixConnect Gold Annual" /></label>
+          <label>Tier
+            <select name="tier">
+              <option value="SILVER">SILVER</option>
+              <option value="GOLD" selected>GOLD</option>
+              <option value="PLATINUM">PLATINUM</option>
+            </select>
+          </label>
+          <label>Billing Cycle
+            <select name="billing_cycle">
+              <option value="MONTHLY">MONTHLY</option>
+              <option value="ANNUAL" selected>ANNUAL</option>
+            </select>
+          </label>
+          <label>Price (&#8377;) <input type="number" name="price_inr" step="1" min="99" value="999" required /></label>
+          <label>Free Doorstep Inspections <input type="number" name="free_inspections_quota" min="0" max="50" value="4" required /></label>
+          <label>Annual Coverage Cap (&#8377;) <input type="number" name="annual_coverage_cap_inr" min="500" value="5000" required /></label>
+          <label>Labor Discount (%) <input type="number" name="labor_discount_pct" min="0" max="50" value="15" required /></label>
+          <button type="submit" class="btn-primary">Publish Plan</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Enroll Customer & Redeem Benefit</h2>
+        <form id="enrollForm">
+          <label>Customer ID <input type="number" name="customer_id" min="1" required /></label>
+          <label>Plan ID <input type="number" name="plan_id" min="1" required /></label>
+          <button type="submit" class="btn-primary">Activate Membership</button>
+        </form>
+        <hr />
+        <form id="redeemForm">
+          <label>Subscription ID <input type="number" name="subscription_id" min="1" required /></label>
+          <label>Booking ID <input type="number" name="booking_id" min="1" required /></label>
+          <label>Benefit Type
+            <select name="benefit_type">
+              <option value="INSPECTION_FEE_WAIVER">Doorstep Inspection Waiver (&#8377;199)</option>
+              <option value="LABOR_DISCOUNT">Member Labor Discount</option>
+              <option value="PRIORITY_DISPATCH">Priority SLA Dispatch (&#8377;0)</option>
+            </select>
+          </label>
+          <label>Base Amount (&#8377;) <input type="number" name="base_amount_inr" value="199" min="0" step="0.01" /></label>
+          <button type="submit" class="btn-secondary">Redeem Benefit</button>
+        </form>
+        <p id="subStatusBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Active Subscriptions & Renewal Status</h2>
+      <table id="subsTable">
+        <thead>
+          <tr><th>Ref</th><th>Customer</th><th>Plan</th><th>Status</th><th>Inspections Used</th><th>Claimed (&#8377;)</th><th>Renewal Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/customer_subscriptions/memberships.js"></script>
+</body>
+</html>
