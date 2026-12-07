@@ -473,6 +473,12 @@ from backend.domains.eco_disposal_recycling.models import (
     GreenCreditReward,
     EcoComplianceCertificate,
 )
+from backend.domains.promo_budget_controls.models import (
+    PromoCampaignCap,
+    PromoBurnLedger,
+    CircuitBreakerTrip,
+    CouponLockRule,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -829,6 +835,10 @@ __all__ = [
     'AuthorizedRecyclerManifest',
     'GreenCreditReward',
     'EcoComplianceCertificate',
+    'PromoCampaignCap',
+    'PromoBurnLedger',
+    'CircuitBreakerTrip',
+    'CouponLockRule',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
