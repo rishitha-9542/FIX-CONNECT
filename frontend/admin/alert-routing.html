@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixConnect On-Call Alert Routing &amp; Incident Paging</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="fc-header">
+    <h1>On-Call Incident Paging &amp; Alert Routing</h1>
+    <p>Routing policies &bull; Active on-call rosters &bull; Incident acknowledgments</p>
+  </header>
+
+  <main class="container" id="alertRoutingApp">
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Active Policies</span><strong id="kpiPolicies">0</strong></div>
+      <div class="kpi-card"><span>On-Call Shifts</span><strong id="kpiShifts">0</strong></div>
+      <div class="kpi-card"><span>Open Incidents</span><strong id="kpiOpen">0</strong></div>
+      <div class="kpi-card"><span>Active SEV1</span><strong id="kpiSev1">0</strong></div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="card">
+        <h2>Trigger Operational Incident</h2>
+        <form id="incidentForm">
+          <label>Policy ID <input type="number" name="policy_id" min="1" required /></label>
+          <label>Incident Summary <input type="text" name="summary" required placeholder="Payment webhook latency &gt; 4s" /></label>
+          <button type="submit" class="btn-primary">Trigger &amp; Page On-Call</button>
+        </form>
+        <p id="alrBanner" role="status"></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Live Incidents Queue</h2>
+      <table id="incidentsTable">
+        <thead>
+          <tr><th>Incident Ref</th><th>Severity</th><th>Engineer</th><th>Summary</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/alert_routing/alert-routing.js"></script>
+</body>
+</html>
