@@ -30,24 +30,14 @@ class InspectionController {
         this.inspectionData = res.data || res;
       }
     } catch (e) {
-      console.warn('[Inspection] Using default diagnostic data:', e.message);
+      console.error('[Inspection] Failed to load live inspection:', e.message);
       this.inspectionData = {
         booking_id: this.bookingId,
-        technician_name: 'Ravi Kumar',
-        inspection_date: 'Today, 03:15 PM',
-        device_category: 'Washing Machine',
-        model_number: 'Samsung WW80T554DAX/TL (8.0 Kg Front Load)',
-        reported_issue: 'Water not entering drum & error code 4C displayed',
+        technician_name: 'Assigned Technician',
+        model_number: 'Awaiting live record',
         inspection_fee: 199.0,
-        findings: 'Primary dual-solenoid intake valve coil is open-circuit (burnt coil). Minor limescale deposits in detergent dispensing manifold.',
-        checklist: [
-          { item: 'Power Supply & Grounding Continuity', result: 'PASSED', notes: '230V AC stable, ground resistance < 2 Ohms' },
-          { item: 'Water Pressure at Inlet Tap', result: 'PASSED', notes: 'Normal household tap pressure ~1.8 bar' },
-          { item: 'Inlet Solenoid Valve Coil Resistance', result: 'FAILED', notes: 'Coil A shows infinite resistance (open-circuit defect)' },
-          { item: 'Drum Bearing & Spider Arm Assembly', result: 'PASSED', notes: 'Smooth manual rotation, zero radial play' },
-          { item: 'Drain Pump & Impeller Cleanliness', result: 'PASSED', notes: 'Coin trap clean, impeller turns freely' }
-        ],
-        recommended_action: 'Replace Dual Solenoid Water Inlet Valve (Part #VAL-WM-SOL-220)'
+        findings: 'Inspection report has not been submitted yet.',
+        checklist: [],
       };
     }
   }

@@ -86,7 +86,7 @@
         Our customer grievance officer will investigate your issue against the technician's audit logs within 2 business hours.
       </p>
 
-      <form id="newComplaintForm" onsubmit="handleNewComplaint(event)">
+      <form id="newComplaintForm">
         <!-- Booking Association -->
         <div class="fc-form-group mb-3">
           <label class="fc-label" for="compBooking">Related Booking ID <span class="text-danger">*</span></label>
@@ -99,14 +99,14 @@
         <div class="fc-form-group mb-3">
           <label class="fc-label" for="compCategory">Complaint Category <span class="text-danger">*</span></label>
           <select class="form-select fc-select" id="compCategory" required>
-            <option value="Technician No-Show">Technician No-Show</option>
-            <option value="Wrong Estimate">Wrong Estimate</option>
-            <option value="Poor Repair">Poor Repair</option>
-            <option value="False Completion">False Completion</option>
-            <option value="Overcharging">Overcharging</option>
-            <option value="Unprofessional Behavior">Unprofessional Behavior</option>
-            <option value="Same Problem Returned">Same Problem Returned</option>
-            <option value="Other">Other Reason</option>
+            <option value="TECHNICIAN_NO_SHOW">Technician No-Show</option>
+            <option value="WRONG_ESTIMATE">Wrong Estimate</option>
+            <option value="POOR_REPAIR">Poor Repair</option>
+            <option value="FALSE_COMPLETION">False Completion</option>
+            <option value="OVERCHARGING">Overcharging</option>
+            <option value="UNPROFESSIONAL_BEHAVIOR">Unprofessional Behavior</option>
+            <option value="SAME_PROBLEM_RETURNED">Same Problem Returned</option>
+            <option value="OTHER">Other Reason</option>
           </select>
         </div>
 
@@ -128,108 +128,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../js/mockData.js"></script>
-  <script src="../js/appState.js"></script>
   <script src="../js/utils.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      renderComplaints();
-    });
-
-    function renderComplaints() {
-      const complaints = window.appState ? window.appState.getComplaints() : window.FC_MOCK_DATA.complaints;
-      const container = document.getElementById('complaintsListContainer');
-      if (!container || !complaints) return;
-
-      container.innerHTML = complaints.map(c => `
-        <div class="col-12">
-          <div class="fc-card p-4 p-md-5 mb-3 shadow-sm border-start border-4 ${c.status === 'Resolved' ? 'border-success' : 'border-warning'}">
-            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom flex-wrap gap-2">
-              <div>
-                <span class="badge ${c.status === 'Resolved' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} fw-bold mb-1">
-                  STATUS: ${c.status.toUpperCase()}
-                </span>
-                <h5 class="fw-bold text-dark mb-0">${c.subject}</h5>
-                <span class="text-muted small">Complaint ID: <strong class="font-monospace">${c.id}</strong> • Booking: <strong>${c.bookingId}</strong></span>
-              </div>
-              <div class="text-md-end text-muted small">
-                <div>Filed On: <strong>${c.filedDate}</strong></div>
-                <div>Category: <span class="badge bg-light text-dark border">${c.category}</span></div>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="text-muted small fw-bold text-uppercase">Complaint Description</label>
-              <p class="text-secondary small mt-1 mb-0">${c.description}</p>
-            </div>
-
-            <!-- Admin Response Section (Requirement 18) -->
-            <div class="p-3 rounded bg-light border mb-2">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <i class="bi bi-shield-check text-primary"></i>
-                <strong class="text-dark small">Admin Operations Response:</strong>
-              </div>
-              <p class="small text-secondary mb-0">
-                ${c.adminResponse || 'Your complaint is currently under review by our senior grievance manager. SLA deadline: 4 hours.'}
-              </p>
-            </div>
-
-            ${c.resolution ? `
-              <div class="p-2 px-3 bg-success-subtle border border-success-subtle rounded small text-success fw-semibold mt-2">
-                <i class="bi bi-check-circle-fill me-1"></i> Resolution: ${c.resolution}
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function handleNewComplaint(e) {
-      e.preventDefault();
-      const bookingId = document.getElementById('compBooking').value;
-      const category = document.getElementById('compCategory').value;
-      const subject = document.getElementById('compSubject').value;
-      const desc = document.getElementById('compDesc').value;
-
-      if (window.appState) {
-        window.appState.addComplaint({
-          bookingId: bookingId,
-          technicianName: 'Ravi Kumar',
-          category: category,
-          subject: subject,
-          description: desc,
-          status: 'Under Investigation',
-          adminResponse: 'Your complaint has been logged. The technician has been asked to provide GPS proof and statement within 2 hours.'
-        });
-      }
-
-      FCUtils.closeModal('fileComplaintModal');
-      FCUtils.showToast('Complaint filed successfully! Case ID generated.', 'success');
-      renderComplaints();
-    }
-
-    async function loadBookingsIntoDropdown() {
-      try {
-        const select = document.getElementById('compBooking');
-        if (!select) return;
-        if (window.FixConnectApi && FixConnectApi.customer) {
-          const res = await FixConnectApi.customer.getDashboard();
-          const bookings = res.data?.recent_bookings || [];
-          if (bookings.length > 0) {
-            select.innerHTML = '<option value="" disabled selected>-- Select your booking --</option>' +
-              bookings.map(b => `<option value="${b.id}">${b.id} (${b.technician_name || 'Pro'} - ${b.device_type || 'Device'})</option>`).join('');
-          } else {
-            select.innerHTML = '<option value="GEN-QUERY" selected>General Account / Support Query</option>';
-          }
-        }
-      } catch (e) {
-        console.warn('Booking dropdown error:', e);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', loadBookingsIntoDropdown);
-  </script>
   <script src="../js/api.js"></script>
+  <script src="../js/customer-workflows.js"></script>
   <script src="../js/i18n.js"></script>
 
   <!-- Mobile App Bottom Navigation Bar -->

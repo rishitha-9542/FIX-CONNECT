@@ -116,3 +116,14 @@ def get_repair_history():
         item['certificate'] = certs.get(r.booking_id)
         enriched.append(item)
     return api_success(data=enriched)
+
+
+@customer_bp.route('/complaints', methods=['GET'])
+@customer_required
+def get_customer_complaints():
+    customer = g.current_user.customer_profile
+    if not customer:
+        return api_error("Customer profile not found", status_code=404)
+
+    complaints = Complaint.query.filter_by(customer_id=customer.id).order_by(Complaint.created_at.desc()).all()
+    return api_success(data=[c.to_dict() for c in complaints])
