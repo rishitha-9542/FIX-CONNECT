@@ -437,6 +437,12 @@ from backend.domains.technician_mentorship.models import (
     ApprenticeReadinessScore,
     MentorStipendLedger,
 )
+from backend.domains.digital_warranty_cards.models import (
+    DigitalWarrantyPasscard,
+    WarrantyTransferRecord,
+    WarrantyPreClaimCheck,
+    WarrantyCoveragePerk,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -769,6 +775,10 @@ __all__ = [
     'MentorshipShadowSession',
     'ApprenticeReadinessScore',
     'MentorStipendLedger',
+    'DigitalWarrantyPasscard',
+    'WarrantyTransferRecord',
+    'WarrantyPreClaimCheck',
+    'WarrantyCoveragePerk',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
