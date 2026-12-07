@@ -395,6 +395,12 @@ from backend.domains.technician_safety_gear.models import (
     ToolCalibrationLog,
     SafetyDispatchLockout,
 )
+from backend.domains.customer_referral_tiers.models import (
+    AmbassadorTierConfig,
+    CustomerReferralCode,
+    ReferralAttributionEvent,
+    ReferralRewardCredit,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -699,6 +705,10 @@ __all__ = [
     'PpeSafetyInspection',
     'ToolCalibrationLog',
     'SafetyDispatchLockout',
+    'AmbassadorTierConfig',
+    'CustomerReferralCode',
+    'ReferralAttributionEvent',
+    'ReferralRewardCredit',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
