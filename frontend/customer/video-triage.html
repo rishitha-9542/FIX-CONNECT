@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixConnect - Live Video Triage &amp; Parts Pre-Check</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Live Remote Video Triage</h1>
+                <p class="text-sm text-slate-400">Zero-fee pre-visit video diagnosis, safe DIY clearance &amp; spare-part pre-staging (₹0 Booking Fee · ₹199 Inspection Cap)</p>
+            </div>
+            <button id="refreshTriageBtn" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Refresh Queue</button>
+        </header>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Total Sessions</p>
+                <p class="text-2xl font-semibold text-cyan-400" id="triageTotalCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">DIY Visits Avoided</p>
+                <p class="text-2xl font-semibold text-emerald-400" id="triageDiyCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Parts Pre-Staged</p>
+                <p class="text-2xl font-semibold text-amber-400" id="triagePrestageCount">0</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800">
+                <p class="text-xs uppercase text-slate-400">Avg Customer Rating</p>
+                <p class="text-2xl font-semibold text-purple-400" id="triageAvgRating">0.0</p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <form id="createTriageForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Request Video Triage Session</h2>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" for="applianceType">Appliance Type</label>
+                    <select id="applianceType" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                        <option value="AC">Split / Window AC</option>
+                        <option value="WASHING_MACHINE">Washing Machine</option>
+                        <option value="REFRIGERATOR">Refrigerator</option>
+                        <option value="MICROWAVE">Microwave Oven</option>
+                        <option value="RO_PURIFIER">RO Water Purifier</option>
+                        <option value="GEYSER">Geyser</option>
+                        <option value="DISHWASHER">Dishwasher</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1" for="symptomSummary">Fault Symptom &amp; Display Code</label>
+                    <textarea id="symptomSummary" rows="2" placeholder="e.g. Display flashing E4, outdoor fan stops after 2 mins" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required></textarea>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-sm font-medium">Start Zero-Fee Video Triage</button>
+            </form>
+
+            <form id="assessTriageForm" class="p-5 rounded-lg bg-slate-900 border border-slate-800 space-y-4">
+                <h2 class="text-lg font-semibold text-white">Technician Triage Assessment &amp; Parts Pre-Stage</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="assessSessionId">Session ID</label>
+                        <input id="assessSessionId" type="number" min="1" value="1" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="faultCode">Probable Fault Code</label>
+                        <input id="faultCode" type="text" value="E4-CAP" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="triageVerdict">Verdict</label>
+                        <select id="triageVerdict" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                            <option value="PARTS_PRE_STAGE_DISPATCH">PARTS_PRE_STAGE_DISPATCH (₹199 Cap)</option>
+                            <option value="DIY_SAFE_RESOLVED">DIY_SAFE_RESOLVED (₹0 Visit)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1" for="prestageSku">Pre-Stage SKU (Optional)</label>
+                        <input id="prestageSku" type="text" value="CAP-50UF-RUN" class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">Submit Verdict</button>
+            </form>
+        </section>
+
+        <section class="p-5 rounded-lg bg-slate-900 border border-slate-800">
+            <h2 class="text-lg font-semibold text-white mb-3">Active Triage Queue &amp; Staged Kits</h2>
+            <p id="triageStatusMsg" class="text-xs text-slate-400 mb-3"></p>
+            <div id="triageList" class="space-y-2 text-sm text-slate-300"></div>
+        </section>
+    </main>
+    <script src="../js/live_video_triage/video-triage.js"></script>
+</body>
+</html>

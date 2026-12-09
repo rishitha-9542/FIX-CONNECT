@@ -485,6 +485,12 @@ from backend.domains.dispatch_sla_heatmap.models import (
     MicroZoneSlaAlert,
     ShiftReallocationOrder,
 )
+from backend.domains.live_video_triage.models import (
+    VideoTriageSession,
+    TriageDiagnosticFinding,
+    TriagePreStageOrder,
+    TriageOutcomeMetric,
+)
 from backend.models.ai import (
     SupportedLanguage,
     UserLanguagePreference,
@@ -849,6 +855,10 @@ __all__ = [
     'DispatchLatencySample',
     'MicroZoneSlaAlert',
     'ShiftReallocationOrder',
+    'VideoTriageSession',
+    'TriageDiagnosticFinding',
+    'TriagePreStageOrder',
+    'TriageOutcomeMetric',
     'SupportedLanguage',
     'UserLanguagePreference',
     'AiPrediction',
